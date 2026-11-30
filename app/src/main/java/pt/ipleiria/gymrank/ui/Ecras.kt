@@ -162,7 +162,8 @@ fun EcraPainel(resumo: Resumo, onParte: (BodyPart) -> Unit) {
     ) {
         GymCard {
             TituloSeccao("Rank geral do corpo")
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                resumo.posicaoGeral?.let { RankIcone(it.rank, 44) }
                 Text(
                     resumo.posicaoGeral?.nome ?: "Sem registos",
                     color = resumo.posicaoGeral?.cor ?: Suave,
@@ -199,32 +200,26 @@ fun EcraPainel(resumo: Resumo, onParte: (BodyPart) -> Unit) {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                RankIcone(parte.let { parteDaParte(it) }, 32)
+                Image(
+                    painter = painterResource(id = parte.icone),
+                    contentDescription = null,
+                    modifier = Modifier.size(40.dp),
+                )
                 Column(Modifier.weight(1f)) {
                     Text(parte.titulo, color = Color.White, fontWeight = FontWeight.SemiBold)
                     Legenda(
                         if (info.posicao == null) "Sem registos"
-                        else "${info.posicao!!.nome} · ${RankEngine.percentil(info.posicao!!, info.progresso)}.º percentil"
+                        else "${RankEngine.percentil(info.posicao!!, info.progresso)}.º percentil"
                     )
                 }
-                Image(
-                    painter = painterResource(id = parte.icone),
-                    contentDescription = null,
-                    modifier = Modifier.size(26.dp),
-                )
+                if (info.posicao != null) {
+                    RankBadge(info.posicao!!, compacto = true)
+                } else {
+                    Text("—", color = Suave)
+                }
             }
         }
     }
-}
-
-private fun parteDaParte(parte: BodyPart): Rank = when (parte) {
-    BodyPart.CHEST -> Rank.BRONZE
-    BodyPart.BACK -> Rank.PRATA
-    BodyPart.SHOULDERS -> Rank.OURO
-    BodyPart.ARMS -> Rank.PLATINA
-    BodyPart.LEGS -> Rank.DIAMANTE
-    BodyPart.CALVES -> Rank.CAMPEAO
-    BodyPart.CORE -> Rank.TITA
 }
 
 @Composable
@@ -369,6 +364,8 @@ fun EcraCalculadora(
     var escolhido by rememberSaveable { mutableStateOf(inicial ?: catalogo.first().id) }
     var peso by rememberSaveable { mutableDoubleStateOf(60.0) }
     var reps by rememberSaveable { mutableIntStateOf(5) }
+    var pesoTexto by rememberSaveable { mutableStateOf("%.1f".format(peso)) }
+    var repsTexto by rememberSaveable { mutableStateOf(reps.toString()) }
     var guardarRank by rememberSaveable { mutableStateOf(false) }
     var calculado by rememberSaveable { mutableStateOf(false) }
     var mensagem by rememberSaveable { mutableStateOf<String?>(null) }
@@ -388,26 +385,68 @@ fun EcraCalculadora(
     ) {
         GymCard {
             TituloSeccao("Exercício")
-            ExposedDropdownMenuBox(expanded = aberto, onExpandedChange = { aberto = it }) {
-                OutlinedTextField(
-                    value = entry.nome,
-                    onValueChange = {},
-                    readOnly = true,
-                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = aberto) },
-                    modifier = Modifier
-                        .menuAnchor()
-                        .fillMaxWidth(),
-                )
-                ExposedDropdownMenu(expanded = aberto, onDismissRequest = { aberto = false }) {
-                    catalogo.forEach { item ->
-                        DropdownMenuItem(
-                            text = { Text(item.nome) },
-                            onClick = {
-                                escolhido = item.id
-                                aberto = false
-                                calculado = false
-                            },
-                        )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(Cartao2)
+                    .clickable { aberto = true }
+                    .padding(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                imagemDoExercicio(entry.id)?.let { recurso ->
+                    Image(
+                        painter = painterResource(id = recurso),
+                        contentDescription = entry.nome,
+                        modifier = Modifier.size(56.dp),
+                    )
+                }
+                Column(Modifier.weight(1f)) {
+                    Text(entry.nome, color = Color.White, fontWeight = FontWeight.SemiBold)
+                    Legenda(entry.parte.titulo)
+                }
+                Text("⌄", color = Suave)
+            }
+            if (aberto) {
+                androidx.compose.ui.window.Dialog(onDismissRequest = { aberto = false }) {
+                    Column(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(16.dp))
+                            .background(Cartao)
+                            .padding(10.dp)
+                            .verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        Text("Exercício", color = Color.White, fontWeight = FontWeight.Bold)
+                        catalogo.forEach { item ->
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .clickable {
+                                        escolhido = item.id
+                                        aberto = false
+                                        calculado = false
+                                    }
+                                    .padding(6.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                imagemDoExercicio(item.id)?.let { recurso ->
+                                    Image(
+                                        painter = painterResource(id = recurso),
+                                        contentDescription = item.nome,
+                                        modifier = Modifier.size(44.dp),
+                                    )
+                                }
+                                Text(
+                                    item.nome,
+                                    color = if (item.id == escolhido) Destaque else Color.White,
+                                    fontSize = 13.sp,
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -415,11 +454,25 @@ fun EcraCalculadora(
 
         GymCard {
             TituloSeccao("Peso levantado")
-            Text("${"%.1f".format(peso)} kg", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            OutlinedTextField(
+                value = pesoTexto,
+                onValueChange = { novo ->
+                    pesoTexto = novo.filter { c -> c.isDigit() || c == '.' || c == ',' }
+                    pesoTexto.replace(",", ".").toDoubleOrNull()?.let {
+                        peso = it.coerceIn(0.0, 500.0)
+                        calculado = false
+                    }
+                },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                singleLine = true,
+                suffix = { Text("kg") },
+                modifier = Modifier.fillMaxWidth(),
+            )
             Slider(
                 value = peso.toFloat(),
                 onValueChange = {
                     peso = (it.toDouble() * 2).roundToInt() / 2.0
+                    pesoTexto = "%.1f".format(peso)
                     calculado = false
                 },
                 valueRange = 0f..300f,
@@ -429,9 +482,25 @@ fun EcraCalculadora(
         GymCard {
             TituloSeccao("Repetições")
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                BotaoRedondo("−") { if (reps > 1) { reps -= 1; calculado = false } }
-                Text("$reps", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                BotaoRedondo("+") { if (reps < 30) { reps += 1; calculado = false } }
+                OutlinedTextField(
+                    value = repsTexto,
+                    onValueChange = { novo ->
+                        repsTexto = novo.filter { c -> c.isDigit() }.take(2)
+                        repsTexto.toIntOrNull()?.let {
+                            reps = it.coerceIn(1, 30)
+                            calculado = false
+                        }
+                    },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    singleLine = true,
+                    modifier = Modifier.weight(1f),
+                )
+                BotaoRedondo("−") {
+                    if (reps > 1) { reps -= 1; repsTexto = reps.toString(); calculado = false }
+                }
+                BotaoRedondo("+") {
+                    if (reps < 30) { reps += 1; repsTexto = reps.toString(); calculado = false }
+                }
             }
         }
 
@@ -521,11 +590,16 @@ fun EcraHistorico(resumo: Resumo, series: List<Serie>) {
                             Text(entry.nome, color = Color.White, fontWeight = FontWeight.SemiBold)
                             Legenda("${"%.1f".format(serie.pesoKg)} kg × ${serie.reps} reps")
                         }
-                        Text(
-                            "1RM ${"%.1f".format(RankEngine.umRM(serie.pesoKg, serie.reps))} kg",
-                            color = Suave,
-                            fontSize = 11.sp,
-                        )
+                        val posicao = resumo.porId(serie.exercicioId)?.posicao
+                        if (posicao != null) {
+                            RankBadge(posicao, compacto = true)
+                        } else {
+                            Text(
+                                "1RM ${"%.1f".format(RankEngine.umRM(serie.pesoKg, serie.reps))} kg",
+                                color = Suave,
+                                fontSize = 11.sp,
+                            )
+                        }
                     }
                 }
             }
