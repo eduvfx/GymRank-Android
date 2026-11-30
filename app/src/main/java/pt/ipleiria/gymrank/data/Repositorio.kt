@@ -45,9 +45,9 @@ class Repositorio(contexto: Context) {
         }
     }
 
-    fun adicionarSerie(serie: Serie) {
+    fun guardarSeries(series: List<Serie>) {
         val lista = JSONArray()
-        series().forEach { s ->
+        series.forEach { s ->
             lista.put(
                 JSONObject()
                     .put("exercicio", s.exercicioId)
@@ -56,13 +56,42 @@ class Repositorio(contexto: Context) {
                     .put("data", s.data)
             )
         }
-        lista.put(
-            JSONObject()
-                .put("exercicio", serie.exercicioId)
-                .put("peso", serie.pesoKg)
-                .put("reps", serie.reps)
-                .put("data", serie.data)
-        )
         prefs.edit().putString("series", lista.toString()).apply()
+    }
+
+    fun adicionarSerie(serie: Serie) {
+        guardarSeries(series() + serie)
+    }
+
+    fun adicionarSeries(novas: List<Serie>) {
+        guardarSeries(series() + novas)
+    }
+
+    fun rotinas(): List<Rotina> {
+        val bruto = prefs.getString("rotinas", null) ?: return emptyList()
+        val lista = JSONArray(bruto)
+        return (0 until lista.length()).map { i ->
+            val obj = lista.getJSONObject(i)
+            val exercicios = obj.optJSONArray("exercicios") ?: JSONArray()
+            Rotina(
+                id = obj.getString("id"),
+                nome = obj.optString("nome", "Rotina"),
+                exercicios = (0 until exercicios.length()).map { exercicios.getString(it) },
+            )
+        }
+    }
+
+    fun guardarRotinas(rotinas: List<Rotina>) {
+        val lista = JSONArray()
+        rotinas.forEach { r ->
+            val ex = JSONArray()
+            r.exercicios.forEach { ex.put(it) }
+            lista.put(JSONObject().put("id", r.id).put("nome", r.nome).put("exercicios", ex))
+        }
+        prefs.edit().putString("rotinas", lista.toString()).apply()
+    }
+
+    fun apagarTudo() {
+        prefs.edit().clear().apply()
     }
 }

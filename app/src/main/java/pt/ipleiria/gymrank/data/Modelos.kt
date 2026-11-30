@@ -19,4 +19,8 @@ data class Serie(
     val data: Long,
 )
 
-class Exercicio(val id: String, val nome: String, val parte: pt.ipleiria.gymrank.engine.BodyPart)
+data class Rotina(
+    val id: String,
+    val nome: String,
+    val exercicios: List<String> = emptyList(),
+)

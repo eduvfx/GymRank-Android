@@ -46,6 +46,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -440,6 +441,7 @@ fun EcraCalculadora(
                 Switch(
                     checked = guardarRank,
                     onCheckedChange = { guardarRank = it },
+                    modifier = Modifier.testTag("interruptorGuardar"),
                     colors = SwitchDefaults.colors(checkedTrackColor = Destaque),
                 )
             }
@@ -532,7 +534,7 @@ fun EcraHistorico(resumo: Resumo, series: List<Serie>) {
 }
 
 @Composable
-fun EcraRanks() {
+fun EcraRanks(onVoltar: () -> Unit = {}) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -540,6 +542,7 @@ fun EcraRanks() {
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
+        TextButton(onClick = onVoltar) { Text("‹  Perfil", color = Destaque) }
         Text("Ranks e conquistas", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Black)
         Legenda("Sete ranks com três divisões e o Olympia aberto, por pontos infinitos.")
         Rank.entries.forEach { rank ->

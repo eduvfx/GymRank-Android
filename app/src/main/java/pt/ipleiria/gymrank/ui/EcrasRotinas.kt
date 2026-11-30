@@ -1,0 +1,462 @@
+package pt.ipleiria.gymrank.ui
+
+import android.graphics.Bitmap
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableDoubleStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.google.mlkit.vision.common.InputImage
+import com.google.mlkit.vision.label.ImageLabeling
+import com.google.mlkit.vision.label.defaults.ImageLabelerOptions
+import kotlinx.coroutines.delay
+import pt.ipleiria.gymrank.data.Perfil
+import pt.ipleiria.gymrank.data.Rotina
+import pt.ipleiria.gymrank.data.Serie
+import pt.ipleiria.gymrank.engine.RankEngine
+import pt.ipleiria.gymrank.engine.RankPosition
+import pt.ipleiria.gymrank.engine.Sex
+import pt.ipleiria.gymrank.engine.StandardsData
+import java.util.UUID
+
+@Composable
+fun EcraRotinas(
+    rotinas: List<Rotina>,
+    onNova: () -> Unit,
+    onAbrir: (String) -> Unit,
+    onApagar: (String) -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Text("Rotinas", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Black)
+        Legenda("Uma rotina é um conjunto de exercícios. Ao começar, acompanhas o treino em tempo real.")
+        Button(
+            onClick = onNova,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(48.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = Destaque),
+        ) { Text("＋  Nova rotina", fontWeight = FontWeight.Bold) }
+
+        if (rotinas.isEmpty()) {
+            GymCard { Legenda("Ainda não tens rotinas. Cria uma com os exercícios que costumas fazer.") }
+        }
+        rotinas.forEach { rotina ->
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(Cartao)
+                    .clickable { onAbrir(rotina.id) }
+                    .padding(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(rotina.nome, color = Color.White, fontWeight = FontWeight.SemiBold)
+                    Legenda("${rotina.exercicios.size} exercícios")
+                }
+                TextButton(onClick = { onApagar(rotina.id) }) { Text("apagar", color = Suave, fontSize = 11.sp) }
+            }
+        }
+    }
+}
+
+@Composable
+fun EcraRotinaDetalhe(
+    rotina: Rotina,
+    onGuardar: (Rotina) -> Unit,
+    onComecar: () -> Unit,
+    onVoltar: () -> Unit,
+) {
+    var nome by rememberSaveable(rotina.id) { mutableStateOf(rotina.nome) }
+    val escolhidos = remember(rotina.id) { mutableStateListOf<String>().apply { addAll(rotina.exercicios) } }
+    var sugeridos by remember { mutableStateOf<List<pt.ipleiria.gymrank.engine.StandardEntry>>(emptyList()) }
+    var aEscolher by remember { mutableStateOf(false) }
+
+    val camara = rememberLauncherForActivityResult(ActivityResultContracts.TakePicturePreview()) { foto ->
+        if (foto != null) sugeridos = classificar(foto)
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        TextButton(onClick = onVoltar) { Text("‹  Rotinas", color = Destaque) }
+        GymCard {
+            TituloSeccao("Nome da rotina")
+            OutlinedTextField(
+                value = nome,
+                onValueChange = { nome = it },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+            )
+        }
+        GymCard {
+            TituloSeccao("Exercícios (${escolhidos.size})")
+            escolhidos.forEach { id ->
+                val entry = StandardsData.porId(id) ?: return@forEach
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                    Image(
+                        painter = painterResource(id = entry.parte.icone),
+                        contentDescription = null,
+                        modifier = Modifier.size(22.dp),
+                    )
+                    Spacer(Modifier.size(8.dp))
+                    Text(entry.nome, color = Color.White, modifier = Modifier.weight(1f))
+                    TextButton(onClick = { escolhidos.remove(id) }) { Text("×", color = Suave) }
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TextButton(onClick = { aEscolher = !aEscolher }) { Text("＋ exercício", color = Destaque) }
+                TextButton(onClick = { camara.launch(null) }) { Text("📷  por foto", color = Destaque) }
+            }
+        }
+
+        if (sugeridos.isNotEmpty()) {
+            GymCard {
+                TituloSeccao("A foto parece ser")
+                sugeridos.forEach { entry ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable {
+                                if (!escolhidos.contains(entry.id)) escolhidos.add(entry.id)
+                                sugeridos = emptyList()
+                            }
+                            .padding(vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(entry.nome, color = Color.White, modifier = Modifier.weight(1f))
+                        Text("adicionar", color = Destaque, fontSize = 11.sp)
+                    }
+                }
+                Legenda("Classificação offline com o modelo de etiquetas do ML Kit.")
+            }
+        }
+
+        if (aEscolher) {
+            GymCard {
+                TituloSeccao("Catálogo")
+                StandardsData.todos.sortedBy { it.nome }.forEach { entry ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable {
+                                if (!escolhidos.contains(entry.id)) escolhidos.add(entry.id)
+                            }
+                            .padding(vertical = 5.dp),
+                    ) {
+                        Text(
+                            entry.nome,
+                            color = if (escolhidos.contains(entry.id)) Destaque else Color.White,
+                            fontSize = 13.sp,
+                        )
+                    }
+                }
+            }
+        }
+
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Button(
+                onClick = { onGuardar(Rotina(rotina.id, nome.ifBlank { "Rotina" }, escolhidos.toList())) },
+                modifier = Modifier
+                    .weight(1f)
+                    .height(50.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = Destaque),
+            ) { Text("Guardar") }
+            Button(
+                onClick = {
+                    onGuardar(Rotina(rotina.id, nome.ifBlank { "Rotina" }, escolhidos.toList()))
+                    onComecar()
+                },
+                enabled = escolhidos.isNotEmpty(),
+                modifier = Modifier
+                    .weight(1f)
+                    .height(50.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = Cartao2),
+            ) { Text("Começar treino", color = Color.White) }
+        }
+    }
+}
+
+private fun classificar(foto: Bitmap): List<pt.ipleiria.gymrank.engine.StandardEntry> {
+    val rotulo = ImageLabelerOptions.Builder().setConfidenceThreshold(0.5f).build()
+    val etiquetador = ImageLabeling.getClient(rotulo)
+    val resultado = java.util.concurrent.atomic.AtomicReference<List<pt.ipleiria.gymrank.engine.StandardEntry>>(emptyList())
+    val trava = java.util.concurrent.CountDownLatch(1)
+    etiquetador.process(InputImage.fromBitmap(foto, 0))
+        .addOnSuccessListener { etiquetas ->
+            resultado.set(pt.ipleiria.gymrank.data.Foto.sugerir(etiquetas.map { it.text }))
+            trava.countDown()
+        }
+        .addOnFailureListener { trava.countDown() }
+    trava.await(4, java.util.concurrent.TimeUnit.SECONDS)
+    return resultado.get()
+}
+
+@Composable
+fun EcraTreinoAtivo(
+    rotina: Rotina,
+    descansoSegundos: Int,
+    onSubmeter: (List<Serie>) -> Unit,
+    onVoltar: () -> Unit,
+) {
+    var segundos by remember { mutableIntStateOf(0) }
+    var descanso by remember { mutableIntStateOf(0) }
+    val registos = remember { mutableStateListOf<Serie>() }
+    var aberto by remember { mutableStateOf<String?>(rotina.exercicios.firstOrNull()) }
+
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(1000)
+            segundos += 1
+            if (descanso > 0) descanso -= 1
+        }
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        TextButton(onClick = onVoltar) { Text("‹  Rotina", color = Destaque) }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(rotina.nome, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Black, modifier = Modifier.weight(1f))
+            Text(String.format("%02d:%02d", segundos / 60, segundos % 60), color = Destaque, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+        }
+        Legenda("${registos.size} séries registadas")
+
+        if (descanso > 0) {
+            GymCard {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        TituloSeccao("Descanso")
+                        Text("${descanso}s", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Black)
+                        LinearProgressIndicator(
+                            progress = { (descanso.toFloat() / descansoSegundos.coerceAtLeast(1)).coerceIn(0f, 1f) },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(6.dp)
+                                .clip(RoundedCornerShape(3.dp)),
+                            color = Destaque,
+                            trackColor = Linha,
+                        )
+                    }
+                    TextButton(onClick = { descanso += 15 }) { Text("+15 s", color = Destaque, fontWeight = FontWeight.Bold) }
+                    TextButton(onClick = { descanso = 0 }) { Text("saltar", color = Suave) }
+                }
+            }
+        }
+
+        rotina.exercicios.forEach { id ->
+            val entry = StandardsData.porId(id) ?: return@forEach
+            var peso by remember(id) { mutableDoubleStateOf(40.0) }
+            var reps by remember(id) { mutableIntStateOf(8) }
+            GymCard {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(entry.nome, color = Color.White, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                    TextButton(onClick = { aberto = if (aberto == id) null else id }) {
+                        Text(if (aberto == id) "−" else "+", color = Destaque)
+                    }
+                }
+                if (aberto == id) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text("${"%.1f".format(peso)} kg", color = Color.White)
+                        TextButton(onClick = { peso = (peso - 2.5).coerceAtLeast(0.0) }) { Text("−", color = Destaque) }
+                        TextButton(onClick = { peso += 2.5 }) { Text("+", color = Destaque) }
+                        Spacer(Modifier.weight(1f))
+                        Text("$reps reps", color = Color.White)
+                        TextButton(onClick = { if (reps > 1) reps -= 1 }) { Text("−", color = Destaque) }
+                        TextButton(onClick = { if (reps < 30) reps += 1 }) { Text("+", color = Destaque) }
+                    }
+                    Button(
+                        onClick = {
+                            registos.add(Serie(id, peso, reps, System.currentTimeMillis()))
+                            descanso = descansoSegundos
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(42.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = Cartao2),
+                    ) { Text("Registar série", color = Color.White) }
+                }
+            }
+        }
+
+        Button(
+            onClick = {
+                onSubmeter(registos.toList())
+                onVoltar()
+            },
+            enabled = registos.isNotEmpty(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(52.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = Destaque),
+        ) { Text("Submeter treino", fontWeight = FontWeight.Bold) }
+    }
+}
+
+@Composable
+fun EcraPerfil(
+    perfil: Perfil,
+    onGuardar: (Perfil) -> Unit,
+    onVerRanks: () -> Unit,
+    onApagar: () -> Unit,
+) {
+    var peso by rememberSaveable { mutableStateOf("%.1f".format(perfil.pesoKg)) }
+    var idade by rememberSaveable { mutableStateOf(perfil.idade.toString()) }
+    var altura by rememberSaveable { mutableStateOf(perfil.alturaCm.toInt().toString()) }
+    var descanso by rememberSaveable { mutableIntStateOf(perfil.descansoSegundos) }
+    var feminino by rememberSaveable { mutableStateOf(perfil.sexo == Sex.FEMININO) }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Text("Perfil", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Black)
+
+        GymCard {
+            TituloSeccao("Peso")
+            OutlinedTextField(
+                value = peso,
+                onValueChange = { peso = it },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        GymCard {
+            TituloSeccao("Idade")
+            OutlinedTextField(
+                value = idade,
+                onValueChange = { idade = it.filter { c -> c.isDigit() } },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        GymCard {
+            TituloSeccao("Altura")
+            OutlinedTextField(
+                value = altura,
+                onValueChange = { altura = it.filter { c -> c.isDigit() } },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        GymCard {
+            TituloSeccao("Descanso entre séries")
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("$descanso s", color = Color.White, modifier = Modifier.weight(1f))
+                TextButton(onClick = { descanso = (descanso - 15).coerceAtLeast(15) }) { Text("−15", color = Destaque) }
+                TextButton(onClick = { descanso += 15 }) { Text("+15", color = Destaque) }
+            }
+        }
+        GymCard {
+            TituloSeccao("Sexo")
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(if (!feminino) Destaque.copy(alpha = 0.18f) else Cartao2)
+                        .clickable { feminino = false }
+                        .padding(horizontal = 16.dp, vertical = 10.dp),
+                ) { Text("Masculino", color = if (!feminino) Destaque else Suave) }
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(if (feminino) Destaque.copy(alpha = 0.18f) else Cartao2)
+                        .clickable { feminino = true }
+                        .padding(horizontal = 16.dp, vertical = 10.dp),
+                ) { Text("Feminino", color = if (feminino) Destaque else Suave) }
+            }
+        }
+
+        Button(
+            onClick = {
+                onGuardar(
+                    Perfil(
+                        idade = idade.toIntOrNull() ?: perfil.idade,
+                        pesoKg = peso.toDoubleOrNull() ?: perfil.pesoKg,
+                        alturaCm = altura.toDoubleOrNull() ?: perfil.alturaCm,
+                        sexo = if (feminino) Sex.FEMININO else Sex.MASCULINO,
+                        descansoSegundos = descanso,
+                    )
+                )
+            },
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(50.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = Destaque),
+        ) { Text("Guardar alterações", fontWeight = FontWeight.Bold) }
+
+        GymCard {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { onVerRanks() }
+                    .padding(vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text("Ranks e conquistas", color = Color.White, modifier = Modifier.weight(1f))
+                Text("›", color = Suave)
+            }
+        }
+
+        TextButton(onClick = onApagar) { Text("Apagar todos os dados", color = Color(0xFFFF6B6B)) }
+    }
+}
+
+fun novaRotina(): Rotina = Rotina(UUID.randomUUID().toString(), "Nova rotina")

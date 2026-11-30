@@ -1,7 +1,6 @@
 package pt.ipleiria.gymrank.ui
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.NavigationBar
@@ -16,18 +15,22 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import pt.ipleiria.gymrank.data.Perfil
 import pt.ipleiria.gymrank.data.Repositorio
 import pt.ipleiria.gymrank.data.Resumo
+import pt.ipleiria.gymrank.data.Rotina
 import pt.ipleiria.gymrank.engine.BodyPart
+import pt.ipleiria.gymrank.engine.StandardsData
 
 private sealed class Destino {
-    data object Painel : Destino()
+    data object Nenhum : Destino()
     data class Parte(val parte: BodyPart) : Destino()
     data class Exercicio(val id: String) : Destino()
+    data class RotinaDetalhe(val rotina: Rotina) : Destino()
+    data class Treino(val rotina: Rotina) : Destino()
+    data object Ranks : Destino()
 }
 
 @Composable
@@ -36,8 +39,9 @@ fun GymRankApp() {
     val repositorio = remember { Repositorio(contexto) }
     var perfil by remember { mutableStateOf(repositorio.perfil()) }
     var series by remember { mutableStateOf(repositorio.series()) }
+    var rotinas by remember { mutableStateOf(repositorio.rotinas()) }
     var separador by remember { mutableIntStateOf(0) }
-    var destino by remember { mutableStateOf<Destino>(Destino.Painel) }
+    var destino by remember { mutableStateOf<Destino>(Destino.Nenhum) }
     var idCalculadora by remember { mutableStateOf<String?>(null) }
 
     val actual = perfil
@@ -55,22 +59,20 @@ fun GymRankApp() {
         containerColor = Fundo,
         bottomBar = {
             NavigationBar(containerColor = Cartao) {
-                val itens = listOf("Painel", "Calcular", "Histórico", "Ranks")
-                itens.forEachIndexed { indice, rotulo ->
+                listOf("Painel", "Rotinas", "Calcular", "Histórico", "Perfil").forEachIndexed { indice, rotulo ->
                     NavigationBarItem(
                         selected = separador == indice,
                         onClick = {
                             separador = indice
-                            destino = Destino.Painel
+                            destino = Destino.Nenhum
                         },
                         icon = {
                             Text(
-                                rotulo,
-                                fontSize = androidx.compose.ui.unit.TextUnit.Unspecified,
-                                fontWeight = if (separador == indice) FontWeight.Bold else FontWeight.Normal,
+                                rotulo.take(1),
+                                fontWeight = if (separador == indice) FontWeight.Black else FontWeight.Normal,
                             )
                         },
-                        label = { Text(rotulo) },
+                        label = { Text(rotulo, fontSize = androidx.compose.ui.unit.TextUnit.Unspecified) },
                         colors = NavigationBarItemDefaults.colors(
                             selectedTextColor = Destaque,
                             unselectedTextColor = Suave,
@@ -84,47 +86,85 @@ fun GymRankApp() {
         Box(modifier = Modifier.fillMaxSize().padding(espaco)) {
             when (separador) {
                 0 -> when (val d = destino) {
-                    is Destino.Painel -> EcraPainel(resumo) { parte -> destino = Destino.Parte(parte) }
                     is Destino.Parte -> EcraParte(
                         resumo = resumo,
                         parte = d.parte,
                         onExercicio = { id -> destino = Destino.Exercicio(id) },
-                        onVoltar = { destino = Destino.Painel },
+                        onVoltar = { destino = Destino.Nenhum },
                     )
                     is Destino.Exercicio -> EcraExercicio(
                         resumo = resumo,
                         id = d.id,
                         onCalcular = { id ->
                             idCalculadora = id
-                            separador = 1
-                            destino = Destino.Painel
+                            separador = 2
+                            destino = Destino.Nenhum
                         },
                         onVoltar = { destino = Destino.Parte(parteDoExercicio(d.id)) },
                     )
+                    else -> EcraPainel(resumo) { parte -> destino = Destino.Parte(parte) }
                 }
-                1 -> CalculadoraComAviso(
+                1 -> when (val d = destino) {
+                    is Destino.RotinaDetalhe -> EcraRotinaDetalhe(
+                        rotina = d.rotina,
+                        onGuardar = { actualizada ->
+                            rotinas = rotinas.filter { it.id != actualizada.id } + actualizada
+                            repositorio.guardarRotinas(rotinas)
+                            destino = Destino.RotinaDetalhe(actualizada)
+                        },
+                        onComecar = { destino = Destino.Treino(d.rotina) },
+                        onVoltar = { destino = Destino.Nenhum },
+                    )
+                    is Destino.Treino -> EcraTreinoAtivo(
+                        rotina = d.rotina,
+                        descansoSegundos = actual.descansoSegundos,
+                        onSubmeter = { novas ->
+                            repositorio.adicionarSeries(novas)
+                            series = repositorio.series()
+                        },
+                        onVoltar = { destino = Destino.Nenhum },
+                    )
+                    else -> EcraRotinas(
+                        rotinas = rotinas,
+                        onNova = { destino = Destino.RotinaDetalhe(novaRotina()) },
+                        onAbrir = { id -> rotinas.firstOrNull { it.id == id }?.let { destino = Destino.RotinaDetalhe(it) } },
+                        onApagar = { id ->
+                            rotinas = rotinas.filter { it.id != id }
+                            repositorio.guardarRotinas(rotinas)
+                        },
+                    )
+                }
+                2 -> EcraCalculadora(
                     perfil = actual,
                     inicial = idCalculadora,
-                    aoGuardar = { serie ->
+                    guardar = { serie ->
                         repositorio.adicionarSerie(serie)
                         series = repositorio.series()
                     },
+                    onGuardado = {},
                 )
-                2 -> EcraHistorico(resumo, series)
-                else -> EcraRanks()
+                3 -> EcraHistorico(resumo, series)
+                else -> when (destino) {
+                    is Destino.Ranks -> EcraRanks(onVoltar = { destino = Destino.Nenhum })
+                    else -> EcraPerfil(
+                        perfil = actual,
+                        onGuardar = { novo ->
+                            repositorio.guardarPerfil(novo)
+                            perfil = novo
+                        },
+                        onVerRanks = { destino = Destino.Ranks },
+                        onApagar = {
+                            repositorio.apagarTudo()
+                            perfil = null
+                            series = emptyList()
+                            rotinas = emptyList()
+                            destino = Destino.Nenhum
+                        },
+                    )
+                }
             }
         }
     }
 }
 
-@Composable
-private fun CalculadoraComAviso(
-    perfil: Perfil,
-    inicial: String?,
-    aoGuardar: (pt.ipleiria.gymrank.data.Serie) -> Unit,
-) {
-    EcraCalculadora(perfil = perfil, inicial = inicial, guardar = aoGuardar, onGuardado = {})
-}
-
-private fun parteDoExercicio(id: String): BodyPart =
-    pt.ipleiria.gymrank.engine.StandardsData.porId(id)?.parte ?: BodyPart.CHEST
+private fun parteDoExercicio(id: String): BodyPart = StandardsData.porId(id)?.parte ?: BodyPart.CHEST
