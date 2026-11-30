@@ -20,8 +20,8 @@ jobs:
       - name: Preparar Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Aceitar licencas do SDK
-        run: yes | sdkmanager --licenses > /dev/null || true
+      - name: Dar permissao ao wrapper
+        run: chmod +x ./gradlew
 
       - name: Testes unitarios
         run: ./gradlew --no-daemon testDebugUnitTest
