@@ -1,0 +1,580 @@
+package pt.ipleiria.gymrank.ui
+
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableDoubleStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import pt.ipleiria.gymrank.R
+import pt.ipleiria.gymrank.data.Perfil
+import pt.ipleiria.gymrank.data.RankExercicio
+import pt.ipleiria.gymrank.data.Resumo
+import pt.ipleiria.gymrank.data.Serie
+import pt.ipleiria.gymrank.engine.BodyPart
+import pt.ipleiria.gymrank.engine.Rank
+import pt.ipleiria.gymrank.engine.RankEngine
+import pt.ipleiria.gymrank.engine.RankPosition
+import pt.ipleiria.gymrank.engine.Sex
+import pt.ipleiria.gymrank.engine.StandardsData
+import kotlin.math.roundToInt
+
+@Composable
+fun EcraOnboarding(guardar: (Perfil) -> Unit) {
+    var idade by rememberSaveable { mutableStateOf("24") }
+    var peso by rememberSaveable { mutableStateOf("80") }
+    var altura by rememberSaveable { mutableStateOf("178") }
+    var feminino by rememberSaveable { mutableStateOf(false) }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(20.dp)
+            .verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Text("GymRank", color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.Black)
+        Legenda("O rank é calculado a partir da idade, do peso e do sexo — os mesmos factores que as tabelas da Strength Level usam.")
+        GymCard {
+            TituloSeccao("Idade")
+            OutlinedTextField(
+                value = idade,
+                onValueChange = { idade = it.filter { c -> c.isDigit() }.take(3) },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text("anos") },
+            )
+        }
+        GymCard {
+            TituloSeccao("Peso")
+            OutlinedTextField(
+                value = peso,
+                onValueChange = { peso = it.filter { c -> c.isDigit() || c == '.' } },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text("kg") },
+            )
+        }
+        GymCard {
+            TituloSeccao("Altura")
+            OutlinedTextField(
+                value = altura,
+                onValueChange = { altura = it.filter { c -> c.isDigit() } },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text("cm") },
+            )
+        }
+        GymCard {
+            TituloSeccao("Sexo")
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                EscolhaTexto("Masculino", !feminino) { feminino = false }
+                EscolhaTexto("Feminino", feminino) { feminino = true }
+            }
+        }
+        Button(
+            onClick = {
+                guardar(
+                    Perfil(
+                        idade = idade.toIntOrNull() ?: 0,
+                        pesoKg = peso.toDoubleOrNull() ?: 0.0,
+                        alturaCm = altura.toDoubleOrNull() ?: 0.0,
+                        sexo = if (feminino) Sex.FEMININO else Sex.MASCULINO,
+                    )
+                )
+            },
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(52.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = Destaque),
+        ) {
+            Text("Começar", fontWeight = FontWeight.Bold)
+        }
+    }
+}
+
+@Composable
+private fun EscolhaTexto(texto: String, activo: Boolean, acao: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .clip(RoundedCornerShape(12.dp))
+            .background(if (activo) Destaque.copy(alpha = 0.18f) else Cartao2)
+            .border(1.dp, if (activo) Destaque else Linha, RoundedCornerShape(12.dp))
+            .clickable { acao() }
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+    ) {
+        Text(texto, color = if (activo) Destaque else Suave, fontWeight = FontWeight.SemiBold)
+    }
+}
+
+@Composable
+fun EcraPainel(resumo: Resumo, onParte: (BodyPart) -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        GymCard {
+            TituloSeccao("Rank geral do corpo")
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    resumo.posicaoGeral?.nome ?: "Sem registos",
+                    color = resumo.posicaoGeral?.cor ?: Suave,
+                    fontSize = 24.sp,
+                    fontWeight = FontWeight.Black,
+                )
+                Spacer(Modifier.weight(1f))
+                if (resumo.pontosGerais != null) {
+                    Text("∞ ${resumo.pontosGerais} pts", color = Color.White, fontWeight = FontWeight.Bold)
+                }
+            }
+            LinearProgressIndicator(
+                progress = { resumo.progressoGeral.toFloat() },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(6.dp)
+                    .clip(RoundedCornerShape(3.dp)),
+                color = resumo.posicaoGeral?.cor ?: Destaque,
+                trackColor = Linha,
+            )
+        }
+
+        TituloSeccao("Rank por parte do corpo")
+
+        BodyPart.entries.forEach { parte ->
+            val info = resumo.partes.first { it.parte == parte }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(Cartao)
+                    .clickable { onParte(parte) }
+                    .padding(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                RankIcone(parte.let { parteDaParte(it) }, 32)
+                Column(Modifier.weight(1f)) {
+                    Text(parte.titulo, color = Color.White, fontWeight = FontWeight.SemiBold)
+                    Legenda(
+                        if (info.posicao == null) "Sem registos"
+                        else "${info.posicao!!.nome} · ${RankEngine.percentil(info.posicao!!, info.progresso)}.º percentil"
+                    )
+                }
+                Image(
+                    painter = painterResource(id = parte.icone),
+                    contentDescription = null,
+                    modifier = Modifier.size(26.dp),
+                )
+            }
+        }
+    }
+}
+
+private fun parteDaParte(parte: BodyPart): Rank = when (parte) {
+    BodyPart.CHEST -> Rank.BRONZE
+    BodyPart.BACK -> Rank.PRATA
+    BodyPart.SHOULDERS -> Rank.OURO
+    BodyPart.ARMS -> Rank.PLATINA
+    BodyPart.LEGS -> Rank.DIAMANTE
+    BodyPart.CALVES -> Rank.CAMPEAO
+    BodyPart.CORE -> Rank.TITA
+}
+
+@Composable
+fun EcraParte(resumo: Resumo, parte: BodyPart, onExercicio: (String) -> Unit, onVoltar: () -> Unit) {
+    val itens = resumo.porParte(parte)
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        TextButton(onClick = onVoltar) { Text("‹  Painel", color = Destaque) }
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Image(painter = painterResource(id = parte.icone), contentDescription = null, modifier = Modifier.size(34.dp))
+            Text(parte.titulo, color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Black)
+        }
+        if (itens.isEmpty()) {
+            GymCard { Legenda("Ainda sem registos nesta parte do corpo. Usa a calculadora de rank.") }
+        }
+        itens.forEach { item ->
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(Cartao)
+                    .clickable { onExercicio(item.exercicio.id) }
+                    .padding(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(item.exercicio.nome, color = Color.White, fontWeight = FontWeight.SemiBold)
+                    Legenda("1RM ${"%.1f".format(item.melhorUmRM)} kg")
+                }
+                RankBadge(item.posicao, compacto = true)
+            }
+        }
+    }
+}
+
+@Composable
+fun EcraExercicio(
+    resumo: Resumo,
+    id: String,
+    onCalcular: (String) -> Unit,
+    onVoltar: () -> Unit,
+) {
+    val entry = StandardsData.porId(id) ?: return
+    val item = resumo.porId(id)
+    val limiares = item?.limiares ?: RankEngine.limiares(entry, resumo.perfil.sexo, resumo.perfil.pesoKg, resumo.perfil.idade)
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        TextButton(onClick = onVoltar) { Text("‹  ${entry.parte.titulo}", color = Destaque) }
+        Text(entry.nome, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Black)
+
+        GymCard {
+            TituloSeccao("A tua posição neste exercício")
+            Text(
+                item?.posicao?.nome ?: "Sem registos",
+                color = item?.posicao?.cor ?: Suave,
+                fontSize = 26.sp,
+                fontWeight = FontWeight.Black,
+            )
+            if (item != null) Legenda("1RM ${"%.1f".format(item.melhorUmRM)} kg")
+        }
+
+        imagemDoExercicio(id)?.let { recurso ->
+            Image(
+                painter = painterResource(id = recurso),
+                contentDescription = entry.nome,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(200.dp)
+                    .clip(RoundedCornerShape(14.dp)),
+            )
+        }
+
+        Button(
+            onClick = { onCalcular(id) },
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(48.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = Destaque),
+        ) { Text("Calcular rank com este exercício", fontWeight = FontWeight.Bold) }
+
+        TituloSeccao("Escada de 22 níveis")
+        for (indice in 0 until RankPosition.TOTAL) {
+            val posicao = RankPosition.de(indice)
+            val actual = item?.posicao == posicao
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(if (actual) posicao.cor.copy(alpha = 0.12f) else Cartao)
+                    .padding(horizontal = 10.dp, vertical = 7.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                RankIcone(posicao.rank, if (actual) 26 else 20)
+                Text(
+                    posicao.nome,
+                    color = if (actual) posicao.cor else Color.White,
+                    fontSize = 12.sp,
+                    fontWeight = if (actual) FontWeight.Black else FontWeight.Normal,
+                )
+                Spacer(Modifier.weight(1f))
+                Text(
+                    if (!limiares.isEmpty && indice < limiares.cuts.size) "${"%.1f".format(limiares.cuts[indice])} kg" else "—",
+                    color = if (actual) posicao.cor else Suave,
+                    fontSize = 11.sp,
+                )
+            }
+        }
+    }
+}
+
+private fun imagemDoExercicio(id: String): Int? {
+    val nome = "ex_" + id.replace("-", "_") + "_fim"
+    return try {
+        val campo = R.drawable::class.java.getField(nome)
+        campo.getInt(null)
+    } catch (erro: Exception) {
+        null
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun EcraCalculadora(
+    perfil: Perfil,
+    inicial: String?,
+    guardar: (Serie) -> Unit,
+    onGuardado: () -> Unit,
+) {
+    val catalogo = remember { StandardsData.todos.sortedBy { it.nome } }
+    var escolhido by rememberSaveable { mutableStateOf(inicial ?: catalogo.first().id) }
+    var peso by rememberSaveable { mutableDoubleStateOf(60.0) }
+    var reps by rememberSaveable { mutableIntStateOf(5) }
+    var guardarRank by rememberSaveable { mutableStateOf(false) }
+    var calculado by rememberSaveable { mutableStateOf(false) }
+    var mensagem by rememberSaveable { mutableStateOf<String?>(null) }
+    var aberto by remember { mutableStateOf(false) }
+
+    val entry = catalogo.first { it.id == escolhido }
+    val umRM = RankEngine.umRM(peso, reps)
+    val limiares = RankEngine.limiares(entry, perfil.sexo, perfil.pesoKg, perfil.idade)
+    val posicao = limiares.posicao(umRM)
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        GymCard {
+            TituloSeccao("Exercício")
+            ExposedDropdownMenuBox(expanded = aberto, onExpandedChange = { aberto = it }) {
+                OutlinedTextField(
+                    value = entry.nome,
+                    onValueChange = {},
+                    readOnly = true,
+                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = aberto) },
+                    modifier = Modifier
+                        .menuAnchor()
+                        .fillMaxWidth(),
+                )
+                ExposedDropdownMenu(expanded = aberto, onDismissRequest = { aberto = false }) {
+                    catalogo.forEach { item ->
+                        DropdownMenuItem(
+                            text = { Text(item.nome) },
+                            onClick = {
+                                escolhido = item.id
+                                aberto = false
+                                calculado = false
+                            },
+                        )
+                    }
+                }
+            }
+        }
+
+        GymCard {
+            TituloSeccao("Peso levantado")
+            Text("${"%.1f".format(peso)} kg", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            Slider(
+                value = peso.toFloat(),
+                onValueChange = {
+                    peso = (it.toDouble() * 2).roundToInt() / 2.0
+                    calculado = false
+                },
+                valueRange = 0f..300f,
+            )
+        }
+
+        GymCard {
+            TituloSeccao("Repetições")
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                BotaoRedondo("−") { if (reps > 1) { reps -= 1; calculado = false } }
+                Text("$reps", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                BotaoRedondo("+") { if (reps < 30) { reps += 1; calculado = false } }
+            }
+        }
+
+        GymCard {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("Guardar rank", color = Color.White, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                Switch(
+                    checked = guardarRank,
+                    onCheckedChange = { guardarRank = it },
+                    colors = SwitchDefaults.colors(checkedTrackColor = Destaque),
+                )
+            }
+            Button(
+                onClick = {
+                    calculado = true
+                    if (guardarRank) {
+                        guardar(Serie(entry.id, peso, reps, System.currentTimeMillis()))
+                        mensagem = "Rank guardado. Já conta para o histórico e para o rank desta parte do corpo."
+                        onGuardado()
+                    } else {
+                        mensagem = "Só calculado. O rank não foi guardado."
+                    }
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(50.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = Destaque),
+            ) { Text("Calcular", fontWeight = FontWeight.Bold) }
+            mensagem?.let { Legenda(it) }
+        }
+
+        if (calculado) {
+            GymCard {
+                TituloSeccao("Rank calculado")
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("${"%.1f".format(umRM)} kg", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Black)
+                    Spacer(Modifier.weight(1f))
+                    RankBadge(posicao)
+                }
+                if (posicao.isOlympia) {
+                    Legenda("${limiares.pontosOlympia(umRM)} pontos no Olympia. A pontuação sobe sem tecto.")
+                } else {
+                    limiares.kilosParaProximo(umRM)?.let { (seguinte, falta) ->
+                        Legenda("Faltam ${"%.1f".format(falta)} kg para ${seguinte.nome}.")
+                    }
+                }
+                Legenda("1RM = peso × (1 + repetições/30).")
+            }
+        }
+    }
+}
+
+@Composable
+private fun BotaoRedondo(texto: String, acao: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .size(38.dp)
+            .clip(CircleShape)
+            .background(Cartao2)
+            .border(1.dp, Linha, CircleShape)
+            .clickable { acao() },
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(texto, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+    }
+}
+
+@Composable
+fun EcraHistorico(resumo: Resumo, series: List<Serie>) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Text("Histórico", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Black)
+        if (series.isEmpty()) {
+            GymCard { Legenda("Sem séries registadas. Usa a calculadora de rank com o interruptor ligado.") }
+        } else {
+            series.sortedByDescending { it.data }.forEach { serie ->
+                val entry = StandardsData.porId(serie.exercicioId) ?: return@forEach
+                GymCard {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(entry.nome, color = Color.White, fontWeight = FontWeight.SemiBold)
+                            Legenda("${"%.1f".format(serie.pesoKg)} kg × ${serie.reps} reps")
+                        }
+                        Text(
+                            "1RM ${"%.1f".format(RankEngine.umRM(serie.pesoKg, serie.reps))} kg",
+                            color = Suave,
+                            fontSize = 11.sp,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun EcraRanks() {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text("Ranks e conquistas", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Black)
+        Legenda("Sete ranks com três divisões e o Olympia aberto, por pontos infinitos.")
+        Rank.entries.forEach { rank ->
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(Cartao)
+                    .padding(horizontal = 12.dp, vertical = 9.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                RankIcone(rank, 30)
+                Column(Modifier.weight(1f)) {
+                    Text(rank.titulo, color = rank.cor, fontWeight = FontWeight.Bold)
+                    Legenda(rank.percentil)
+                }
+                if (rank == Rank.OLYMPIA) {
+                    Text("∞ pontos", color = rank.cor, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                } else {
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        (1..3).forEach { divisao ->
+                            Box(
+                                modifier = Modifier
+                                    .size(18.dp)
+                                    .clip(CircleShape)
+                                    .background(rank.cor.copy(alpha = 0.16f)),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Text("$divisao", color = rank.cor, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

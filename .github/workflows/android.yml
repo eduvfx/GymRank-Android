@@ -1,0 +1,48 @@
+name: Android
+
+on:
+  push:
+    branches: [ master, main ]
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Preparar JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Preparar Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Aceitar licencas do SDK
+        run: yes | sdkmanager --licenses > /dev/null || true
+
+      - name: Testes unitarios
+        run: ./gradlew --no-daemon testDebugUnitTest
+
+      - name: Compilar APK (debug)
+        run: ./gradlew --no-daemon assembleDebug
+
+      - name: Compilar APK (release, sem assinatura)
+        run: ./gradlew --no-daemon assembleRelease
+
+      - name: Publicar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: |
+            app/build/outputs/apk/debug/*.apk
+            app/build/outputs/apk/release/*.apk
+
+      - name: Publicar resultados dos testes
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: testes
+          path: app/build/reports/tests/
