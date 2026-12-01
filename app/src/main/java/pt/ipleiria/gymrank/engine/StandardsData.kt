@@ -48,3 +48,22 @@ object StandardsData {
 
     fun porId(id: String): StandardEntry? = todos.firstOrNull { it.id == id }
 }
+
+
+object Popularidade {
+    private val ordem = listOf(
+        "bench-press", "squat", "deadlift", "lat-pulldown", "barbell-curl",
+        "dumbbell-curl", "shoulder-press", "bent-over-row", "tricep-pushdown",
+        "romanian-deadlift", "incline-bench-press", "dumbbell-bench-press",
+        "leg-extension", "seated-cable-row", "dumbbell-shoulder-press",
+        "dumbbell-lateral-raise", "hammer-curl", "lying-leg-curl", "sled-leg-press",
+        "machine-calf-raise", "hip-thrust", "front-squat", "cable-crunch",
+        "russian-twist", "reverse-fly", "barbell-shrug", "lying-tricep-extension",
+        "abductor-machine", "adductor-machine",
+    )
+
+    fun posicao(id: String): Int = ordem.indexOf(id).let { if (it < 0) ordem.size else it }
+
+    fun ordenar(itens: List<StandardEntry>): List<StandardEntry> =
+        itens.sortedWith(compareBy({ posicao(it.id) }, { it.nome }))
+}

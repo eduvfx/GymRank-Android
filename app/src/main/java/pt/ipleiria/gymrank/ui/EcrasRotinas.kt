@@ -57,6 +57,7 @@ import pt.ipleiria.gymrank.data.Serie
 import pt.ipleiria.gymrank.engine.RankEngine
 import pt.ipleiria.gymrank.engine.RankPosition
 import pt.ipleiria.gymrank.engine.Sex
+import pt.ipleiria.gymrank.engine.Popularidade
 import pt.ipleiria.gymrank.engine.StandardsData
 import java.util.UUID
 
@@ -186,7 +187,7 @@ fun EcraRotinaDetalhe(
         if (aEscolher) {
             GymCard {
                 TituloSeccao("Catálogo")
-                StandardsData.todos.sortedBy { it.nome }.forEach { entry ->
+                Popularidade.ordenar(StandardsData.todos).forEach { entry ->
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()

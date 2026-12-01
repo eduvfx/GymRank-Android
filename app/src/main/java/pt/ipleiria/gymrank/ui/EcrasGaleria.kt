@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.sp
 import pt.ipleiria.gymrank.data.Progresso
 import pt.ipleiria.gymrank.data.Resumo
 import pt.ipleiria.gymrank.engine.BodyPart
+import pt.ipleiria.gymrank.engine.Popularidade
 import pt.ipleiria.gymrank.engine.StandardsData
 
 @Composable
@@ -98,7 +99,7 @@ fun EcraGaleria(resumo: Resumo, onVoltar: () -> Unit) {
 fun EcraCatalogo(resumo: Resumo, onExercicio: (String) -> Unit) {
     var procura by remember { mutableStateOf("") }
     var parteFiltrada by remember { mutableStateOf<String?>(null) }
-    val todos = StandardsData.todos.sortedBy { it.nome }
+    val todos = Popularidade.ordenar(StandardsData.todos)
     val filtrados = todos.filter { entry ->
         (parteFiltrada == null || entry.parte.name == parteFiltrada) &&
             (procura.isBlank() || entry.nome.contains(procura, ignoreCase = true))

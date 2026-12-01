@@ -37,6 +37,13 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.AlertDialog
+import pt.ipleiria.gymrank.engine.Popularidade
+import androidx.compose.ui.window.Dialog
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -518,7 +525,7 @@ fun EcraCalculadora(
     guardar: (Serie) -> Unit,
     onGuardado: () -> Unit,
 ) {
-    val catalogo = remember { StandardsData.todos.sortedBy { it.nome } }
+    val catalogo = remember { Popularidade.ordenar(StandardsData.todos) }
     var escolhido by rememberSaveable { mutableStateOf(inicial ?: catalogo.first().id) }
     var peso by rememberSaveable { mutableDoubleStateOf(60.0) }
     var reps by rememberSaveable { mutableIntStateOf(5) }
@@ -857,13 +864,11 @@ private fun EcraSelecaoExercicio(
     onVoltar: () -> Unit,
 ) {
     var procura by rememberSaveable { mutableStateOf("") }
-    var parteFiltrada by rememberSaveable { mutableStateOf<String?>(null) }
-    var musculoFiltrado by rememberSaveable { mutableStateOf<String?>(null) }
+    var musculosFiltrados by rememberSaveable { mutableStateOf(setOf<String>()) }
     var escolherMusculo by remember { mutableStateOf(false) }
 
     val filtrados = catalogo.filter { entry ->
-        (parteFiltrada == null || entry.parte.name == parteFiltrada) &&
-            (musculoFiltrado == null || entry.musculo.name == musculoFiltrado) &&
+        (musculosFiltrados.isEmpty() || entry.musculo.name in musculosFiltrados) &&
             (procura.isBlank() || entry.nome.contains(procura, ignoreCase = true))
     }
 
@@ -887,41 +892,24 @@ private fun EcraSelecaoExercicio(
         )
 
         Row(
-            modifier = Modifier.horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            chipFiltro("Todos", parteFiltrada == null) {
-                parteFiltrada = null
-                musculoFiltrado = null
-            }
-            BodyPart.entries.forEach { parte ->
-                chipFiltro(parte.titulo, parteFiltrada == parte.name) {
-                    parteFiltrada = parte.name
-                    musculoFiltrado = null
-                }
-            }
-        }
-
-        Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(11.dp))
                 .background(Cartao)
                 .clickable { escolherMusculo = true }
-                .padding(horizontal = 12.dp, vertical = 10.dp),
+                .padding(horizontal = 12.dp, vertical = 11.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            val musculoAtual = musculoFiltrado?.let { nome -> Muscle.entries.firstOrNull { it.name == nome } }
-            Image(
-                painter = painterResource(id = musculoAtual?.let { drawableDoMusculoIcone(it) } ?: pt.ipleiria.gymrank.R.drawable.musculo_quads),
-                contentDescription = null,
-                modifier = Modifier.size(26.dp),
-                alpha = if (musculoAtual == null) 0.35f else 1f,
+            Text(
+                "☰",
+                color = if (musculosFiltrados.isEmpty()) Suave else Destaque,
+                fontSize = 14.sp,
             )
             Text(
-                musculoAtual?.titulo ?: "Todos os músculos",
-                color = if (musculoAtual == null) Suave else Color.White,
+                if (musculosFiltrados.isEmpty()) "Filtrar por músculo"
+                else "${musculosFiltrados.size} músculo" + if (musculosFiltrados.size > 1) "s" else "",
+                color = if (musculosFiltrados.isEmpty()) Suave else Color.White,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.weight(1f),
@@ -930,59 +918,87 @@ private fun EcraSelecaoExercicio(
         }
 
         if (escolherMusculo) {
-            AlertDialog(
-                onDismissRequest = { escolherMusculo = false },
-                title = { Text("Filtrar por músculo", color = Color.White) },
-                text = {
-                    Column(
-                        modifier = Modifier
-                            .heightIn(max = 420.dp)
-                            .verticalScroll(rememberScrollState()),
-                        verticalArrangement = Arrangement.spacedBy(6.dp),
+            var rascunho by remember { mutableStateOf(musculosFiltrados) }
+            Dialog(onDismissRequest = { escolherMusculo = false }) {
+                Column(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(20.dp))
+                        .background(Fundo)
+                        .padding(16.dp),
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("Grupo muscular", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                        Text("✕", color = Suave, fontSize = 16.sp, modifier = Modifier.clickable { escolherMusculo = false })
+                    }
+                    Spacer(Modifier.height(10.dp))
+                    LazyVerticalGrid(
+                        columns = GridCells.Fixed(2),
+                        modifier = Modifier.heightIn(max = 420.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(10.dp))
-                                .clickable {
-                                    musculoFiltrado = null
-                                    escolherMusculo = false
-                                }
-                                .padding(10.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text("Todos os músculos", color = Color.White, fontSize = 13.sp, modifier = Modifier.weight(1f))
-                            if (musculoFiltrado == null) Text("✓", color = Destaque)
-                        }
-                        Muscle.entries.forEach { musculo ->
+                        items(Muscle.entries.toList()) { musculo ->
+                            val ativo = musculo.name in rascunho
                             Row(
                                 modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clip(RoundedCornerShape(10.dp))
+                                    .clip(RoundedCornerShape(14.dp))
+                                    .background(Cartao)
                                     .clickable {
-                                        musculoFiltrado = musculo.name
-                                        escolherMusculo = false
+                                        rascunho = if (ativo) rascunho - musculo.name else rascunho + musculo.name
                                     }
-                                    .padding(6.dp),
+                                    .padding(8.dp),
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
                                 Image(
                                     painter = painterResource(id = drawableDoMusculoIcone(musculo)),
                                     contentDescription = null,
-                                    modifier = Modifier.size(38.dp),
+                                    modifier = Modifier.size(40.dp),
                                 )
-                                Text(musculo.titulo, color = Color.White, fontSize = 13.sp, modifier = Modifier.weight(1f))
-                                Text(musculo.grupo.titulo, color = Suave, fontSize = 10.sp)
-                                if (musculoFiltrado == musculo.name) Text("✓", color = Destaque)
+                                Text(
+                                    musculo.titulo,
+                                    color = if (ativo) Color.White else Color(0xFFC9D0DE),
+                                    fontSize = 12.sp,
+                                    maxLines = 2,
+                                    modifier = Modifier.weight(1f),
+                                )
                             }
                         }
                     }
-                },
-                confirmButton = {
-                    TextButton(onClick = { escolherMusculo = false }) { Text("Fechar", color = Destaque) }
-                },
-            )
+                    Spacer(Modifier.height(12.dp))
+                    val quantidade = catalogo.count { it.musculo.name in rascunho }
+                    Text(
+                        "MOSTRAR $quantidade RESULTADOS",
+                        color = Color.Black,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Black,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(Destaque)
+                            .clickable {
+                                musculosFiltrados = rascunho
+                                escolherMusculo = false
+                            }
+                            .padding(vertical = 14.dp),
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        "LIMPAR FILTROS",
+                        color = if (rascunho.isEmpty()) Suave else Color.White,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(Cartao)
+                            .clickable { rascunho = emptySet() }
+                            .padding(vertical = 13.dp),
+                    )
+                }
+            }
         }
 
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
