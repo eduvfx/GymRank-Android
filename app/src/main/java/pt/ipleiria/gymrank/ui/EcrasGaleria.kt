@@ -1,6 +1,7 @@
 package pt.ipleiria.gymrank.ui
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -96,8 +97,12 @@ fun EcraGaleria(resumo: Resumo, onVoltar: () -> Unit) {
 @Composable
 fun EcraCatalogo(resumo: Resumo, onExercicio: (String) -> Unit) {
     var procura by remember { mutableStateOf("") }
+    var parteFiltrada by remember { mutableStateOf<String?>(null) }
     val todos = StandardsData.todos.sortedBy { it.nome }
-    val filtrados = if (procura.isBlank()) todos else todos.filter { it.nome.contains(procura, ignoreCase = true) }
+    val filtrados = todos.filter { entry ->
+        (parteFiltrada == null || entry.parte.name == parteFiltrada) &&
+            (procura.isBlank() || entry.nome.contains(procura, ignoreCase = true))
+    }
 
     Column(
         modifier = Modifier
@@ -115,6 +120,16 @@ fun EcraCatalogo(resumo: Resumo, onExercicio: (String) -> Unit) {
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
             modifier = Modifier.fillMaxWidth(),
         )
+
+        Row(
+            modifier = Modifier.horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            chipFiltro("Todos", parteFiltrada == null) { parteFiltrada = null }
+            BodyPart.entries.forEach { parte ->
+                chipFiltro(parte.titulo, parteFiltrada == parte.name) { parteFiltrada = parte.name }
+            }
+        }
 
         BodyPart.entries.forEach { parte ->
             val daParte = filtrados.filter { it.parte == parte }

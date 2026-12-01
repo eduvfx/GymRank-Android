@@ -154,6 +154,7 @@ fun GymRankApp() {
                     is Destino.Galeria -> EcraGaleria(resumo, onVoltar = { destino = Destino.Nenhum })
                     else -> EcraPerfil(
                         perfil = actual,
+                        series = series,
                         onGuardar = { novo ->
                             repositorio.guardarPerfil(novo)
                             perfil = novo

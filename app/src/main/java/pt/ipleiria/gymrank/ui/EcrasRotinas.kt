@@ -51,6 +51,7 @@ import com.google.mlkit.vision.label.ImageLabeling
 import com.google.mlkit.vision.label.defaults.ImageLabelerOptions
 import kotlinx.coroutines.delay
 import pt.ipleiria.gymrank.data.Perfil
+import pt.ipleiria.gymrank.data.Progresso
 import pt.ipleiria.gymrank.data.Rotina
 import pt.ipleiria.gymrank.data.Serie
 import pt.ipleiria.gymrank.engine.RankEngine
@@ -350,6 +351,7 @@ fun EcraTreinoAtivo(
 @Composable
 fun EcraPerfil(
     perfil: Perfil,
+    series: List<Serie>,
     onGuardar: (Perfil) -> Unit,
     onVerRanks: () -> Unit,
     onGaleria: () -> Unit,
@@ -455,6 +457,11 @@ fun EcraPerfil(
                 Text("Ranks e conquistas", color = Color.White, modifier = Modifier.weight(1f))
                 Text("›", color = Suave)
             }
+        }
+
+        GymCard {
+            TituloSeccao("Dias de treino")
+            Calendario(Progresso.diasComTreino(series))
         }
 
         Button(

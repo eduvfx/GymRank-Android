@@ -1,6 +1,9 @@
 package pt.ipleiria.gymrank.ui
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -61,6 +64,7 @@ import pt.ipleiria.gymrank.engine.Rank
 import pt.ipleiria.gymrank.engine.RankEngine
 import pt.ipleiria.gymrank.engine.RankPosition
 import pt.ipleiria.gymrank.engine.Sex
+import pt.ipleiria.gymrank.engine.StandardEntry
 import pt.ipleiria.gymrank.engine.StandardsData
 import kotlin.math.roundToInt
 
@@ -202,11 +206,6 @@ fun EcraPainel(resumo: Resumo, series: List<Serie>, onParte: (BodyPart) -> Unit)
         }
 
         GymCard {
-            TituloSeccao("Dias de treino")
-            Calendario(Progresso.diasComTreino(series))
-        }
-
-        GymCard {
             TituloSeccao("Evolução do rank geral")
             GraficoEvolucao(Progresso.evolucao(resumo.perfil, series))
         }
@@ -235,7 +234,7 @@ fun EcraPainel(resumo: Resumo, series: List<Serie>, onParte: (BodyPart) -> Unit)
                     Legenda(
                         if (info.posicao == null) "Sem registos"
                         else if (info.posicao!!.isOlympia) "${info.pontosOlympia ?: 0} pontos"
-                        else "${Progresso.lp(info.progresso)} LP · ${RankEngine.percentil(info.posicao!!, info.progresso)}.º percentil"
+                        else "${Progresso.lp(info.progresso)} LP"
                     )
                 }
                 if (info.posicao != null) {
@@ -413,6 +412,20 @@ fun EcraCalculadora(
     val limiares = RankEngine.limiares(entry, perfil.sexo, perfil.pesoKg, perfil.idade)
     val posicao = limiares.posicao(umRM)
 
+    if (aberto) {
+        EcraSelecaoExercicio(
+            catalogo = catalogo,
+            escolhido = escolhido,
+            onEscolher = { id ->
+                escolhido = id
+                aberto = false
+                calculado = false
+            },
+            onVoltar = { aberto = false },
+        )
+        return
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -445,48 +458,6 @@ fun EcraCalculadora(
                     Legenda(entry.parte.titulo)
                 }
                 Text("⌄", color = Suave)
-            }
-            if (aberto) {
-                androidx.compose.ui.window.Dialog(onDismissRequest = { aberto = false }) {
-                    Column(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(Cartao)
-                            .padding(10.dp)
-                            .verticalScroll(rememberScrollState()),
-                        verticalArrangement = Arrangement.spacedBy(4.dp),
-                    ) {
-                        Text("Exercício", color = Color.White, fontWeight = FontWeight.Bold)
-                        catalogo.forEach { item ->
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .clickable {
-                                        escolhido = item.id
-                                        aberto = false
-                                        calculado = false
-                                    }
-                                    .padding(6.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            ) {
-                                imagemDoExercicio(item.id)?.let { recurso ->
-                                    Image(
-                                        painter = painterResource(id = recurso),
-                                        contentDescription = item.nome,
-                                        modifier = Modifier.size(44.dp),
-                                    )
-                                }
-                                Text(
-                                    item.nome,
-                                    color = if (item.id == escolhido) Destaque else Color.White,
-                                    fontSize = 13.sp,
-                                )
-                            }
-                        }
-                    }
-                }
             }
         }
 
@@ -731,4 +702,94 @@ fun EcraRanks(onVoltar: () -> Unit = {}) {
             }
         }
     }
+}
+
+
+@Composable
+private fun EcraSelecaoExercicio(
+    catalogo: List<StandardEntry>,
+    escolhido: String,
+    onEscolher: (String) -> Unit,
+    onVoltar: () -> Unit,
+) {
+    var procura by rememberSaveable { mutableStateOf("") }
+    var parteFiltrada by rememberSaveable { mutableStateOf<String?>(null) }
+
+    val filtrados = catalogo.filter { entry ->
+        (parteFiltrada == null || entry.parte.name == parteFiltrada) &&
+            (procura.isBlank() || entry.nome.contains(procura, ignoreCase = true))
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text("‹", color = Destaque, fontSize = 22.sp, modifier = Modifier.clickable { onVoltar() })
+            Text("Escolher exercício", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Black)
+        }
+
+        OutlinedTextField(
+            value = procura,
+            onValueChange = { procura = it },
+            placeholder = { Text("Procurar exercício") },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
+
+        Row(
+            modifier = Modifier.horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            chipFiltro("Todos", parteFiltrada == null) { parteFiltrada = null }
+            BodyPart.entries.forEach { parte ->
+                chipFiltro(parte.titulo, parteFiltrada == parte.name) { parteFiltrada = parte.name }
+            }
+        }
+
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(filtrados) { entry ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(Cartao)
+                        .clickable { onEscolher(entry.id) }
+                        .padding(10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    imagemDoExercicio(entry.id)?.let { recurso ->
+                        Image(
+                            painter = painterResource(id = recurso),
+                            contentDescription = entry.nome,
+                            modifier = Modifier.size(56.dp),
+                        )
+                    }
+                    Column(Modifier.weight(1f)) {
+                        Text(entry.nome, color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                        Legenda(entry.parte.titulo)
+                    }
+                    if (entry.id == escolhido) Text("✓", color = Destaque)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+internal fun chipFiltro(texto: String, ativo: Boolean, acao: () -> Unit) {
+    Text(
+        texto,
+        color = if (ativo) Color.White else Suave,
+        fontSize = 11.sp,
+        fontWeight = if (ativo) FontWeight.Bold else FontWeight.Normal,
+        modifier = Modifier
+            .clip(RoundedCornerShape(50))
+            .background(if (ativo) Destaque else Cartao)
+            .clickable { acao() }
+            .padding(horizontal = 10.dp, vertical = 6.dp),
+    )
 }
