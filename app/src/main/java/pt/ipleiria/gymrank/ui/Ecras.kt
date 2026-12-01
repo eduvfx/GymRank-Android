@@ -267,10 +267,6 @@ fun EcraPainel(
                     )
                     Column(Modifier.weight(1f)) {
                         Text(parte.titulo, color = Color.White, fontWeight = FontWeight.SemiBold)
-                        Legenda(
-                            if (info.posicao == null) "Sem registos"
-                            else "${Muscle.doGrupo(parte).size} músculos · ${resumo.porParte(parte).count()} exercícios"
-                        )
                     }
                     if (info.posicao != null) {
                         Column(horizontalAlignment = Alignment.End) {
@@ -303,11 +299,10 @@ fun EcraPainel(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(6.dp)
-                                    .clip(CircleShape)
-                                    .background(item?.posicao?.cor ?: Linha),
+                            Image(
+                                painter = painterResource(id = parte.icone),
+                                contentDescription = null,
+                                modifier = Modifier.size(20.dp),
                             )
                             Text(musculo.titulo, color = Color.White, fontSize = 13.sp, modifier = Modifier.weight(1f))
                             if (item?.posicao != null) {
@@ -349,10 +344,15 @@ fun EcraParte(
         TextButton(onClick = onVoltar) { Text("‹  Painel", color = Destaque) }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Image(painter = painterResource(id = parte.icone), contentDescription = null, modifier = Modifier.size(34.dp))
-            Text(parte.titulo, color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Black)
+            Text(musculo?.titulo ?: parte.titulo, color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Black)
         }
         if (itens.isEmpty()) {
-            GymCard { Legenda("Ainda sem registos nesta parte do corpo. Usa a calculadora de rank.") }
+            GymCard {
+                Legenda(
+                    if (musculo == null) "Ainda sem registos neste grupo. Usa a calculadora de rank."
+                    else "Ainda sem registos neste músculo. Usa a calculadora de rank.",
+                )
+            }
         }
         itens.forEach { item ->
             val ultima = series.filter { it.exercicioId == item.exercicio.id }.maxByOrNull { it.data }
