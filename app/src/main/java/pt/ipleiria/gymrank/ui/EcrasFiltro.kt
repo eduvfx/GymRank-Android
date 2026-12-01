@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -30,6 +31,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import pt.ipleiria.gymrank.engine.BodyPart
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import pt.ipleiria.gymrank.engine.Muscle
@@ -93,7 +95,12 @@ fun FiltroMusculoBarra(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                items(Muscle.entries.toList()) { musculo ->
+                BodyPart.entries.forEach { grupo ->
+                    val doGrupo = Muscle.doGrupo(grupo)
+                    if (doGrupo.isNotEmpty()) {
+                        item(span = { GridItemSpan(2) }) { TituloSeccao(grupo.titulo) }
+                    }
+                    items(doGrupo) { musculo ->
                     val ativo = musculo.name in rascunho
                     Row(
                         modifier = Modifier
@@ -118,6 +125,7 @@ fun FiltroMusculoBarra(
                             maxLines = 2,
                             modifier = Modifier.weight(1f),
                         )
+                    }
                     }
                 }
             }

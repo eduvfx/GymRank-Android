@@ -130,11 +130,7 @@ fun EcraCatalogo(resumo: Resumo, onExercicio: (String) -> Unit) {
             },
         )
 
-        BodyPart.entries.forEach { parte ->
-            val daParte = filtrados.filter { it.parte == parte }
-            if (daParte.isNotEmpty()) {
-                TituloSeccao("${parte.titulo} (${daParte.size})")
-                daParte.forEach { entry ->
+        filtrados.forEach { entry ->
                     val item = resumo.porId(entry.id)
                     Row(
                         modifier = Modifier
@@ -156,12 +152,22 @@ fun EcraCatalogo(resumo: Resumo, onExercicio: (String) -> Unit) {
                         }
                         Column(Modifier.weight(1f)) {
                             Text(entry.nome, color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
-                            Legenda(if (item == null) "sem registos" else "${Progresso.lp(item.progresso)} LP")
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Image(
+                                    painter = painterResource(id = drawableDoMusculoIcone(entry.musculo)),
+                                    contentDescription = entry.musculo.name,
+                                    modifier = Modifier.size(13.dp),
+                                )
+                                Legenda(
+                                    "  " + entry.musculo.titulo + (
+                                        if (item == null) " · sem registos"
+                                        else " · ${Progresso.lp(item.progresso)} LP"
+                                    )
+                                )
+                            }
                         }
                         if (item != null) RankBadge(item.posicao, compacto = true)
                     }
-                }
-            }
         }
     }
 }
