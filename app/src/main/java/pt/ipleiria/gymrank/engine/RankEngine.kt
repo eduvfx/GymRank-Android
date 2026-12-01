@@ -29,7 +29,7 @@ object RankEngine {
         if (base.size != 5 || base.any { it <= 0 }) return null
         val raw = doubleArrayOf(
             0.0, base[0], base[1], (base[1] + base[2]) / 2,
-            base[2] + (base[3] - base[2]) / 3, base[3], (base[3] + base[4]) / 2, base[4]
+            base[2] + (base[3] - base[2]) * 0.69, base[3], (base[3] + base[4]) / 2, base[4]
         )
         val fator = fatorPeso(pesoKg, sexo, entry.exp) * fatorIdade(idade)
         return DoubleArray(raw.size) { round(raw[it] * fator * 10) / 10 }
