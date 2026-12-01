@@ -325,13 +325,13 @@ fun EcraPainel(
                             )
                             Text(musculo.titulo, color = Color.White, fontSize = 13.sp, modifier = Modifier.weight(1f))
                             if (item?.posicao != null) {
+                                RankBadge(item.posicao!!, compacto = true)
                                 Text(
                                     "${Progresso.lp(item.progresso)} LP",
                                     color = item.posicao!!.cor,
                                     fontSize = 9.sp,
                                     fontWeight = FontWeight.Black,
                                 )
-                                RankBadge(item.posicao!!, compacto = true)
                             } else {
                                 Text("sem registos", color = Suave, fontSize = 9.sp)
                             }
