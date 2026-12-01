@@ -1,8 +1,14 @@
 package pt.ipleiria.gymrank.ui
 
+import pt.ipleiria.gymrank.R
+
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.dp
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
@@ -60,7 +66,13 @@ fun GymRankApp() {
         containerColor = Fundo,
         bottomBar = {
             NavigationBar(containerColor = Cartao) {
-                listOf("Painel", "Rotinas", "Calcular", "Exercícios", "Perfil").forEachIndexed { indice, rotulo ->
+                listOf(
+                    "Painel" to R.drawable.ic_painel,
+                    "Rotinas" to R.drawable.ic_rotinas,
+                    "Calcular" to R.drawable.ic_calcular,
+                    "Exercícios" to R.drawable.ic_exercicios,
+                    "Perfil" to R.drawable.ic_perfil,
+                ).forEachIndexed { indice, (rotulo, icone) ->
                     NavigationBarItem(
                         selected = separador == indice,
                         onClick = {
@@ -68,9 +80,10 @@ fun GymRankApp() {
                             destino = Destino.Nenhum
                         },
                         icon = {
-                            Text(
-                                rotulo.take(1),
-                                fontWeight = if (separador == indice) FontWeight.Black else FontWeight.Normal,
+                            Icon(
+                                painter = painterResource(id = icone),
+                                contentDescription = rotulo,
+                                modifier = Modifier.size(21.dp),
                             )
                         },
                         label = { Text(rotulo, fontSize = androidx.compose.ui.unit.TextUnit.Unspecified) },
