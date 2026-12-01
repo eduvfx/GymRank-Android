@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
@@ -57,7 +58,7 @@ fun CorpoPorRank(partes: List<RankParte>, altura: Int = 210) {
                     .fillMaxHeight()
                     .graphicsLayer(alpha = if (posicao == null) 0.2f else 1f),
                 contentScale = ContentScale.Fit,
-                colorFilter = ColorFilter.tint(posicao?.cor ?: Suave),
+                colorFilter = ColorFilter.tint(posicao?.cor ?: Suave, BlendMode.Multiply),
             )
         }
     }
