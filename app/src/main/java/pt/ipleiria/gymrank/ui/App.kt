@@ -172,8 +172,6 @@ fun GymRankApp() {
                             repositorio.guardarPerfil(novo)
                             perfil = novo
                         },
-                        onVerRanks = { destino = Destino.Ranks },
-                        onGaleria = { destino = Destino.Galeria },
                     )
                 }
             }

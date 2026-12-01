@@ -353,8 +353,6 @@ fun EcraPerfil(
     perfil: Perfil,
     series: List<Serie>,
     onGuardar: (Perfil) -> Unit,
-    onVerRanks: () -> Unit,
-    onGaleria: () -> Unit,
 ) {
     var peso by rememberSaveable { mutableStateOf("%.1f".format(perfil.pesoKg)) }
     var idade by rememberSaveable { mutableStateOf(perfil.idade.toString()) }
@@ -373,57 +371,49 @@ fun EcraPerfil(
         Text("Perfil", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Black)
 
         GymCard {
-            TituloSeccao("Peso")
-            OutlinedTextField(
-                value = peso,
-                onValueChange = { peso = it },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
-        GymCard {
-            TituloSeccao("Idade")
-            OutlinedTextField(
-                value = idade,
-                onValueChange = { idade = it.filter { c -> c.isDigit() } },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
-        GymCard {
-            TituloSeccao("Altura")
-            OutlinedTextField(
-                value = altura,
-                onValueChange = { altura = it.filter { c -> c.isDigit() } },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
-        GymCard {
-            TituloSeccao("Descanso entre séries")
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("$descanso s", color = Color.White, modifier = Modifier.weight(1f))
-                TextButton(onClick = { descanso = (descanso - 15).coerceAtLeast(15) }) { Text("−15", color = Destaque) }
-                TextButton(onClick = { descanso += 15 }) { Text("+15", color = Destaque) }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(Modifier.weight(1f)) {
+                    TituloSeccao("Idade")
+                    OutlinedTextField(
+                        value = idade,
+                        onValueChange = { idade = it.filter { c -> c.isDigit() } },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+                Column(Modifier.weight(1f)) {
+                    TituloSeccao("Peso")
+                    OutlinedTextField(
+                        value = peso,
+                        onValueChange = { peso = it },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+                Column(Modifier.weight(1f)) {
+                    TituloSeccao("Altura")
+                    OutlinedTextField(
+                        value = altura,
+                        onValueChange = { altura = it.filter { c -> c.isDigit() } },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
             }
-        }
-        GymCard {
-            TituloSeccao("Sexo")
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(if (!feminino) Destaque.copy(alpha = 0.18f) else Cartao2)
-                        .clickable { feminino = false }
-                        .padding(horizontal = 16.dp, vertical = 10.dp),
-                ) { Text("Masculino", color = if (!feminino) Destaque else Suave) }
-                Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(if (feminino) Destaque.copy(alpha = 0.18f) else Cartao2)
-                        .clickable { feminino = true }
-                        .padding(horizontal = 16.dp, vertical = 10.dp),
-                ) { Text("Feminino", color = if (feminino) Destaque else Suave) }
+            Row(
+                modifier = Modifier.padding(top = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                chip("Masculino", !feminino) { feminino = false }
+                chip("Feminino", feminino) { feminino = true }
+                Spacer(Modifier.weight(1f))
+                Text("$descanso s", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text("−", color = Destaque, fontSize = 16.sp, modifier = Modifier.clickable { descanso = (descanso - 15).coerceAtLeast(15) })
+                Text("+", color = Destaque, fontSize = 16.sp, modifier = Modifier.clickable { descanso += 15 })
             }
         }
 
@@ -447,33 +437,31 @@ fun EcraPerfil(
         ) { Text("Guardar alterações", fontWeight = FontWeight.Bold) }
 
         GymCard {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { onVerRanks() }
-                    .padding(vertical = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text("Ranks e conquistas", color = Color.White, modifier = Modifier.weight(1f))
-                Text("›", color = Suave)
-            }
-        }
-
-        GymCard {
             TituloSeccao("Dias de treino")
             Calendario(Progresso.diasComTreino(series))
         }
 
-        Button(
-            onClick = onGaleria,
-            modifier = Modifier.fillMaxWidth().height(46.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Cartao2),
-        ) { Text("Galeria de ranks", color = Color.White, fontWeight = FontWeight.SemiBold) }
+
 
         if (guardado) {
             Text("Perfil actualizado com sucesso.", color = Destaque, fontSize = 12.sp)
         }
     }
+}
+
+@Composable
+private fun chip(texto: String, ativo: Boolean, acao: () -> Unit) {
+    Text(
+        texto,
+        color = if (ativo) Destaque else Suave,
+        fontSize = 12.sp,
+        fontWeight = if (ativo) FontWeight.Bold else FontWeight.Normal,
+        modifier = Modifier
+            .clip(RoundedCornerShape(10.dp))
+            .background(if (ativo) Destaque.copy(alpha = 0.18f) else Cartao2)
+            .clickable { acao() }
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+    )
 }
 
 fun novaRotina(): Rotina = Rotina(UUID.randomUUID().toString(), "Nova rotina")

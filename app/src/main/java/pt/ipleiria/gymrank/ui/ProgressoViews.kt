@@ -170,7 +170,7 @@ fun Calendario(dias: Set<Long>) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row {
             listOf("S", "T", "Q", "Q", "S", "S", "D").forEach { letra ->
-                Text(letra, color = Suave, fontSize = 9.sp, modifier = Modifier.weight(1f))
+                Text(letra, color = Suave, fontSize = 11.sp, modifier = Modifier.weight(1f))
             }
         }
         celulas.chunked(7).forEach { semana ->
@@ -178,7 +178,7 @@ fun Calendario(dias: Set<Long>) {
                 semana.forEach { dia ->
                     Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
                         if (dia == null) {
-                            Box(modifier = Modifier.size(22.dp))
+                            Box(modifier = Modifier.size(32.dp))
                         } else {
                             val data = java.util.Calendar.getInstance().apply {
                                 set(ano, mes, dia, 0, 0, 0)
@@ -187,7 +187,7 @@ fun Calendario(dias: Set<Long>) {
                             val treinou = dias.contains(data.timeInMillis)
                             Box(
                                 modifier = Modifier
-                                    .size(22.dp)
+                                    .size(32.dp)
                                     .clip(CircleShape)
                                     .background(if (treinou) Destaque else Color.Transparent),
                                 contentAlignment = Alignment.Center,
@@ -195,7 +195,7 @@ fun Calendario(dias: Set<Long>) {
                                 Text(
                                     "$dia",
                                     color = if (treinou) Color.White else Suave,
-                                    fontSize = 10.sp,
+                                    fontSize = 13.sp,
                                     fontWeight = if (treinou) FontWeight.Black else FontWeight.Normal,
                                 )
                             }
