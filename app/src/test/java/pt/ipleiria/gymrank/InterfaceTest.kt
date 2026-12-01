@@ -45,7 +45,7 @@ class InterfaceTest {
     @Test
     fun aCalculadoraMostraORankEDizQuandoNaoGuarda() {
         regra.setContent {
-            GymRankTheme { EcraCalculadora(perfil = perfil, inicial = "bench-press", guardar = {}, onGuardado = {}) }
+            GymRankTheme { EcraCalculadora(perfil = perfil, series = emptyList(), inicial = "bench-press", guardar = {}, onGuardado = {}) }
         }
         regra.onNodeWithText("Calcular").performScrollTo().performClick()
         regra.onNodeWithText("RANK CALCULADO").performScrollTo().assertIsDisplayed()
@@ -56,7 +56,7 @@ class InterfaceTest {
     fun aCalculadoraGuardaQuandoOInterruptorEstaLigado() {
         val guardadas = ArrayList<pt.ipleiria.gymrank.data.Serie>()
         regra.setContent {
-            GymRankTheme { EcraCalculadora(perfil = perfil, inicial = "bench-press", guardar = { guardadas.add(it) }, onGuardado = {}) }
+            GymRankTheme { EcraCalculadora(perfil = perfil, series = emptyList(), inicial = "bench-press", guardar = { guardadas.add(it) }, onGuardado = {}) }
         }
         regra.onNodeWithTag("interruptorGuardar").performScrollTo().performClick()
         regra.onNodeWithText("Calcular").performScrollTo().performClick()
