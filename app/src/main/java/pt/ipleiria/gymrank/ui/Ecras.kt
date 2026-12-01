@@ -232,7 +232,7 @@ fun EcraPainel(
 
         GymCard {
             TituloSeccao("Corpo por rank")
-            CorpoPorRank(resumo.partes)
+            CorpoPorRank(resumo.musculos)
         }
 
         GymCard {
