@@ -177,22 +177,12 @@ fun EcraPainel(resumo: Resumo, series: List<Serie>, onParte: (BodyPart) -> Unit)
         GymCard {
             TituloSeccao("Rank geral do corpo")
             resumo.posicaoGeral?.let { posicao ->
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(
-                        "Top ${100 - RankEngine.percentil(posicao, resumo.progressoGeral)}% dos utilizadores",
-                        color = Suave,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                    Text("•", color = Suave, fontSize = 11.sp)
-                    Text(
-                        if (posicao.isOlympia) "${resumo.pontosGerais ?: 0} pontos"
-                        else "${Progresso.lp(resumo.progressoGeral)} LP",
-                        color = Suave,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                }
+                Text(
+                    "Top ${(100 - RankEngine.percentil(posicao, resumo.progressoGeral)).coerceIn(1, 99)}% dos utilizadores",
+                    color = Suave,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.SemiBold,
+                )
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 resumo.posicaoGeral?.let { RankIcone(it.rank, 44) }
@@ -202,6 +192,15 @@ fun EcraPainel(resumo: Resumo, series: List<Serie>, onParte: (BodyPart) -> Unit)
                     fontSize = 24.sp,
                     fontWeight = FontWeight.Black,
                 )
+                resumo.posicaoGeral?.let { posicao ->
+                    Text(
+                        if (posicao.isOlympia) "${resumo.pontosGerais ?: 0} pts"
+                        else "${Progresso.lp(resumo.progressoGeral)} LP",
+                        color = posicao.cor,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Black,
+                    )
+                }
                 Spacer(Modifier.weight(1f))
                 if (resumo.pontosGerais != null) {
                     Text("∞ ${resumo.pontosGerais} pts", color = Color.White, fontWeight = FontWeight.Bold)
@@ -311,12 +310,20 @@ fun EcraParte(
                 Column(Modifier.weight(1f)) {
                     Text(item.exercicio.nome, color = Color.White, fontWeight = FontWeight.SemiBold)
                     Legenda(
-                        if (ultima != null)
-                            "${"%.1f".format(ultima.pesoKg)} kg × ${ultima.reps} reps · ${if (item.posicao.isOlympia) "${item.pontosOlympia} pts" else "${Progresso.lp(item.progresso)} LP"}"
+                        if (ultima != null) "${"%.1f".format(ultima.pesoKg)} kg × ${ultima.reps} reps"
                         else "sem registos · 0 kg × 0 reps"
                     )
                 }
-                RankBadge(item.posicao, compacto = true)
+                Column(horizontalAlignment = Alignment.End) {
+                    RankBadge(item.posicao, compacto = true)
+                    Text(
+                        if (item.posicao.isOlympia) "${item.pontosOlympia} pts"
+                        else "${Progresso.lp(item.progresso)} LP",
+                        color = item.posicao.cor,
+                        fontSize = 9.sp,
+                        fontWeight = FontWeight.Black,
+                    )
+                }
             }
         }
     }

@@ -37,14 +37,6 @@ fun CorpoPorRank(partes: List<RankParte>, altura: Int = 190) {
         Canvas(modifier = Modifier.size(96.dp, altura.dp)) { desenharCorpo(this, false, cores) }
         Canvas(modifier = Modifier.size(96.dp, altura.dp)) { desenharCorpo(this, true, cores) }
     }
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        BodyPart.entries.forEach { parte ->
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                Box(modifier = Modifier.size(7.dp).clip(CircleShape).background(cores[parte] ?: Linha))
-                Text(parte.titulo, color = Suave, fontSize = 8.sp)
-            }
-        }
-    }
 }
 
 private fun desenharCorpo(
