@@ -22,6 +22,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import pt.ipleiria.gymrank.data.EvolucaoDia
@@ -29,62 +35,42 @@ import pt.ipleiria.gymrank.data.RankParte
 import pt.ipleiria.gymrank.engine.BodyPart
 
 @Composable
-fun CorpoPorRank(partes: List<RankParte>, altura: Int = 190) {
-    val cores = BodyPart.entries.associateWith { parte ->
-        partes.firstOrNull { it.parte == parte }?.posicao?.cor ?: Linha
-    }
-    Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-        Canvas(modifier = Modifier.size(96.dp, altura.dp)) { desenharCorpo(this, false, cores) }
-        Canvas(modifier = Modifier.size(96.dp, altura.dp)) { desenharCorpo(this, true, cores) }
+fun CorpoPorRank(partes: List<RankParte>, altura: Int = 210) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(altura.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Image(
+            painter = painterResource(id = pt.ipleiria.gymrank.R.drawable.corpo_base),
+            contentDescription = null,
+            modifier = Modifier.fillMaxHeight(),
+            contentScale = ContentScale.Fit,
+        )
+        BodyPart.entries.forEach { parte ->
+            val posicao = partes.firstOrNull { it.parte == parte }?.posicao
+            Image(
+                painter = painterResource(id = drawableDoCorpo(parte)),
+                contentDescription = null,
+                modifier = Modifier
+                    .fillMaxHeight()
+                    .graphicsLayer(alpha = if (posicao == null) 0.2f else 1f),
+                contentScale = ContentScale.Fit,
+                colorFilter = ColorFilter.tint(posicao?.cor ?: Suave),
+            )
+        }
     }
 }
 
-private fun desenharCorpo(
-    escopo: androidx.compose.ui.graphics.drawscope.DrawScope,
-    costas: Boolean,
-    cores: Map<BodyPart, Color>,
-) {
-    val l = escopo.size.width
-    val a = escopo.size.height
-    val base = Color(0xFF232B3A)
-
-    fun caixa(x: Float, y: Float, w: Float, h: Float, r: Float, cor: Color) {
-        escopo.drawRoundRect(
-            color = cor,
-            topLeft = Offset(x * l, y * a),
-            size = Size(w * l, h * a),
-            cornerRadius = androidx.compose.ui.geometry.CornerRadius(r * l),
-        )
-    }
-
-    caixa(0.40f, 0.02f, 0.20f, 0.13f, 0.09f, base)
-    caixa(0.44f, 0.14f, 0.12f, 0.05f, 0.02f, base)
-    caixa(0.30f, 0.19f, 0.40f, 0.34f, 0.10f, base)
-    caixa(0.16f, 0.21f, 0.12f, 0.30f, 0.06f, base)
-    caixa(0.72f, 0.21f, 0.12f, 0.30f, 0.06f, base)
-    caixa(0.33f, 0.53f, 0.14f, 0.28f, 0.07f, base)
-    caixa(0.53f, 0.53f, 0.14f, 0.28f, 0.07f, base)
-    caixa(0.35f, 0.80f, 0.11f, 0.17f, 0.05f, base)
-    caixa(0.54f, 0.80f, 0.11f, 0.17f, 0.05f, base)
-
-    if (!costas) {
-        caixa(0.17f, 0.20f, 0.11f, 0.09f, 0.05f, cores[BodyPart.SHOULDERS] ?: Linha)
-        caixa(0.72f, 0.20f, 0.11f, 0.09f, 0.05f, cores[BodyPart.SHOULDERS] ?: Linha)
-        caixa(0.31f, 0.22f, 0.38f, 0.14f, 0.06f, cores[BodyPart.CHEST] ?: Linha)
-        caixa(0.34f, 0.37f, 0.32f, 0.15f, 0.04f, cores[BodyPart.CORE] ?: Linha)
-    } else {
-        caixa(0.28f, 0.20f, 0.44f, 0.20f, 0.08f, cores[BodyPart.BACK] ?: Linha)
-        caixa(0.34f, 0.40f, 0.32f, 0.12f, 0.04f, cores[BodyPart.BACK] ?: Linha)
-        caixa(0.17f, 0.20f, 0.11f, 0.09f, 0.05f, cores[BodyPart.SHOULDERS] ?: Linha)
-        caixa(0.72f, 0.20f, 0.11f, 0.09f, 0.05f, cores[BodyPart.SHOULDERS] ?: Linha)
-    }
-
-    caixa(0.17f, 0.30f, 0.10f, 0.20f, 0.05f, cores[BodyPart.ARMS] ?: Linha)
-    caixa(0.73f, 0.30f, 0.10f, 0.20f, 0.05f, cores[BodyPart.ARMS] ?: Linha)
-    caixa(0.33f, 0.54f, 0.13f, 0.24f, 0.06f, cores[BodyPart.LEGS] ?: Linha)
-    caixa(0.54f, 0.54f, 0.13f, 0.24f, 0.06f, cores[BodyPart.LEGS] ?: Linha)
-    caixa(0.35f, 0.81f, 0.10f, 0.15f, 0.05f, cores[BodyPart.CALVES] ?: Linha)
-    caixa(0.55f, 0.81f, 0.10f, 0.15f, 0.05f, cores[BodyPart.CALVES] ?: Linha)
+private fun drawableDoCorpo(parte: BodyPart): Int = when (parte) {
+    BodyPart.CHEST -> pt.ipleiria.gymrank.R.drawable.corpo_chest
+    BodyPart.BACK -> pt.ipleiria.gymrank.R.drawable.corpo_back
+    BodyPart.SHOULDERS -> pt.ipleiria.gymrank.R.drawable.corpo_shoulders
+    BodyPart.ARMS -> pt.ipleiria.gymrank.R.drawable.corpo_arms
+    BodyPart.LEGS -> pt.ipleiria.gymrank.R.drawable.corpo_legs
+    BodyPart.CALVES -> pt.ipleiria.gymrank.R.drawable.corpo_calves
+    BodyPart.CORE -> pt.ipleiria.gymrank.R.drawable.corpo_core
 }
 
 @Composable
