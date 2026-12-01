@@ -113,6 +113,11 @@ fun GymRankApp() {
                         resumo = resumo,
                         id = d.id,
                         onVoltar = { destino = Destino.Parte(parteDoExercicio(d.id)) },
+                        onApagar = {
+                            repositorio.apagarSeriesDoExercicio(d.id)
+                            series = repositorio.series()
+                            destino = Destino.Parte(parteDoExercicio(d.id))
+                        },
                     )
                     else -> EcraPainel(
                         resumo = resumo,

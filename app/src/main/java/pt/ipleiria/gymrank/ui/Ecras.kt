@@ -423,7 +423,9 @@ fun EcraExercicio(
     resumo: Resumo,
     id: String,
     onVoltar: () -> Unit,
+    onApagar: () -> Unit = {},
 ) {
+    var confirmarApagar by remember { mutableStateOf(false) }
     val entry = StandardsData.porId(id) ?: return
     val item = resumo.porId(id)
     val limiares = item?.limiares ?: RankEngine.limiares(entry, resumo.perfil.sexo, resumo.perfil.pesoKg, resumo.perfil.idade)
@@ -437,6 +439,34 @@ fun EcraExercicio(
     ) {
         TextButton(onClick = onVoltar) { Text("‹  ${entry.parte.titulo}", color = Destaque) }
         Text(entry.nome, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Black)
+
+        if (item != null) {
+            TextButton(onClick = { confirmarApagar = true }) {
+                Text("Apagar o meu rank neste exercício", color = Color(0xFFFF6B6B), fontSize = 12.sp)
+            }
+        }
+
+        if (confirmarApagar) {
+            AlertDialog(
+                onDismissRequest = { confirmarApagar = false },
+                title = { Text("Apagar registo?", color = Color.White) },
+                text = {
+                    Text(
+                        "Todos os registos de ${entry.nome} são apagados e o rank volta a vazio.",
+                        color = Color(0xFFC9D0DE),
+                    )
+                },
+                confirmButton = {
+                    TextButton(onClick = {
+                        confirmarApagar = false
+                        onApagar()
+                    }) { Text("Apagar", color = Color(0xFFFF6B6B)) }
+                },
+                dismissButton = {
+                    TextButton(onClick = { confirmarApagar = false }) { Text("Cancelar", color = Destaque) }
+                },
+            )
+        }
 
         GymCard {
             TituloSeccao("A tua posição neste exercício")

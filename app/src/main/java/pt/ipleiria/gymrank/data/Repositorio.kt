@@ -91,6 +91,10 @@ class Repositorio(contexto: Context) {
         prefs.edit().putString("rotinas", lista.toString()).apply()
     }
 
+    fun apagarSeriesDoExercicio(id: String) {
+        guardarSeries(series().filterNot { it.exercicioId == id })
+    }
+
     fun apagarTudo() {
         prefs.edit().clear().apply()
     }
