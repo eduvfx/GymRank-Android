@@ -48,6 +48,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.platform.testTag
@@ -232,7 +233,7 @@ fun EcraPainel(
 
         GymCard {
             TituloSeccao("Corpo por rank")
-            CorpoPorRank(resumo.musculos)
+            CorpoPorRank(resumo.partes)
         }
 
         GymCard {
@@ -300,9 +301,10 @@ fun EcraPainel(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             Image(
-                                painter = painterResource(id = parte.icone),
+                                painter = painterResource(id = drawableDoMusculoIcone(musculo)),
                                 contentDescription = null,
-                                modifier = Modifier.size(20.dp),
+                                modifier = Modifier.size(22.dp),
+                                colorFilter = ColorFilter.tint(Destaque),
                             )
                             Text(musculo.titulo, color = Color.White, fontSize = 13.sp, modifier = Modifier.weight(1f))
                             if (item?.posicao != null) {
@@ -471,6 +473,15 @@ fun EcraExercicio(
                 )
             }
         }
+    }
+}
+
+internal fun drawableDoMusculoIcone(musculo: Muscle): Int {
+    val nome = "musculo_" + musculo.name.lowercase()
+    return try {
+        pt.ipleiria.gymrank.R.drawable::class.java.getField(nome).getInt(null)
+    } catch (erro: Exception) {
+        pt.ipleiria.gymrank.R.drawable.parte_chest
     }
 }
 

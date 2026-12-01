@@ -49,7 +49,7 @@ import pt.ipleiria.gymrank.data.RankParte
 import pt.ipleiria.gymrank.engine.BodyPart
 
 @Composable
-fun CorpoPorRank(musculos: List<RankMusculo>, altura: Int = 230) {
+fun CorpoPorRank(partes: List<RankParte>, altura: Int = 210) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -57,16 +57,26 @@ fun CorpoPorRank(musculos: List<RankMusculo>, altura: Int = 230) {
         contentAlignment = Alignment.Center,
     ) {
         Image(
-            painter = painterResource(id = pt.ipleiria.gymrank.R.drawable.corpo2_base),
+            painter = painterResource(id = pt.ipleiria.gymrank.R.drawable.corpo_base),
             contentDescription = null,
             modifier = Modifier.fillMaxHeight(),
             contentScale = ContentScale.Fit,
         )
-        Muscle.entries.forEach { musculo ->
-            val posicao = musculos.firstOrNull { it.musculo == musculo }?.posicao
+        val corPernas = partes.firstOrNull { it.parte == BodyPart.LEGS }?.posicao?.cor ?: Color(0xFF56617A)
+        Image(
+            painter = painterResource(id = pt.ipleiria.gymrank.R.drawable.corpo_calves),
+            contentDescription = null,
+            modifier = Modifier.fillMaxHeight(),
+            contentScale = ContentScale.Fit,
+            colorFilter = ColorFilter.colorMatrix(
+                ColorMatrix().apply { setToScale(corPernas.red, corPernas.green, corPernas.blue, 1f) },
+            ),
+        )
+        BodyPart.entries.forEach { parte ->
+            val posicao = partes.firstOrNull { it.parte == parte }?.posicao
             val cor = posicao?.cor ?: Color(0xFF56617A)
             Image(
-                painter = painterResource(id = drawableDoMusculo(musculo)),
+                painter = painterResource(id = drawableDoCorpo(parte)),
                 contentDescription = null,
                 modifier = Modifier.fillMaxHeight(),
                 contentScale = ContentScale.Fit,
@@ -78,13 +88,13 @@ fun CorpoPorRank(musculos: List<RankMusculo>, altura: Int = 230) {
     }
 }
 
-private fun drawableDoMusculo(musculo: Muscle): Int {
-    val nome = "corpo2_" + musculo.name.lowercase()
-    return try {
-        pt.ipleiria.gymrank.R.drawable::class.java.getField(nome).getInt(null)
-    } catch (erro: Exception) {
-        pt.ipleiria.gymrank.R.drawable.corpo2_base
-    }
+private fun drawableDoCorpo(parte: BodyPart): Int = when (parte) {
+    BodyPart.CHEST -> pt.ipleiria.gymrank.R.drawable.corpo_chest
+    BodyPart.BACK -> pt.ipleiria.gymrank.R.drawable.corpo_back
+    BodyPart.SHOULDERS -> pt.ipleiria.gymrank.R.drawable.corpo_shoulders
+    BodyPart.ARMS -> pt.ipleiria.gymrank.R.drawable.corpo_arms
+    BodyPart.LEGS -> pt.ipleiria.gymrank.R.drawable.corpo_legs
+    BodyPart.CORE -> pt.ipleiria.gymrank.R.drawable.corpo_core
 }
 
 @Composable
