@@ -422,7 +422,10 @@ fun EcraPerfil(
                 chip("Masculino", !feminino) { feminino = false }
                 chip("Feminino", feminino) { feminino = true }
                 Spacer(Modifier.weight(1f))
-                Text("$descanso s", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Column(horizontalAlignment = Alignment.End) {
+                    Legenda("Descanso entre exercícios")
+                    Text("$descanso s", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                }
                 Text("−", color = Destaque, fontSize = 16.sp, modifier = Modifier.clickable { descanso = (descanso - 15).coerceAtLeast(15) })
                 Text("+", color = Destaque, fontSize = 16.sp, modifier = Modifier.clickable { descanso += 15 })
             }

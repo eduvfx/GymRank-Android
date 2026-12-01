@@ -158,15 +158,21 @@ fun EcraCatalogo(resumo: Resumo, onExercicio: (String) -> Unit) {
                                     contentDescription = entry.musculo.name,
                                     modifier = Modifier.size(13.dp),
                                 )
-                                Legenda(
-                                    "  " + entry.musculo.titulo + (
-                                        if (item == null) " · sem registos"
-                                        else " · ${Progresso.lp(item.progresso)} LP"
-                                    )
+                                Legenda("  " + entry.musculo.titulo)
+                            }
+                        }
+                        if (item != null) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                RankBadge(item.posicao, compacto = true)
+                                Text(
+                                    if (item.posicao.isOlympia) "${item.pontosOlympia} pts"
+                                    else "${Progresso.lp(item.progresso)} LP",
+                                    color = item.posicao.cor,
+                                    fontSize = 9.sp,
+                                    fontWeight = FontWeight.Black,
                                 )
                             }
                         }
-                        if (item != null) RankBadge(item.posicao, compacto = true)
                     }
         }
     }

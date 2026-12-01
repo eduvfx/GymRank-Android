@@ -15,6 +15,13 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -99,92 +106,106 @@ fun GymRankApp() {
         },
     ) { espaco ->
         Box(modifier = Modifier.fillMaxSize().padding(espaco)) {
-            when (separador) {
-                0 -> when (val d = destino) {
-                    is Destino.Parte -> EcraParte(
-                        resumo = resumo,
-                        parte = d.parte,
-                        series = series,
-                        musculo = d.musculo,
-                        onExercicio = { id -> destino = Destino.Exercicio(id) },
-                        onVoltar = { destino = Destino.Nenhum },
-                    )
-                    is Destino.Exercicio -> EcraExercicio(
-                        resumo = resumo,
-                        id = d.id,
-                        onVoltar = { destino = Destino.Parte(parteDoExercicio(d.id)) },
-                        onApagar = {
-                            repositorio.apagarSeriesDoExercicio(d.id)
-                            series = repositorio.series()
-                            destino = Destino.Parte(parteDoExercicio(d.id))
-                        },
-                    )
-                    else -> EcraPainel(
-                        resumo = resumo,
-                        series = series,
-                        onParte = { parte -> destino = Destino.Parte(parte) },
-                        onParteMusculo = { parte, musculo -> destino = Destino.Parte(parte, musculo) },
-                    )
-                }
-                1 -> when (val d = destino) {
-                    is Destino.RotinaDetalhe -> EcraRotinaDetalhe(
-                        rotina = d.rotina,
-                        onGuardar = { actualizada ->
-                            rotinas = rotinas.filter { it.id != actualizada.id } + actualizada
-                            repositorio.guardarRotinas(rotinas)
-                            destino = Destino.RotinaDetalhe(actualizada)
-                        },
-                        onComecar = { destino = Destino.Treino(d.rotina) },
-                        onVoltar = { destino = Destino.Nenhum },
-                    )
-                    is Destino.Treino -> EcraTreinoAtivo(
-                        rotina = d.rotina,
-                        descansoSegundos = actual.descansoSegundos,
-                        onSubmeter = { novas ->
-                            repositorio.adicionarSeries(novas)
-                            series = repositorio.series()
-                        },
-                        onVoltar = { destino = Destino.Nenhum },
-                    )
-                    else -> EcraRotinas(
-                        rotinas = rotinas,
-                        onNova = { destino = Destino.RotinaDetalhe(novaRotina()) },
-                        onAbrir = { id -> rotinas.firstOrNull { it.id == id }?.let { destino = Destino.RotinaDetalhe(it) } },
-                        onApagar = { id ->
-                            rotinas = rotinas.filter { it.id != id }
-                            repositorio.guardarRotinas(rotinas)
-                        },
-                    )
-                }
-                2 -> EcraCalculadora(
-                    perfil = actual,
-                    series = series,
-                    inicial = idCalculadora,
-                    guardar = { serie ->
-                        repositorio.adicionarSerie(serie)
-                        series = repositorio.series()
-                    },
-                    onGuardado = {},
-                )
-                3 -> when (val d = destino) {
-                    is Destino.Exercicio -> EcraExercicio(
-                        resumo = resumo,
-                        id = d.id,
-                        onVoltar = { destino = Destino.Nenhum },
-                    )
-                    else -> EcraCatalogo(resumo) { id -> destino = Destino.Exercicio(id) }
-                }
-                else -> when (destino) {
-                    is Destino.Ranks -> EcraRanks(onVoltar = { destino = Destino.Nenhum })
-                    is Destino.Galeria -> EcraGaleria(resumo, onVoltar = { destino = Destino.Nenhum })
-                    else -> EcraPerfil(
+            AnimatedContent(
+                targetState = separador to destino,
+                transitionSpec = {
+                    (fadeIn(tween(220)) + slideInHorizontally(tween(220)) { it / 14 }) togetherWith
+                        (fadeOut(tween(120)) + slideOutHorizontally(tween(120)) { -it / 14 })
+                },
+                label = "paginas",
+            ) { par ->
+                val separadorActual = par.first
+                when (separadorActual) {
+                    0 -> when (val d = destino) {
+                        is Destino.Parte -> EcraParte(
+                            resumo = resumo,
+                            parte = d.parte,
+                            series = series,
+                            musculo = d.musculo,
+                            onExercicio = { id -> destino = Destino.Exercicio(id) },
+                            onVoltar = { destino = Destino.Nenhum },
+                        )
+                        is Destino.Exercicio -> EcraExercicio(
+                            resumo = resumo,
+                            id = d.id,
+                            onVoltar = { destino = Destino.Parte(parteDoExercicio(d.id)) },
+                            onApagar = {
+                                repositorio.apagarSeriesDoExercicio(d.id)
+                                series = repositorio.series()
+                                destino = Destino.Parte(parteDoExercicio(d.id))
+                            },
+                        )
+                        else -> EcraPainel(
+                            resumo = resumo,
+                            series = series,
+                            onParte = { parte -> destino = Destino.Parte(parte) },
+                            onParteMusculo = { parte, musculo -> destino = Destino.Parte(parte, musculo) },
+                        )
+                    }
+                    1 -> when (val d = destino) {
+                        is Destino.RotinaDetalhe -> EcraRotinaDetalhe(
+                            rotina = d.rotina,
+                            onGuardar = { actualizada ->
+                                rotinas = rotinas.filter { it.id != actualizada.id } + actualizada
+                                repositorio.guardarRotinas(rotinas)
+                                destino = Destino.RotinaDetalhe(actualizada)
+                            },
+                            onComecar = { destino = Destino.Treino(d.rotina) },
+                            onVoltar = { destino = Destino.Nenhum },
+                        )
+                        is Destino.Treino -> EcraTreinoAtivo(
+                            rotina = d.rotina,
+                            descansoSegundos = actual.descansoSegundos,
+                            onSubmeter = { novas ->
+                                repositorio.adicionarSeries(novas)
+                                series = repositorio.series()
+                            },
+                            onVoltar = { destino = Destino.Nenhum },
+                        )
+                        else -> EcraRotinas(
+                            rotinas = rotinas,
+                            onNova = { destino = Destino.RotinaDetalhe(novaRotina()) },
+                            onAbrir = { id -> rotinas.firstOrNull { it.id == id }?.let { destino = Destino.RotinaDetalhe(it) } },
+                            onApagar = { id ->
+                                rotinas = rotinas.filter { it.id != id }
+                                repositorio.guardarRotinas(rotinas)
+                            },
+                        )
+                    }
+                    2 -> EcraCalculadora(
                         perfil = actual,
                         series = series,
-                        onGuardar = { novo ->
-                            repositorio.guardarPerfil(novo)
-                            perfil = novo
+                        inicial = idCalculadora,
+                        guardar = { serie ->
+                            repositorio.adicionarSerie(serie)
+                            series = repositorio.series()
+                        },
+                        onGuardado = {},
+                        onExercicio = { id ->
+                            separador = 0
+                            destino = Destino.Exercicio(id)
                         },
                     )
+                    3 -> when (val d = destino) {
+                        is Destino.Exercicio -> EcraExercicio(
+                            resumo = resumo,
+                            id = d.id,
+                            onVoltar = { destino = Destino.Nenhum },
+                        )
+                        else -> EcraCatalogo(resumo) { id -> destino = Destino.Exercicio(id) }
+                    }
+                    else -> when (destino) {
+                        is Destino.Ranks -> EcraRanks(onVoltar = { destino = Destino.Nenhum })
+                        is Destino.Galeria -> EcraGaleria(resumo, onVoltar = { destino = Destino.Nenhum })
+                        else -> EcraPerfil(
+                            perfil = actual,
+                            series = series,
+                            onGuardar = { novo ->
+                                repositorio.guardarPerfil(novo)
+                                perfil = novo
+                            },
+                        )
+                    }
                 }
             }
         }

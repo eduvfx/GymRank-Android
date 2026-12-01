@@ -282,6 +282,7 @@ fun EcraPainel(
                     }
                     if (info.posicao != null) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            RankBadge(info.posicao!!, compacto = true)
                             Text(
                                 if (info.posicao!!.isOlympia) "${info.pontosOlympia ?: 0} pts"
                                 else "${Progresso.lp(info.progresso)} LP",
@@ -289,7 +290,6 @@ fun EcraPainel(
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Black,
                             )
-                            RankBadge(info.posicao!!, compacto = true)
                         }
                     } else {
                         Text("—", color = Suave)
@@ -403,7 +403,7 @@ fun EcraParte(
                         else "sem registos · 0 kg × 0 reps"
                     )
                 }
-                Column(horizontalAlignment = Alignment.End) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     RankBadge(item.posicao, compacto = true)
                     Text(
                         if (item.posicao.isOlympia) "${item.pontosOlympia} pts"
@@ -440,12 +440,6 @@ fun EcraExercicio(
         TextButton(onClick = onVoltar) { Text("‹  ${entry.parte.titulo}", color = Destaque) }
         Text(entry.nome, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Black)
 
-        if (item != null) {
-            TextButton(onClick = { confirmarApagar = true }) {
-                Text("Apagar o meu rank neste exercício", color = Color(0xFFFF6B6B), fontSize = 12.sp)
-            }
-        }
-
         if (confirmarApagar) {
             AlertDialog(
                 onDismissRequest = { confirmarApagar = false },
@@ -469,7 +463,19 @@ fun EcraExercicio(
         }
 
         GymCard {
-            TituloSeccao("A tua posição neste exercício")
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                TituloSeccao(entry.musculo.titulo)
+                Spacer(Modifier.weight(1f))
+                if (item != null) {
+                    Image(
+                        painter = painterResource(id = pt.ipleiria.gymrank.R.drawable.lixo),
+                        contentDescription = "Apagar o meu rank",
+                        modifier = Modifier
+                            .size(26.dp)
+                            .clickable { confirmarApagar = true },
+                    )
+                }
+            }
             Text(
                 item?.posicao?.nome ?: "Sem registos",
                 color = item?.posicao?.cor ?: Suave,
@@ -554,6 +560,7 @@ fun EcraCalculadora(
     inicial: String?,
     guardar: (Serie) -> Unit,
     onGuardado: () -> Unit,
+    onExercicio: (String) -> Unit = {},
 ) {
     val catalogo = remember { Popularidade.ordenar(StandardsData.todos) }
     var escolhido by rememberSaveable { mutableStateOf(inicial ?: catalogo.first().id) }
@@ -581,6 +588,16 @@ fun EcraCalculadora(
                 calculado = false
             },
             onVoltar = { aberto = false },
+            rankDo = { e ->
+                val melhor = series.filter { it.exercicioId == e.id }.maxOfOrNull { RankEngine.umRM(it.pesoKg, it.reps) }
+                if (melhor == null) null else {
+                    val lim = RankEngine.limiares(e, perfil.sexo, perfil.pesoKg, perfil.idade)
+                    if (lim.isEmpty) null else {
+                        val posicao = lim.posicao(melhor)
+                        posicao to lim.progresso(melhor, posicao)
+                    }
+                }
+            },
         )
         return
     }
@@ -752,6 +769,7 @@ fun EcraCalculadora(
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(12.dp))
                             .background(Cartao)
+                            .clickable { onExercicio(entry.id) }
                             .padding(10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -892,6 +910,7 @@ private fun EcraSelecaoExercicio(
     escolhido: String,
     onEscolher: (String) -> Unit,
     onVoltar: () -> Unit,
+    rankDo: (StandardEntry) -> Pair<RankPosition, Double>? = { null },
 ) {
     var procura by rememberSaveable { mutableStateOf("") }
     var musculosFiltrados by rememberSaveable { mutableStateOf(setOf<String>()) }
@@ -947,7 +966,25 @@ private fun EcraSelecaoExercicio(
                     }
                     Column(Modifier.weight(1f)) {
                         Text(entry.nome, color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
-                        Legenda(entry.parte.titulo)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Image(
+                                painter = painterResource(id = drawableDoMusculoIcone(entry.musculo)),
+                                contentDescription = entry.musculo.titulo,
+                                modifier = Modifier.size(13.dp),
+                            )
+                            Legenda("  " + entry.musculo.titulo)
+                        }
+                    }
+                    rankDo(entry)?.let { (posicao, progresso) ->
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            RankBadge(posicao, compacto = true)
+                            Text(
+                                if (posicao.isOlympia) "∞" else "${Progresso.lp(progresso)} LP",
+                                color = posicao.cor,
+                                fontSize = 9.sp,
+                                fontWeight = FontWeight.Black,
+                            )
+                        }
                     }
                     if (entry.id == escolhido) Text("✓", color = Destaque)
                 }
