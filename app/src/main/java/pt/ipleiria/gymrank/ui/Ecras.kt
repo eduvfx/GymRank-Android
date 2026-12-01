@@ -344,7 +344,11 @@ fun EcraParte(
     ) {
         TextButton(onClick = onVoltar) { Text("‹  Painel", color = Destaque) }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Image(painter = painterResource(id = parte.icone), contentDescription = null, modifier = Modifier.size(34.dp))
+            Image(
+                painter = painterResource(id = musculo?.let { drawableDoMusculoIcone(it) } ?: parte.icone),
+                contentDescription = null,
+                modifier = Modifier.size(44.dp),
+            )
             Text(musculo?.titulo ?: parte.titulo, color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Black)
         }
         if (itens.isEmpty()) {
