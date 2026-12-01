@@ -233,7 +233,7 @@ fun EcraPainel(
 
         GymCard {
             TituloSeccao("Corpo por rank")
-            CorpoPorRank(resumo.partes)
+            CorpoPorRank(resumo.musculos)
         }
 
         GymCard {
@@ -303,8 +303,7 @@ fun EcraPainel(
                             Image(
                                 painter = painterResource(id = drawableDoMusculoIcone(musculo)),
                                 contentDescription = null,
-                                modifier = Modifier.size(22.dp),
-                                colorFilter = ColorFilter.tint(Destaque),
+                                modifier = Modifier.size(26.dp),
                             )
                             Text(musculo.titulo, color = Color.White, fontSize = 13.sp, modifier = Modifier.weight(1f))
                             if (item?.posicao != null) {
