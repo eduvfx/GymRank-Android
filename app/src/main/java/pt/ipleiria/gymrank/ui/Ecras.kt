@@ -893,7 +893,7 @@ private fun EcraSelecaoExercicio(
         FiltroMusculoBarra(
             selecionados = musculosFiltrados,
             onMudar = { musculosFiltrados = it },
-            contar = { escolha -> catalogo.count { it.musculo.name in escolha } },
+            contar = { escolha -> catalogo.count { escolha.isEmpty() || it.musculo.name in escolha } },
         )
 
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
