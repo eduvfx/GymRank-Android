@@ -176,6 +176,24 @@ fun EcraPainel(resumo: Resumo, series: List<Serie>, onParte: (BodyPart) -> Unit)
 
         GymCard {
             TituloSeccao("Rank geral do corpo")
+            resumo.posicaoGeral?.let { posicao ->
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(
+                        "Top ${100 - RankEngine.percentil(posicao, resumo.progressoGeral)}% dos utilizadores",
+                        color = Suave,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    Text("•", color = Suave, fontSize = 11.sp)
+                    Text(
+                        if (posicao.isOlympia) "${resumo.pontosGerais ?: 0} pontos"
+                        else "${Progresso.lp(resumo.progressoGeral)} LP",
+                        color = Suave,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
+            }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 resumo.posicaoGeral?.let { RankIcone(it.rank, 44) }
                 Text(
@@ -234,7 +252,7 @@ fun EcraPainel(resumo: Resumo, series: List<Serie>, onParte: (BodyPart) -> Unit)
                     Legenda(
                         if (info.posicao == null) "Sem registos"
                         else if (info.posicao!!.isOlympia) "${info.pontosOlympia ?: 0} pontos"
-                        else "${Progresso.lp(info.progresso)} LP"
+                        else "${resumo.porParte(parte).count()} exercício(s) com registos"
                     )
                 }
                 if (info.posicao != null) {
@@ -294,7 +312,7 @@ fun EcraParte(
                     Text(item.exercicio.nome, color = Color.White, fontWeight = FontWeight.SemiBold)
                     Legenda(
                         if (ultima != null)
-                            "${"%.1f".format(ultima.pesoKg)} kg × ${ultima.reps} reps · 1RM ${"%.1f".format(item.melhorUmRM)} kg"
+                            "${"%.1f".format(ultima.pesoKg)} kg × ${ultima.reps} reps · ${if (item.posicao.isOlympia) "${item.pontosOlympia} pts" else "${Progresso.lp(item.progresso)} LP"}"
                         else "sem registos · 0 kg × 0 reps"
                     )
                 }
@@ -332,7 +350,13 @@ fun EcraExercicio(
                 fontSize = 26.sp,
                 fontWeight = FontWeight.Black,
             )
-            if (item != null) Legenda("1RM ${"%.1f".format(item.melhorUmRM)} kg")
+            if (item != null) {
+                Legenda("1RM ${"%.1f".format(item.melhorUmRM)} kg")
+                Legenda(
+                    if (item.posicao.isOlympia) "${item.pontosOlympia} pontos"
+                    else "${Progresso.lp(item.progresso)} LP no top ${100 - RankEngine.percentil(item.posicao, item.progresso)}%",
+                )
+            }
         }
 
         imagemDoExercicio(id)?.let { recurso ->
