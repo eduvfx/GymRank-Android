@@ -98,10 +98,10 @@ fun EcraGaleria(resumo: Resumo, onVoltar: () -> Unit) {
 @Composable
 fun EcraCatalogo(resumo: Resumo, onExercicio: (String) -> Unit) {
     var procura by remember { mutableStateOf("") }
-    var parteFiltrada by remember { mutableStateOf<String?>(null) }
+    var musculosFiltrados by remember { mutableStateOf(setOf<String>()) }
     val todos = Popularidade.ordenar(StandardsData.todos)
     val filtrados = todos.filter { entry ->
-        (parteFiltrada == null || entry.parte.name == parteFiltrada) &&
+        (musculosFiltrados.isEmpty() || entry.musculo.name in musculosFiltrados) &&
             (procura.isBlank() || entry.nome.contains(procura, ignoreCase = true))
     }
 
@@ -122,15 +122,13 @@ fun EcraCatalogo(resumo: Resumo, onExercicio: (String) -> Unit) {
             modifier = Modifier.fillMaxWidth(),
         )
 
-        Row(
-            modifier = Modifier.horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            chipFiltro("Todos", parteFiltrada == null) { parteFiltrada = null }
-            BodyPart.entries.forEach { parte ->
-                chipFiltro(parte.titulo, parteFiltrada == parte.name) { parteFiltrada = parte.name }
-            }
-        }
+        FiltroMusculoBarra(
+            selecionados = musculosFiltrados,
+            onMudar = { musculosFiltrados = it },
+            contar = { escolha ->
+                todos.count { escolha.isEmpty() || it.musculo.name in escolha }
+            },
+        )
 
         BodyPart.entries.forEach { parte ->
             val daParte = filtrados.filter { it.parte == parte }

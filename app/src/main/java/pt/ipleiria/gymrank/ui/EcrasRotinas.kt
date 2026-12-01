@@ -119,6 +119,7 @@ fun EcraRotinaDetalhe(
     val escolhidos = remember(rotina.id) { mutableStateListOf<String>().apply { addAll(rotina.exercicios) } }
     var sugeridos by remember { mutableStateOf<List<pt.ipleiria.gymrank.engine.StandardEntry>>(emptyList()) }
     var aEscolher by remember { mutableStateOf(false) }
+    var musculosFiltrados by remember { mutableStateOf(setOf<String>()) }
 
     val camara = rememberLauncherForActivityResult(ActivityResultContracts.TakePicturePreview()) { foto ->
         if (foto != null) sugeridos = classificar(foto)
@@ -185,9 +186,18 @@ fun EcraRotinaDetalhe(
         }
 
         if (aEscolher) {
+            FiltroMusculoBarra(
+                selecionados = musculosFiltrados,
+                onMudar = { musculosFiltrados = it },
+                contar = { escolha ->
+                    StandardsData.todos.count { escolha.isEmpty() || it.musculo.name in escolha }
+                },
+            )
             GymCard {
                 TituloSeccao("Catálogo")
-                Popularidade.ordenar(StandardsData.todos).forEach { entry ->
+                Popularidade.ordenar(StandardsData.todos)
+                    .filter { musculosFiltrados.isEmpty() || it.musculo.name in musculosFiltrados }
+                    .forEach { entry ->
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
