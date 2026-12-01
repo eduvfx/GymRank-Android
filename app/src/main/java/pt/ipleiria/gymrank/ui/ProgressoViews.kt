@@ -1,6 +1,10 @@
 package pt.ipleiria.gymrank.ui
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,6 +16,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -154,49 +164,156 @@ fun GraficoRanks(contagens: List<pt.ipleiria.gymrank.data.ContagemRank>) {
 
 @Composable
 fun Calendario(dias: Set<Long>) {
-    val calendario = java.util.Calendar.getInstance()
-    val mes = calendario.get(java.util.Calendar.MONTH)
-    val ano = calendario.get(java.util.Calendar.YEAR)
-    val primeiro = java.util.Calendar.getInstance().apply {
-        set(ano, mes, 1)
+    val locale = java.util.Locale("pt", "PT")
+    val formatterMes = java.time.format.DateTimeFormatter.ofPattern("LLLL yyyy", locale)
+    val formatterChip = java.time.format.DateTimeFormatter.ofPattern("MMM", locale)
+
+    val hoje = java.time.LocalDate.now()
+    val diasTreino = dias.map { instante ->
+        java.time.Instant.ofEpochMilli(instante).atZone(java.time.ZoneId.systemDefault()).toLocalDate()
+    }.toSet()
+
+    val primeiroTreino = diasTreino.minOrNull()
+    val meses = remember(primeiroTreino, hoje) {
+        val lista = ArrayList<java.time.YearMonth>()
+        var cursor = (primeiroTreino?.let { java.time.YearMonth.from(it) } ?: java.time.YearMonth.from(hoje))
+        val limite = java.time.YearMonth.from(hoje)
+        while (!cursor.isAfter(limite)) {
+            lista.add(cursor)
+            cursor = cursor.plusMonths(1)
+        }
+        if (lista.isEmpty()) lista.add(limite)
+        lista
     }
-    val deslocamento = (primeiro.get(java.util.Calendar.DAY_OF_WEEK) + 5) % 7
-    val totalDias = primeiro.getActualMaximum(java.util.Calendar.DAY_OF_MONTH)
 
-    val celulas = ArrayList<Int?>()
-    repeat(deslocamento) { celulas.add(null) }
-    for (dia in 1..totalDias) celulas.add(dia)
+    var actual by remember(primeiroTreino) {
+        mutableStateOf(java.time.YearMonth.from(hoje))
+    }
 
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Row {
-            listOf("S", "T", "Q", "Q", "S", "S", "D").forEach { letra ->
-                Text(letra, color = Suave, fontSize = 11.sp, modifier = Modifier.weight(1f))
+    val treinosDoMes = diasTreino.filter { java.time.YearMonth.from(it) == actual }.toSet()
+
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                "‹",
+                color = if (meses.any { it.isBefore(actual) }) Destaque else Suave.copy(alpha = 0.4f),
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier
+                    .clip(CircleShape)
+                    .clickable(enabled = meses.any { it.isBefore(actual) }) {
+                        actual = meses.lastOrNull { it.isBefore(actual) } ?: actual
+                    }
+                    .padding(horizontal = 10.dp, vertical = 2.dp),
+            )
+            Text(
+                actual.format(formatterMes).replaceFirstChar { it.uppercase() },
+                color = Color.White,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.weight(1f),
+                textAlign = TextAlign.Center,
+            )
+            Text(
+                "›",
+                color = if (meses.any { it.isAfter(actual) }) Destaque else Suave.copy(alpha = 0.4f),
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier
+                    .clip(CircleShape)
+                    .clickable(enabled = meses.any { it.isAfter(actual) }) {
+                        actual = meses.firstOrNull { it.isAfter(actual) } ?: actual
+                    }
+                    .padding(horizontal = 10.dp, vertical = 2.dp),
+            )
+        }
+
+        Row(
+            modifier = Modifier.horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            meses.takeLast(12).forEach { mes ->
+                val temTreino = diasTreino.any { java.time.YearMonth.from(it) == mes }
+                val escolhido = mes == actual
+                Row(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(9.dp))
+                        .background(if (escolhido) Destaque else Cartao2)
+                        .clickable { actual = mes }
+                        .padding(horizontal = 9.dp, vertical = 5.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Text(
+                        mes.format(formatterChip).replaceFirstChar { it.uppercase() }.trimEnd('.'),
+                        color = if (escolhido) Color.White else Suave,
+                        fontSize = 11.sp,
+                        fontWeight = if (escolhido) FontWeight.Bold else FontWeight.Normal,
+                    )
+                    if (temTreino) {
+                        Box(
+                            modifier = Modifier
+                                .size(5.dp)
+                                .clip(CircleShape)
+                                .background(if (escolhido) Color.White else Destaque),
+                        )
+                    }
+                }
             }
         }
+
+        Row {
+            listOf("S", "T", "Q", "Q", "S", "S", "D").forEach { letra ->
+                Text(
+                    letra,
+                    color = Suave,
+                    fontSize = 11.sp,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
+
+        val primeiro = actual.atDay(1)
+        val deslocamento = (primeiro.dayOfWeek.value + 6) % 7
+        val totalDias = actual.lengthOfMonth()
+        val celulas = ArrayList<java.time.LocalDate?>()
+        repeat(deslocamento) { celulas.add(null) }
+        (1..totalDias).forEach { celulas.add(actual.atDay(it)) }
+        while (celulas.size % 7 != 0) celulas.add(null)
+
         celulas.chunked(7).forEach { semana ->
             Row {
                 semana.forEach { dia ->
-                    Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                        if (dia == null) {
-                            Box(modifier = Modifier.size(32.dp))
-                        } else {
-                            val data = java.util.Calendar.getInstance().apply {
-                                set(ano, mes, dia, 0, 0, 0)
-                                set(java.util.Calendar.MILLISECOND, 0)
-                            }
-                            val treinou = dias.contains(data.timeInMillis)
+                    Box(
+                        modifier = Modifier.weight(1f),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        if (dia != null) {
+                            val treinou = dia in treinosDoMes
+                            val hojeMesmo = dia == hoje
                             Box(
                                 modifier = Modifier
                                     .size(32.dp)
                                     .clip(CircleShape)
-                                    .background(if (treinou) Destaque else Color.Transparent),
+                                    .background(
+                                        when {
+                                            treinou -> Destaque
+                                            hojeMesmo -> Cartao2
+                                            else -> Color.Transparent
+                                        }
+                                    ),
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Text(
-                                    "$dia",
-                                    color = if (treinou) Color.White else Suave,
-                                    fontSize = 13.sp,
-                                    fontWeight = if (treinou) FontWeight.Black else FontWeight.Normal,
+                                    "${dia.dayOfMonth}",
+                                    color = when {
+                                        treinou -> Color.White
+                                        hojeMesmo -> Destaque
+                                        else -> Suave
+                                    },
+                                    fontSize = 12.sp,
+                                    fontWeight = if (treinou || hojeMesmo) FontWeight.Black else FontWeight.Normal,
                                 )
                             }
                         }
