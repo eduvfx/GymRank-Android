@@ -54,11 +54,9 @@ fun CorpoPorRank(partes: List<RankParte>, altura: Int = 210) {
             Image(
                 painter = painterResource(id = drawableDoCorpo(parte)),
                 contentDescription = null,
-                modifier = Modifier
-                    .fillMaxHeight()
-                    .graphicsLayer(alpha = if (posicao == null) 0.2f else 1f),
+                modifier = Modifier.fillMaxHeight(),
                 contentScale = ContentScale.Fit,
-                colorFilter = ColorFilter.tint(posicao?.cor ?: Suave, BlendMode.Multiply),
+                colorFilter = ColorFilter.tint(posicao?.cor ?: Color(0xFF56617A), BlendMode.Multiply),
             )
         }
     }
