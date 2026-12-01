@@ -21,7 +21,7 @@ object StandardsData {
         StandardEntry("barbell-shrug", "Barbell Shrug", BodyPart.BACK, Muscle.TRAPS, 0.917, doubleArrayOf(76.0, 107.0, 146.0, 192.0, 240.0), doubleArrayOf(39.0, 60.0, 86.0, 118.0, 152.0)),
         StandardEntry("bent-over-row", "Bent Over Row", BodyPart.BACK, Muscle.LATS, 0.994, doubleArrayOf(43.0, 62.0, 87.0, 116.0, 147.0), doubleArrayOf(24.0, 34.0, 48.0, 64.0, 82.0)),
         StandardEntry("deadlift", "Deadlift", BodyPart.BACK, Muscle.LOWER_BACK, 0.917, doubleArrayOf(80.0, 113.0, 154.0, 202.0, 253.0), doubleArrayOf(41.0, 63.0, 91.0, 124.0, 160.0)),
-        StandardEntry("lat-pulldown", "Lat Pulldown", BodyPart.BACK, Muscle.LATS, 0.696, doubleArrayOf(42.0, 60.0, 82.0, 107.0, 134.0), doubleArrayOf(23.0, 34.0, 47.0, 63.0, 80.0)),
+        StandardEntry("lat-pulldown", "Lat Pulldown", BodyPart.BACK, Muscle.LATS, 0.696, doubleArrayOf(46.0, 67.0, 91.0, 118.0, 148.0), doubleArrayOf(25.0, 37.0, 50.0, 65.0, 81.0)),
         StandardEntry("seated-cable-row", "Seated Cable Row", BodyPart.BACK, Muscle.UPPER_BACK, 0.196, doubleArrayOf(41.0, 60.0, 84.0, 112.0, 142.0), doubleArrayOf(22.0, 33.0, 48.0, 65.0, 84.0)),
         StandardEntry("dumbbell-lateral-raise", "Dumbbell Lateral Raise", BodyPart.SHOULDERS, Muscle.SIDE_DELT, 0.219, doubleArrayOf(4.0, 9.0, 16.0, 24.0, 34.0), doubleArrayOf(2.0, 5.0, 9.0, 13.0, 19.0)),
         StandardEntry("dumbbell-shoulder-press", "Dumbbell Shoulder Press", BodyPart.SHOULDERS, Muscle.FRONT_DELT, 0.237, doubleArrayOf(13.0, 21.0, 30.0, 42.0, 55.0), doubleArrayOf(7.0, 12.0, 17.0, 23.0, 31.0)),
