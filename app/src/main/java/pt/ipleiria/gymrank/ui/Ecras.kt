@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -206,15 +207,21 @@ fun EcraPainel(resumo: Resumo, series: List<Serie>, onParte: (BodyPart) -> Unit)
                     Text("∞ ${resumo.pontosGerais} pts", color = Color.White, fontWeight = FontWeight.Bold)
                 }
             }
-            LinearProgressIndicator(
-                progress = { resumo.progressoGeral.toFloat() },
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(6.dp)
-                    .clip(RoundedCornerShape(3.dp)),
-                color = resumo.posicaoGeral?.cor ?: Destaque,
-                trackColor = Linha,
-            )
+                    .clip(RoundedCornerShape(3.dp))
+                    .background(Linha),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(resumo.progressoGeral.toFloat().coerceIn(0f, 1f))
+                        .fillMaxHeight()
+                        .clip(RoundedCornerShape(3.dp))
+                        .background(resumo.posicaoGeral?.cor ?: Destaque),
+                )
+            }
         }
 
         GymCard {
