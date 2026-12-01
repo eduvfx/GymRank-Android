@@ -11,7 +11,6 @@ enum class BodyPart(val slug: String, val titulo: String) {
     SHOULDERS("shoulders", "Ombros"),
     ARMS("arms", "Braços"),
     LEGS("legs", "Pernas"),
-    CALVES("calves", "Gémeos"),
     CORE("core", "Abdominais");
 
     val icone: Int
@@ -21,12 +20,39 @@ enum class BodyPart(val slug: String, val titulo: String) {
             SHOULDERS -> R.drawable.parte_shoulders
             ARMS -> R.drawable.parte_arms
             LEGS -> R.drawable.parte_legs
-            CALVES -> R.drawable.parte_calves
             CORE -> R.drawable.parte_core
         }
 
     companion object {
         fun porSlug(slug: String): BodyPart = entries.firstOrNull { it.slug == slug } ?: CHEST
+    }
+}
+
+
+enum class Muscle(val grupo: BodyPart, val titulo: String) {
+    UPPER_CHEST(BodyPart.CHEST, "Peito superior"),
+    LOWER_CHEST(BodyPart.CHEST, "Peito inferior"),
+    TRAPS(BodyPart.BACK, "Trapézios"),
+    LATS(BodyPart.BACK, "Dorsal"),
+    UPPER_BACK(BodyPart.BACK, "Costas superior"),
+    LOWER_BACK(BodyPart.BACK, "Lombar"),
+    REAR_DELT(BodyPart.SHOULDERS, "Deltoide posterior"),
+    FRONT_DELT(BodyPart.SHOULDERS, "Deltoide anterior"),
+    SIDE_DELT(BodyPart.SHOULDERS, "Deltoide lateral"),
+    BICEPS(BodyPart.ARMS, "Bíceps"),
+    TRICEPS(BodyPart.ARMS, "Tríceps"),
+    FOREARM(BodyPart.ARMS, "Antebraço"),
+    ABS(BodyPart.CORE, "Abdominais"),
+    OBLIQUES(BodyPart.CORE, "Oblíquos"),
+    QUADS(BodyPart.LEGS, "Quadricípetes"),
+    HAMSTRINGS(BodyPart.LEGS, "Isquiotibiais"),
+    ADDUCTORS(BodyPart.LEGS, "Adutores"),
+    ABDUCTORS(BodyPart.LEGS, "Abdutores"),
+    CALVES(BodyPart.LEGS, "Gémeos"),
+    GLUTES(BodyPart.LEGS, "Glúteos");
+
+    companion object {
+        fun doGrupo(grupo: BodyPart): List<Muscle> = entries.filter { it.grupo == grupo }
     }
 }
 

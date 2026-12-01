@@ -60,6 +60,18 @@ fun CorpoPorRank(partes: List<RankParte>, altura: Int = 210) {
             modifier = Modifier.fillMaxHeight(),
             contentScale = ContentScale.Fit,
         )
+        Image(
+            painter = painterResource(id = pt.ipleiria.gymrank.R.drawable.corpo_calves),
+            contentDescription = null,
+            modifier = Modifier.fillMaxHeight(),
+            contentScale = ContentScale.Fit,
+            colorFilter = ColorFilter.colorMatrix(
+                ColorMatrix().apply {
+                    val cor = partes.firstOrNull { it.parte == BodyPart.LEGS }?.posicao?.cor ?: Color(0xFF56617A)
+                    setToScale(cor.red, cor.green, cor.blue, 1f)
+                },
+            ),
+        )
         BodyPart.entries.forEach { parte ->
             val posicao = partes.firstOrNull { it.parte == parte }?.posicao
             Image(
@@ -88,7 +100,6 @@ private fun drawableDoCorpo(parte: BodyPart): Int = when (parte) {
     BodyPart.SHOULDERS -> pt.ipleiria.gymrank.R.drawable.corpo_shoulders
     BodyPart.ARMS -> pt.ipleiria.gymrank.R.drawable.corpo_arms
     BodyPart.LEGS -> pt.ipleiria.gymrank.R.drawable.corpo_legs
-    BodyPart.CALVES -> pt.ipleiria.gymrank.R.drawable.corpo_calves
     BodyPart.CORE -> pt.ipleiria.gymrank.R.drawable.corpo_core
 }
 

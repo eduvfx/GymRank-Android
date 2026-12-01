@@ -1,6 +1,7 @@
 package pt.ipleiria.gymrank.data
 
 import pt.ipleiria.gymrank.engine.BodyPart
+import pt.ipleiria.gymrank.engine.Muscle
 import pt.ipleiria.gymrank.engine.RankEngine
 import pt.ipleiria.gymrank.engine.RankPosition
 import pt.ipleiria.gymrank.engine.RankThresholds
@@ -26,6 +27,13 @@ class RankExercicio(
         get() = limiares.kilosParaProximo(melhorUmRM)
 }
 
+class RankMusculo(val musculo: Muscle, val pontuacao: Double?) {
+    val posicao: RankPosition? get() = pontuacao?.let { RankEngine.posicaoPorPontuacao(it) }
+    val progresso: Double get() = pontuacao?.let { RankEngine.progressoPorPontuacao(it) } ?: 0.0
+    val pontosOlympia: Int? get() = RankEngine.pontosAgregados(pontuacao)
+    val temDados: Boolean get() = pontuacao != null
+}
+
 class RankParte(val parte: BodyPart, val pontuacao: Double?) {
     val posicao: RankPosition? get() = pontuacao?.let { RankEngine.posicaoPorPontuacao(it) }
     val progresso: Double get() = pontuacao?.let { RankEngine.progressoPorPontuacao(it) } ?: 0.0
@@ -36,6 +44,7 @@ class RankParte(val parte: BodyPart, val pontuacao: Double?) {
 class Resumo(
     val perfil: Perfil,
     val exercicios: List<RankExercicio>,
+    val musculos: List<RankMusculo>,
     val partes: List<RankParte>,
     val geral: Double?,
 ) {
@@ -47,6 +56,11 @@ class Resumo(
         exercicios.filter { it.exercicio.parte == parte }.sortedByDescending { it.melhorUmRM }
 
     fun porId(id: String): RankExercicio? = exercicios.firstOrNull { it.exercicio.id == id }
+
+    fun porMusculo(musculo: Muscle): RankMusculo? = musculos.firstOrNull { it.musculo == musculo }
+
+    fun exerciciosDoMusculo(musculo: Muscle): List<RankExercicio> =
+        exercicios.filter { it.exercicio.musculo == musculo }.sortedByDescending { it.melhorUmRM }
 
     companion object {
         fun calcular(perfil: Perfil, series: List<Serie>): Resumo {
@@ -70,13 +84,18 @@ class Resumo(
                 )
             }
 
+            val musculos = Muscle.entries.map { musculo ->
+                val pontos = ranks.filter { it.exercicio.musculo == musculo }.map { it.pontuacao }
+                RankMusculo(musculo, RankEngine.media(pontos))
+            }
+
             val partes = BodyPart.entries.map { parte ->
-                val pontos = ranks.filter { it.exercicio.parte == parte }.map { it.pontuacao }
+                val pontos = musculos.filter { it.musculo.grupo == parte }.mapNotNull { it.pontuacao }
                 RankParte(parte, RankEngine.media(pontos))
             }
 
             val geral = RankEngine.media(partes.mapNotNull { it.pontuacao })
-            return Resumo(perfil, ranks, partes, geral)
+            return Resumo(perfil, ranks, musculos, partes, geral)
         }
     }
 }

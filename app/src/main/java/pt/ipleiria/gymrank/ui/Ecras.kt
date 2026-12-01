@@ -61,6 +61,7 @@ import pt.ipleiria.gymrank.data.RankExercicio
 import pt.ipleiria.gymrank.data.Resumo
 import pt.ipleiria.gymrank.data.Serie
 import pt.ipleiria.gymrank.engine.BodyPart
+import pt.ipleiria.gymrank.engine.Muscle
 import pt.ipleiria.gymrank.engine.Rank
 import pt.ipleiria.gymrank.engine.RankEngine
 import pt.ipleiria.gymrank.engine.RankPosition
@@ -158,7 +159,12 @@ private fun EscolhaTexto(texto: String, activo: Boolean, acao: () -> Unit) {
 }
 
 @Composable
-fun EcraPainel(resumo: Resumo, series: List<Serie>, onParte: (BodyPart) -> Unit) {
+fun EcraPainel(
+    resumo: Resumo,
+    series: List<Serie>,
+    onParte: (BodyPart) -> Unit,
+    onParteMusculo: (BodyPart, Muscle) -> Unit,
+) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -236,35 +242,87 @@ fun EcraPainel(resumo: Resumo, series: List<Serie>, onParte: (BodyPart) -> Unit)
 
         TituloSeccao("Rank por parte do corpo")
 
+        var abertos by rememberSaveable { mutableStateOf(setOf<String>()) }
+
         BodyPart.entries.forEach { parte ->
             val info = resumo.partes.first { it.parte == parte }
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(Cartao)
-                    .clickable { onParte(parte) }
-                    .padding(12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Image(
-                    painter = painterResource(id = parte.icone),
-                    contentDescription = null,
-                    modifier = Modifier.size(40.dp),
-                )
-                Column(Modifier.weight(1f)) {
-                    Text(parte.titulo, color = Color.White, fontWeight = FontWeight.SemiBold)
-                    Legenda(
-                        if (info.posicao == null) "Sem registos"
-                        else if (info.posicao!!.isOlympia) "${info.pontosOlympia ?: 0} pontos"
-                        else "${resumo.porParte(parte).count()} exercício(s) com registos"
+            val aberto = abertos.contains(parte.name)
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(Cartao)
+                        .clickable {
+                            abertos = if (aberto) abertos - parte.name else abertos + parte.name
+                        }
+                        .padding(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Image(
+                        painter = painterResource(id = parte.icone),
+                        contentDescription = null,
+                        modifier = Modifier.size(40.dp),
                     )
+                    Column(Modifier.weight(1f)) {
+                        Text(parte.titulo, color = Color.White, fontWeight = FontWeight.SemiBold)
+                        Legenda(
+                            if (info.posicao == null) "Sem registos"
+                            else "${Muscle.doGrupo(parte).size} músculos · ${resumo.porParte(parte).count()} exercícios"
+                        )
+                    }
+                    if (info.posicao != null) {
+                        Column(horizontalAlignment = Alignment.End) {
+                            RankBadge(info.posicao!!, compacto = true)
+                            Text(
+                                if (info.posicao!!.isOlympia) "${info.pontosOlympia ?: 0} pts"
+                                else "${Progresso.lp(info.progresso)} LP",
+                                color = info.posicao!!.cor,
+                                fontSize = 9.sp,
+                                fontWeight = FontWeight.Black,
+                            )
+                        }
+                    } else {
+                        Text("—", color = Suave)
+                    }
+                    Text(if (aberto) "⌃" else "⌄", color = Suave, fontSize = 12.sp)
                 }
-                if (info.posicao != null) {
-                    RankBadge(info.posicao!!, compacto = true)
-                } else {
-                    Text("—", color = Suave)
+
+                if (aberto) {
+                    Muscle.doGrupo(parte).forEach { musculo ->
+                        val item = resumo.porMusculo(musculo)
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(start = 18.dp)
+                                .clip(RoundedCornerShape(11.dp))
+                                .background(Cartao2)
+                                .clickable { onParteMusculo(parte, musculo) }
+                                .padding(horizontal = 12.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(6.dp)
+                                    .clip(CircleShape)
+                                    .background(item?.posicao?.cor ?: Linha),
+                            )
+                            Text(musculo.titulo, color = Color.White, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                            if (item?.posicao != null) {
+                                Text(
+                                    "${Progresso.lp(item.progresso)} LP",
+                                    color = item.posicao!!.cor,
+                                    fontSize = 9.sp,
+                                    fontWeight = FontWeight.Black,
+                                )
+                                RankBadge(item.posicao!!, compacto = true)
+                            } else {
+                                Text("sem registos", color = Suave, fontSize = 9.sp)
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -276,10 +334,11 @@ fun EcraParte(
     resumo: Resumo,
     parte: BodyPart,
     series: List<Serie>,
+    musculo: Muscle? = null,
     onExercicio: (String) -> Unit,
     onVoltar: () -> Unit,
 ) {
-    val itens = resumo.porParte(parte)
+    val itens = if (musculo == null) resumo.porParte(parte) else resumo.exerciciosDoMusculo(musculo)
     Column(
         modifier = Modifier
             .fillMaxSize()

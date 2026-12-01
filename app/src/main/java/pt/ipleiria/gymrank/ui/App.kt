@@ -28,11 +28,12 @@ import pt.ipleiria.gymrank.data.Repositorio
 import pt.ipleiria.gymrank.data.Resumo
 import pt.ipleiria.gymrank.data.Rotina
 import pt.ipleiria.gymrank.engine.BodyPart
+import pt.ipleiria.gymrank.engine.Muscle
 import pt.ipleiria.gymrank.engine.StandardsData
 
 private sealed class Destino {
     data object Nenhum : Destino()
-    data class Parte(val parte: BodyPart) : Destino()
+    data class Parte(val parte: BodyPart, val musculo: Muscle? = null) : Destino()
     data class Exercicio(val id: String) : Destino()
     data class RotinaDetalhe(val rotina: Rotina) : Destino()
     data class Treino(val rotina: Rotina) : Destino()
@@ -104,6 +105,7 @@ fun GymRankApp() {
                         resumo = resumo,
                         parte = d.parte,
                         series = series,
+                        musculo = d.musculo,
                         onExercicio = { id -> destino = Destino.Exercicio(id) },
                         onVoltar = { destino = Destino.Nenhum },
                     )
@@ -112,7 +114,12 @@ fun GymRankApp() {
                         id = d.id,
                         onVoltar = { destino = Destino.Parte(parteDoExercicio(d.id)) },
                     )
-                    else -> EcraPainel(resumo, series) { parte -> destino = Destino.Parte(parte) }
+                    else -> EcraPainel(
+                        resumo = resumo,
+                        series = series,
+                        onParte = { parte -> destino = Destino.Parte(parte) },
+                        onParteMusculo = { parte, musculo -> destino = Destino.Parte(parte, musculo) },
+                    )
                 }
                 1 -> when (val d = destino) {
                     is Destino.RotinaDetalhe -> EcraRotinaDetalhe(
