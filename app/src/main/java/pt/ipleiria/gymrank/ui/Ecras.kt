@@ -545,13 +545,35 @@ fun EcraCalculadora(
         }
 
         GymCard {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(if (guardarRank) Destaque.copy(alpha = 0.16f) else Cartao2)
+                    .border(1.dp, if (guardarRank) Destaque else Linha, RoundedCornerShape(12.dp))
+                    .clickable { guardarRank = !guardarRank }
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 Text("Guardar rank", color = Color.White, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                Text(
+                    if (guardarRank) "Ligado" else "Desligado",
+                    color = if (guardarRank) Destaque else Suave,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold,
+                )
+                Spacer(Modifier.size(8.dp))
                 Switch(
                     checked = guardarRank,
                     onCheckedChange = { guardarRank = it },
                     modifier = Modifier.testTag("interruptorGuardar"),
-                    colors = SwitchDefaults.colors(checkedTrackColor = Destaque),
+                    colors = SwitchDefaults.colors(
+                        checkedThumbColor = Color.White,
+                        checkedTrackColor = Destaque,
+                        uncheckedThumbColor = Color(0xFFB9C4D8),
+                        uncheckedTrackColor = Color(0xFF2B3446),
+                        uncheckedBorderColor = Color(0xFF3E4A63),
+                    ),
                 )
             }
             Button(
