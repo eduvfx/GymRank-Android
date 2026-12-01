@@ -100,10 +100,12 @@ class RankEngineTest {
     }
 
     @Test
-    fun percentilCresceComOProgresso() {
-        val baixo = RankEngine.percentil(RankPosition.de(9), 0.1)
-        val alto = RankEngine.percentil(RankPosition.de(9), 0.9)
-        assertTrue(alto > baixo)
+    fun percentilDesceComOProgresso() {
+        val inicioDoNivel = RankEngine.percentil(RankPosition.de(12), 0.0)
+        val fimDoNivel = RankEngine.percentil(RankPosition.de(12), 1.0)
+        assertEquals(25.051, inicioDoNivel, 0.001)
+        assertTrue("dentro do nível o top% tem de descer", fimDoNivel < inicioDoNivel)
+        assertEquals(100.0, RankEngine.percentil(RankPosition.de(0), 0.0), 0.001)
     }
 
     @Test

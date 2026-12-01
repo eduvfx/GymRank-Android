@@ -197,7 +197,7 @@ fun EcraPainel(
             TituloSeccao("Rank geral do corpo")
             resumo.posicaoGeral?.let { posicao ->
                 Text(
-                    "Top ${(100 - RankEngine.percentil(posicao, resumo.progressoGeral)).coerceIn(1, 99)}% dos utilizadores",
+                    "Top ${RankEngine.percentilTexto(RankEngine.percentil(posicao, resumo.progressoGeral))}% dos utilizadores",
                     color = Suave,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -450,7 +450,7 @@ fun EcraExercicio(
                 Legenda("1RM ${"%.1f".format(item.melhorUmRM)} kg")
                 Legenda(
                     if (item.posicao.isOlympia) "${item.pontosOlympia} pontos"
-                    else "${Progresso.lp(item.progresso)} LP no top ${100 - RankEngine.percentil(item.posicao, item.progresso)}%",
+                    else "${Progresso.lp(item.progresso)} LP no top ${RankEngine.percentilTexto(RankEngine.percentil(item.posicao, item.progresso))}%",
                 )
             }
         }

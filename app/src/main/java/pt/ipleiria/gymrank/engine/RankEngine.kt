@@ -71,18 +71,29 @@ object RankEngine {
         return (1000 + (pontuacao - 21) * 1000).toInt()
     }
 
-    private val ancoras = listOf(
-        0 to 0.0, 3 to 5.0, 6 to 20.0, 9 to 35.0, 12 to 50.0, 15 to 65.0, 18 to 80.0, 21 to 95.0
+        val distribuicao = listOf(
+        100.000, 97.722, 95.881,
+        93.035, 88.748, 82.850,
+        75.325, 66.217, 56.694,
+        47.464, 38.535, 31.165,
+        25.051, 17.980, 12.760,
+        8.877, 4.613, 2.417,
+        1.203, 0.410, 0.120,
+        0.038,
     )
 
-    fun percentil(posicao: RankPosition, progresso: Double): Int {
-        val valor = posicao.index + progresso.coerceIn(0.0, 1.0)
-        if (posicao.isOlympia) return minOf(99, 95 + (4 * progresso.coerceIn(0.0, 1.0)).toInt())
-        val seguinte = ancoras.firstOrNull { it.first > valor } ?: return 95
-        val anterior = ancoras.last { it.first <= valor }
-        val passo = (seguinte.first - anterior.first).toDouble()
-        val fracao = if (passo > 0) (valor - anterior.first) / passo else 0.0
-        val total = anterior.second + fracao * (seguinte.second - anterior.second)
-        return round(total).toInt().coerceIn(0, 99)
+    fun percentil(posicao: RankPosition, progresso: Double): Double {
+        val indice = posicao.index.coerceIn(0, distribuicao.size - 1)
+        val atual = distribuicao[indice]
+        if (indice + 1 >= distribuicao.size) return atual
+        val seguinte = distribuicao[indice + 1]
+        val fracao = progresso.coerceIn(0.0, 1.0)
+        return atual + (seguinte - atual) * fracao
+    }
+
+    fun percentilTexto(valor: Double): String = when {
+        valor >= 10 -> "%.0f".format(valor)
+        valor >= 1 -> "%.1f".format(valor)
+        else -> "%.2f".format(valor)
     }
 }
