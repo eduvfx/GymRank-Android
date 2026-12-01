@@ -1,0 +1,153 @@
+package pt.ipleiria.gymrank.ui
+
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import pt.ipleiria.gymrank.data.Progresso
+import pt.ipleiria.gymrank.data.Resumo
+import pt.ipleiria.gymrank.engine.BodyPart
+import pt.ipleiria.gymrank.engine.StandardsData
+
+@Composable
+fun EcraGaleria(resumo: Resumo, onVoltar: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text("‹", color = Destaque, fontSize = 22.sp, modifier = Modifier.clickable { onVoltar() })
+            Text("Galeria de ranks", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Black)
+        }
+
+        GymCard {
+            TituloSeccao("Distribuição dos teus ranks")
+            GraficoRanks(Progresso.contagemPorRank(resumo))
+        }
+
+        TituloSeccao("Galeria (${resumo.exercicios.size})")
+        if (resumo.exercicios.isEmpty()) {
+            GymCard { Legenda("Ainda não tens exercícios classificados.") }
+        }
+        resumo.exercicios.sortedByDescending { it.pontuacao }.forEach { item ->
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(13.dp))
+                    .background(Cartao)
+                    .border(1.dp, Linha, RoundedCornerShape(13.dp))
+                    .padding(10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                imagemDoExercicio(item.exercicio.id)?.let { recurso ->
+                    Image(
+                        painter = painterResource(id = recurso),
+                        contentDescription = item.exercicio.nome,
+                        modifier = Modifier.size(56.dp),
+                    )
+                }
+                Column(Modifier.weight(1f)) {
+                    Text(item.exercicio.nome, color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                    Legenda(
+                        if (item.posicao.isOlympia) "${item.pontosOlympia} pontos"
+                        else "${Progresso.lp(item.progresso)} LP"
+                    )
+                }
+                RankBadge(item.posicao, compacto = true)
+            }
+        }
+    }
+}
+
+@Composable
+fun EcraCatalogo(resumo: Resumo, onExercicio: (String) -> Unit) {
+    var procura by remember { mutableStateOf("") }
+    val todos = StandardsData.todos.sortedBy { it.nome }
+    val filtrados = if (procura.isBlank()) todos else todos.filter { it.nome.contains(procura, ignoreCase = true) }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text("Exercícios", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Black)
+        OutlinedTextField(
+            value = procura,
+            onValueChange = { procura = it },
+            placeholder = { Text("Procurar exercício") },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
+            modifier = Modifier.fillMaxWidth(),
+        )
+
+        BodyPart.entries.forEach { parte ->
+            val daParte = filtrados.filter { it.parte == parte }
+            if (daParte.isNotEmpty()) {
+                TituloSeccao("${parte.titulo} (${daParte.size})")
+                daParte.forEach { entry ->
+                    val item = resumo.porId(entry.id)
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(Cartao)
+                            .border(1.dp, Linha, RoundedCornerShape(12.dp))
+                            .clickable { onExercicio(entry.id) }
+                            .padding(10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        imagemDoExercicio(entry.id)?.let { recurso ->
+                            Image(
+                                painter = painterResource(id = recurso),
+                                contentDescription = entry.nome,
+                                modifier = Modifier.size(52.dp),
+                            )
+                        }
+                        Column(Modifier.weight(1f)) {
+                            Text(entry.nome, color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                            Legenda(if (item == null) "sem registos" else "${Progresso.lp(item.progresso)} LP")
+                        }
+                        if (item != null) RankBadge(item.posicao, compacto = true)
+                    }
+                }
+            }
+        }
+    }
+}

@@ -31,6 +31,7 @@ private sealed class Destino {
     data class RotinaDetalhe(val rotina: Rotina) : Destino()
     data class Treino(val rotina: Rotina) : Destino()
     data object Ranks : Destino()
+    data object Galeria : Destino()
 }
 
 @Composable
@@ -59,7 +60,7 @@ fun GymRankApp() {
         containerColor = Fundo,
         bottomBar = {
             NavigationBar(containerColor = Cartao) {
-                listOf("Painel", "Rotinas", "Calcular", "Histórico", "Perfil").forEachIndexed { indice, rotulo ->
+                listOf("Painel", "Rotinas", "Calcular", "Exercícios", "Perfil").forEachIndexed { indice, rotulo ->
                     NavigationBarItem(
                         selected = separador == indice,
                         onClick = {
@@ -98,7 +99,7 @@ fun GymRankApp() {
                         id = d.id,
                         onVoltar = { destino = Destino.Parte(parteDoExercicio(d.id)) },
                     )
-                    else -> EcraPainel(resumo) { parte -> destino = Destino.Parte(parte) }
+                    else -> EcraPainel(resumo, series) { parte -> destino = Destino.Parte(parte) }
                 }
                 1 -> when (val d = destino) {
                     is Destino.RotinaDetalhe -> EcraRotinaDetalhe(
@@ -132,6 +133,7 @@ fun GymRankApp() {
                 }
                 2 -> EcraCalculadora(
                     perfil = actual,
+                    series = series,
                     inicial = idCalculadora,
                     guardar = { serie ->
                         repositorio.adicionarSerie(serie)
@@ -139,9 +141,17 @@ fun GymRankApp() {
                     },
                     onGuardado = {},
                 )
-                3 -> EcraHistorico(resumo, series)
+                3 -> when (val d = destino) {
+                    is Destino.Exercicio -> EcraExercicio(
+                        resumo = resumo,
+                        id = d.id,
+                        onVoltar = { destino = Destino.Nenhum },
+                    )
+                    else -> EcraCatalogo(resumo) { id -> destino = Destino.Exercicio(id) }
+                }
                 else -> when (destino) {
                     is Destino.Ranks -> EcraRanks(onVoltar = { destino = Destino.Nenhum })
+                    is Destino.Galeria -> EcraGaleria(resumo, onVoltar = { destino = Destino.Nenhum })
                     else -> EcraPerfil(
                         perfil = actual,
                         onGuardar = { novo ->
@@ -149,6 +159,7 @@ fun GymRankApp() {
                             perfil = novo
                         },
                         onVerRanks = { destino = Destino.Ranks },
+                        onGaleria = { destino = Destino.Galeria },
                     )
                 }
             }

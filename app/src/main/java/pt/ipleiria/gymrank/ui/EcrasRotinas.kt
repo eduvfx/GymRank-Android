@@ -352,6 +352,7 @@ fun EcraPerfil(
     perfil: Perfil,
     onGuardar: (Perfil) -> Unit,
     onVerRanks: () -> Unit,
+    onGaleria: () -> Unit,
 ) {
     var peso by rememberSaveable { mutableStateOf("%.1f".format(perfil.pesoKg)) }
     var idade by rememberSaveable { mutableStateOf(perfil.idade.toString()) }
@@ -455,6 +456,12 @@ fun EcraPerfil(
                 Text("›", color = Suave)
             }
         }
+
+        Button(
+            onClick = onGaleria,
+            modifier = Modifier.fillMaxWidth().height(46.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = Cartao2),
+        ) { Text("Galeria de ranks", color = Color.White, fontWeight = FontWeight.SemiBold) }
 
         if (guardado) {
             Text("Perfil actualizado com sucesso.", color = Destaque, fontSize = 12.sp)

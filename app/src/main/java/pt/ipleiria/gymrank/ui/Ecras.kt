@@ -52,6 +52,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import pt.ipleiria.gymrank.R
 import pt.ipleiria.gymrank.data.Perfil
+import pt.ipleiria.gymrank.data.Progresso
 import pt.ipleiria.gymrank.data.RankExercicio
 import pt.ipleiria.gymrank.data.Resumo
 import pt.ipleiria.gymrank.data.Serie
@@ -152,7 +153,7 @@ private fun EscolhaTexto(texto: String, activo: Boolean, acao: () -> Unit) {
 }
 
 @Composable
-fun EcraPainel(resumo: Resumo, onParte: (BodyPart) -> Unit) {
+fun EcraPainel(resumo: Resumo, series: List<Serie>, onParte: (BodyPart) -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -160,7 +161,14 @@ fun EcraPainel(resumo: Resumo, onParte: (BodyPart) -> Unit) {
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text("Painel", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Black)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Text("Painel", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Black, modifier = Modifier.weight(1f))
+            CartaoStreak(Progresso.streak(series))
+        }
 
         GymCard {
             TituloSeccao("Rank geral do corpo")
@@ -188,6 +196,21 @@ fun EcraPainel(resumo: Resumo, onParte: (BodyPart) -> Unit) {
             )
         }
 
+        GymCard {
+            TituloSeccao("Corpo por rank")
+            CorpoPorRank(resumo.partes)
+        }
+
+        GymCard {
+            TituloSeccao("Dias de treino")
+            Calendario(Progresso.diasComTreino(series))
+        }
+
+        GymCard {
+            TituloSeccao("Evolução do rank geral")
+            GraficoEvolucao(Progresso.evolucao(resumo.perfil, series))
+        }
+
         TituloSeccao("Rank por parte do corpo")
 
         BodyPart.entries.forEach { parte ->
@@ -211,7 +234,8 @@ fun EcraPainel(resumo: Resumo, onParte: (BodyPart) -> Unit) {
                     Text(parte.titulo, color = Color.White, fontWeight = FontWeight.SemiBold)
                     Legenda(
                         if (info.posicao == null) "Sem registos"
-                        else "${RankEngine.percentil(info.posicao!!, info.progresso)}.º percentil"
+                        else if (info.posicao!!.isOlympia) "${info.pontosOlympia ?: 0} pontos"
+                        else "${Progresso.lp(info.progresso)} LP · ${RankEngine.percentil(info.posicao!!, info.progresso)}.º percentil"
                     )
                 }
                 if (info.posicao != null) {
@@ -354,7 +378,7 @@ fun EcraExercicio(
     }
 }
 
-private fun imagemDoExercicio(id: String): Int? {
+internal fun imagemDoExercicio(id: String): Int? {
     val nome = "ex_" + id.replace("-", "_") + "_fim"
     return try {
         val campo = R.drawable::class.java.getField(nome)
@@ -368,6 +392,7 @@ private fun imagemDoExercicio(id: String): Int? {
 @Composable
 fun EcraCalculadora(
     perfil: Perfil,
+    series: List<Serie>,
     inicial: String?,
     guardar: (Serie) -> Unit,
     onGuardado: () -> Unit,
@@ -562,6 +587,38 @@ fun EcraCalculadora(
                     }
                 }
                 Legenda("1RM = peso × (1 + repetições/30).")
+            }
+        }
+
+        if (series.isNotEmpty()) {
+            TituloSeccao("Histórico dos cálculos")
+            series.sortedByDescending { it.data }.take(20).forEach { registo ->
+                val entry = StandardsData.porId(registo.exercicioId)
+                if (entry != null) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(Cartao)
+                            .padding(10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        imagemDoExercicio(entry.id)?.let { recurso ->
+                            Image(
+                                painter = painterResource(id = recurso),
+                                contentDescription = entry.nome,
+                                modifier = Modifier.size(48.dp),
+                            )
+                        }
+                        Column(Modifier.weight(1f)) {
+                            Text(entry.nome, color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                            Legenda("${"%.1f".format(registo.pesoKg)} kg × ${registo.reps} reps")
+                        }
+                        val limiares = RankEngine.limiares(entry, perfil.sexo, perfil.pesoKg, perfil.idade)
+                        RankBadge(limiares.posicao(RankEngine.umRM(registo.pesoKg, registo.reps)), compacto = true)
+                    }
+                }
             }
         }
     }
