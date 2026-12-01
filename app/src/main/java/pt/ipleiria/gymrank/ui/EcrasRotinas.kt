@@ -352,13 +352,13 @@ fun EcraPerfil(
     perfil: Perfil,
     onGuardar: (Perfil) -> Unit,
     onVerRanks: () -> Unit,
-    onApagar: () -> Unit,
 ) {
     var peso by rememberSaveable { mutableStateOf("%.1f".format(perfil.pesoKg)) }
     var idade by rememberSaveable { mutableStateOf(perfil.idade.toString()) }
     var altura by rememberSaveable { mutableStateOf(perfil.alturaCm.toInt().toString()) }
     var descanso by rememberSaveable { mutableIntStateOf(perfil.descansoSegundos) }
     var feminino by rememberSaveable { mutableStateOf(perfil.sexo == Sex.FEMININO) }
+    var guardado by rememberSaveable { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
@@ -426,6 +426,7 @@ fun EcraPerfil(
 
         Button(
             onClick = {
+                guardado = true
                 onGuardar(
                     Perfil(
                         idade = idade.toIntOrNull() ?: perfil.idade,
@@ -455,7 +456,9 @@ fun EcraPerfil(
             }
         }
 
-        TextButton(onClick = onApagar) { Text("Apagar todos os dados", color = Color(0xFFFF6B6B)) }
+        if (guardado) {
+            Text("Perfil actualizado com sucesso.", color = Destaque, fontSize = 12.sp)
+        }
     }
 }
 

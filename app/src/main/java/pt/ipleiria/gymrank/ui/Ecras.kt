@@ -160,6 +160,8 @@ fun EcraPainel(resumo: Resumo, onParte: (BodyPart) -> Unit) {
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        Text("Painel", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Black)
+
         GymCard {
             TituloSeccao("Rank geral do corpo")
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -223,7 +225,13 @@ fun EcraPainel(resumo: Resumo, onParte: (BodyPart) -> Unit) {
 }
 
 @Composable
-fun EcraParte(resumo: Resumo, parte: BodyPart, onExercicio: (String) -> Unit, onVoltar: () -> Unit) {
+fun EcraParte(
+    resumo: Resumo,
+    parte: BodyPart,
+    series: List<Serie>,
+    onExercicio: (String) -> Unit,
+    onVoltar: () -> Unit,
+) {
     val itens = resumo.porParte(parte)
     Column(
         modifier = Modifier
@@ -241,6 +249,7 @@ fun EcraParte(resumo: Resumo, parte: BodyPart, onExercicio: (String) -> Unit, on
             GymCard { Legenda("Ainda sem registos nesta parte do corpo. Usa a calculadora de rank.") }
         }
         itens.forEach { item ->
+            val ultima = series.filter { it.exercicioId == item.exercicio.id }.maxByOrNull { it.data }
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -249,10 +258,22 @@ fun EcraParte(resumo: Resumo, parte: BodyPart, onExercicio: (String) -> Unit, on
                     .clickable { onExercicio(item.exercicio.id) }
                     .padding(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
+                imagemDoExercicio(item.exercicio.id)?.let { recurso ->
+                    Image(
+                        painter = painterResource(id = recurso),
+                        contentDescription = item.exercicio.nome,
+                        modifier = Modifier.size(56.dp),
+                    )
+                }
                 Column(Modifier.weight(1f)) {
                     Text(item.exercicio.nome, color = Color.White, fontWeight = FontWeight.SemiBold)
-                    Legenda("1RM ${"%.1f".format(item.melhorUmRM)} kg")
+                    Legenda(
+                        if (ultima != null)
+                            "${"%.1f".format(ultima.pesoKg)} kg × ${ultima.reps} reps · 1RM ${"%.1f".format(item.melhorUmRM)} kg"
+                        else "sem registos · 0 kg × 0 reps"
+                    )
                 }
                 RankBadge(item.posicao, compacto = true)
             }
@@ -264,7 +285,6 @@ fun EcraParte(resumo: Resumo, parte: BodyPart, onExercicio: (String) -> Unit, on
 fun EcraExercicio(
     resumo: Resumo,
     id: String,
-    onCalcular: (String) -> Unit,
     onVoltar: () -> Unit,
 ) {
     val entry = StandardsData.porId(id) ?: return
@@ -302,14 +322,6 @@ fun EcraExercicio(
                     .clip(RoundedCornerShape(14.dp)),
             )
         }
-
-        Button(
-            onClick = { onCalcular(id) },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(48.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Destaque),
-        ) { Text("Calcular rank com este exercício", fontWeight = FontWeight.Bold) }
 
         TituloSeccao("Escada de 22 níveis")
         for (indice in 0 until RankPosition.TOTAL) {
@@ -383,6 +395,7 @@ fun EcraCalculadora(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        Text("Calculadora de rank", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Black)
         GymCard {
             TituloSeccao("Exercício")
             Row(
@@ -585,7 +598,14 @@ fun EcraHistorico(resumo: Resumo, series: List<Serie>) {
             series.sortedByDescending { it.data }.forEach { serie ->
                 val entry = StandardsData.porId(serie.exercicioId) ?: return@forEach
                 GymCard {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        imagemDoExercicio(serie.exercicioId)?.let { recurso ->
+                            Image(
+                                painter = painterResource(id = recurso),
+                                contentDescription = entry.nome,
+                                modifier = Modifier.size(54.dp),
+                            )
+                        }
                         Column(Modifier.weight(1f)) {
                             Text(entry.nome, color = Color.White, fontWeight = FontWeight.SemiBold)
                             Legenda("${"%.1f".format(serie.pesoKg)} kg × ${serie.reps} reps")

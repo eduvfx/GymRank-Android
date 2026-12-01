@@ -89,17 +89,13 @@ fun GymRankApp() {
                     is Destino.Parte -> EcraParte(
                         resumo = resumo,
                         parte = d.parte,
+                        series = series,
                         onExercicio = { id -> destino = Destino.Exercicio(id) },
                         onVoltar = { destino = Destino.Nenhum },
                     )
                     is Destino.Exercicio -> EcraExercicio(
                         resumo = resumo,
                         id = d.id,
-                        onCalcular = { id ->
-                            idCalculadora = id
-                            separador = 2
-                            destino = Destino.Nenhum
-                        },
                         onVoltar = { destino = Destino.Parte(parteDoExercicio(d.id)) },
                     )
                     else -> EcraPainel(resumo) { parte -> destino = Destino.Parte(parte) }
@@ -153,13 +149,6 @@ fun GymRankApp() {
                             perfil = novo
                         },
                         onVerRanks = { destino = Destino.Ranks },
-                        onApagar = {
-                            repositorio.apagarTudo()
-                            perfil = null
-                            series = emptyList()
-                            rotinas = emptyList()
-                            destino = Destino.Nenhum
-                        },
                     )
                 }
             }
