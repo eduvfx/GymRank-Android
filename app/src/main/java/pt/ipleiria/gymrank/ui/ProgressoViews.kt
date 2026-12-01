@@ -62,7 +62,8 @@ fun CorpoPorRank(musculos: List<RankMusculo>, altura: Int = 230) {
             modifier = Modifier.fillMaxHeight(),
             contentScale = ContentScale.Fit,
         )
-        Muscle.entries.forEach { musculo ->
+        Muscle.entries.filter { musculo -> musculos.any { it.musculo == musculo && it.posicao != null } }
+            .forEach { musculo ->
             val cor = musculos.firstOrNull { it.musculo == musculo }?.posicao?.cor ?: Color(0xFF56617A)
             Image(
                 painter = painterResource(id = drawableDoMusculo(musculo)),

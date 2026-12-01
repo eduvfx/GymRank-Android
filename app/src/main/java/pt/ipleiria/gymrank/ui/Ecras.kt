@@ -264,21 +264,21 @@ fun EcraPainel(
                     Image(
                         painter = painterResource(id = parte.icone),
                         contentDescription = null,
-                        modifier = Modifier.size(40.dp),
+                        modifier = Modifier.size(48.dp),
                     )
                     Column(Modifier.weight(1f)) {
                         Text(parte.titulo, color = Color.White, fontWeight = FontWeight.SemiBold)
                     }
                     if (info.posicao != null) {
-                        Column(horizontalAlignment = Alignment.End) {
-                            RankBadge(info.posicao!!, compacto = true)
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text(
                                 if (info.posicao!!.isOlympia) "${info.pontosOlympia ?: 0} pts"
                                 else "${Progresso.lp(info.progresso)} LP",
                                 color = info.posicao!!.cor,
-                                fontSize = 9.sp,
+                                fontSize = 10.sp,
                                 fontWeight = FontWeight.Black,
                             )
+                            RankBadge(info.posicao!!, compacto = true)
                         }
                     } else {
                         Text("—", color = Suave)
@@ -303,7 +303,7 @@ fun EcraPainel(
                             Image(
                                 painter = painterResource(id = drawableDoMusculoIcone(musculo)),
                                 contentDescription = null,
-                                modifier = Modifier.size(26.dp),
+                                modifier = Modifier.size(34.dp),
                             )
                             Text(musculo.titulo, color = Color.White, fontSize = 13.sp, modifier = Modifier.weight(1f))
                             if (item?.posicao != null) {
