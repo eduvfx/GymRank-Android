@@ -548,7 +548,7 @@ internal fun imagemDoExercicio(id: String): Int? {
         val campo = R.drawable::class.java.getField(nome)
         campo.getInt(null)
     } catch (erro: Exception) {
-        null
+        R.drawable.ex_sem_foto
     }
 }
 
