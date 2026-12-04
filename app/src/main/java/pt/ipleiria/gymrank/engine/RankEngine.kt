@@ -32,7 +32,8 @@ object RankEngine {
             base[2] + (base[3] - base[2]) * 0.69, base[3], (base[3] + base[4]) / 2, base[4]
         )
         val fator = fatorPeso(pesoKg, sexo, entry.exp) * fatorIdade(idade)
-        return DoubleArray(raw.size) { round(raw[it] * fator * 10) / 10 }
+        val acrescimo = pesoKg * entry.fracao
+        return DoubleArray(raw.size) { round((raw[it] * fator + acrescimo) * 10) / 10 }
     }
 
     fun limiares(entry: StandardEntry, sexo: Sex, pesoKg: Double, idade: Int): RankThresholds {
@@ -49,6 +50,9 @@ object RankEngine {
         cuts.add(bounds[7])
         return RankThresholds(cuts.toDoubleArray())
     }
+
+    fun cargaTotal(adicional: Double, corporal: Double, fracao: Double): Double =
+        maxOf(0.0, adicional) + maxOf(0.0, corporal) * maxOf(0.0, fracao)
 
     fun umRM(pesoKg: Double, reps: Int): Double {
         if (reps <= 0) return 0.0

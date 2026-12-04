@@ -116,4 +116,26 @@ class RankEngineTest {
             assertTrue(entry.exp > 0)
         }
     }
+
+    @Test
+    fun pesoCorporalEntraNaCargaTotal() {
+        val pull = StandardsData.todos.first { it.id == "pull-ups" }
+        assertEquals(1.0, pull.fracao, 0.001)
+        val total = RankEngine.cargaTotal(adicional = 10.0, corporal = 80.0, fracao = pull.fracao)
+        assertEquals(90.0, total, 0.1)
+        val limiares = RankEngine.limiares(pull, Sex.MASCULINO, 80.0, 30)
+        val cinco = limiares.posicao(RankEngine.umRM(total, 5))
+        val quinze = limiares.posicao(RankEngine.umRM(total, 15))
+        assertTrue(quinze.index > cinco.index)
+    }
+
+    @Test
+    fun pullUpsSoComPesoCorporalNaoFicaNoBronze() {
+        val pull = StandardsData.todos.first { it.id == "pull-ups" }
+        val total = RankEngine.cargaTotal(adicional = 0.0, corporal = 80.0, fracao = pull.fracao)
+        val limiares = RankEngine.limiares(pull, Sex.MASCULINO, 80.0, 30)
+        val posicao = limiares.posicao(RankEngine.umRM(total, 12))
+        assertTrue(posicao.index >= 6)
+    }
+
 }

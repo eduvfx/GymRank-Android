@@ -68,7 +68,8 @@ class Resumo(
             for (entry in StandardsData.todos) {
                 val minhas = series.filter { it.exercicioId == entry.id }
                 if (minhas.isEmpty()) continue
-                val melhor = minhas.maxOf { RankEngine.umRM(it.pesoKg, it.reps) }
+                val acrescimo = perfil.pesoKg * entry.fracao
+                val melhor = minhas.maxOf { RankEngine.umRM(it.pesoKg + acrescimo, it.reps) }
                 val limiares = RankEngine.limiares(entry, perfil.sexo, perfil.pesoKg, perfil.idade)
                 if (limiares.isEmpty) continue
                 val posicao = limiares.posicao(melhor)

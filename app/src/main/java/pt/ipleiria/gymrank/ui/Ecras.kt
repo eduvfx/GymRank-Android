@@ -574,7 +574,8 @@ fun EcraCalculadora(
     var aberto by remember { mutableStateOf(false) }
 
     val entry = catalogo.first { it.id == escolhido }
-    val umRM = RankEngine.umRM(peso, reps)
+    val acrescimo = perfil.pesoKg * entry.fracao
+    val umRM = RankEngine.umRM(peso + acrescimo, reps)
     val limiares = RankEngine.limiares(entry, perfil.sexo, perfil.pesoKg, perfil.idade)
     val posicao = limiares.posicao(umRM)
 
@@ -589,7 +590,8 @@ fun EcraCalculadora(
             },
             onVoltar = { aberto = false },
             rankDo = { e ->
-                val melhor = series.filter { it.exercicioId == e.id }.maxOfOrNull { RankEngine.umRM(it.pesoKg, it.reps) }
+                val soma = perfil.pesoKg * e.fracao
+                val melhor = series.filter { it.exercicioId == e.id }.maxOfOrNull { RankEngine.umRM(it.pesoKg + soma, it.reps) }
                 if (melhor == null) null else {
                     val lim = RankEngine.limiares(e, perfil.sexo, perfil.pesoKg, perfil.idade)
                     if (lim.isEmpty) null else {
@@ -638,7 +640,7 @@ fun EcraCalculadora(
         }
 
         GymCard {
-            TituloSeccao("Peso levantado")
+            TituloSeccao(if (entry.fracao > 0) "Peso adicional" else "Peso levantado")
             OutlinedTextField(
                 value = pesoTexto,
                 onValueChange = { novo ->
@@ -786,7 +788,7 @@ fun EcraCalculadora(
                             Legenda("${"%.1f".format(registo.pesoKg)} kg × ${registo.reps} reps")
                         }
                         val limiares = RankEngine.limiares(entry, perfil.sexo, perfil.pesoKg, perfil.idade)
-                        RankBadge(limiares.posicao(RankEngine.umRM(registo.pesoKg, registo.reps)), compacto = true)
+                        RankBadge(limiares.posicao(RankEngine.umRM(registo.pesoKg + perfil.pesoKg * entry.fracao, registo.reps)), compacto = true)
                     }
                 }
             }
