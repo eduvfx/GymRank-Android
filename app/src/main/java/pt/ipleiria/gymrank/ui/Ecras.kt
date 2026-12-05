@@ -542,7 +542,16 @@ internal fun drawableDoMusculoIcone(musculo: Muscle): Int {
     }
 }
 
+private val cacheImagens = HashMap<String, Int?>()
+
 internal fun imagemDoExercicio(id: String): Int? {
+    if (cacheImagens.containsKey(id)) return cacheImagens[id]
+    val recurso = procurarImagem(id)
+    cacheImagens[id] = recurso
+    return recurso
+}
+
+private fun procurarImagem(id: String): Int? {
     val nome = "ex_" + id.replace("-", "_") + "_fim"
     return try {
         val campo = R.drawable::class.java.getField(nome)

@@ -99,20 +99,21 @@ fun EcraGaleria(resumo: Resumo, onVoltar: () -> Unit) {
 fun EcraCatalogo(resumo: Resumo, onExercicio: (String) -> Unit) {
     var procura by remember { mutableStateOf("") }
     var musculosFiltrados by remember { mutableStateOf(setOf<String>()) }
-    val todos = Popularidade.ordenar(StandardsData.todos)
-    val filtrados = todos.filter { entry ->
+    val todos = remember { Popularidade.ordenar(StandardsData.todos) }
+    val filtrados = remember(todos, musculosFiltrados, procura) { todos.filter { entry ->
         (musculosFiltrados.isEmpty() || entry.musculo.name in musculosFiltrados) &&
             (procura.isBlank() || entry.nome.contains(procura, ignoreCase = true))
-    }
+    } }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(16.dp),
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
+        item {
         Text("Exercícios", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Black)
+        }
+        item {
         OutlinedTextField(
             value = procura,
             onValueChange = { procura = it },
@@ -121,7 +122,9 @@ fun EcraCatalogo(resumo: Resumo, onExercicio: (String) -> Unit) {
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
             modifier = Modifier.fillMaxWidth(),
         )
+        }
 
+        item {
         FiltroMusculoBarra(
             selecionados = musculosFiltrados,
             onMudar = { musculosFiltrados = it },
@@ -129,8 +132,9 @@ fun EcraCatalogo(resumo: Resumo, onExercicio: (String) -> Unit) {
                 todos.count { escolha.isEmpty() || it.musculo.name in escolha }
             },
         )
+        }
 
-        filtrados.forEach { entry ->
+        items(filtrados, key = { it.id }) { entry ->
                     val item = resumo.porId(entry.id)
                     Row(
                         modifier = Modifier
