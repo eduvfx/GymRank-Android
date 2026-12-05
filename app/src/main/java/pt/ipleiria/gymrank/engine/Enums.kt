@@ -63,7 +63,7 @@ enum class Rank(val titulo: String, val chave: String, val hex: String, val perc
     PLATINA("Platina", "platina", "8FE3E8", "mais forte que 35%"),
     DIAMANTE("Diamante", "diamante", "6C8FE6", "mais forte que 50%"),
     CAMPEAO("Campeão", "campeao", "CC6BE8", "mais forte que 65%"),
-    TITA("Titã", "tita", "FF6B4A", "mais forte que 80%"),
+    TITA("Titã", "tita", "E23B4E", "mais forte que 80%"),
     OLYMPIA("Olympia", "olympia", "F2F4F8", "mais forte que 95% — sem tecto");
 
     val cor: Color get() = Color(0xFF000000L or hex.toLong(16))

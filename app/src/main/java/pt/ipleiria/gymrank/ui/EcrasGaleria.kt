@@ -85,7 +85,7 @@ fun EcraGaleria(resumo: Resumo, onVoltar: () -> Unit) {
                 Column(Modifier.weight(1f)) {
                     Text(item.exercicio.nome, color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
                     Legenda(
-                        if (item.posicao.isOlympia) "${item.pontosOlympia} pontos"
+                        if (item.posicao.isOlympia) "${item.lp} LP"
                         else "${Progresso.lp(item.progresso)} LP"
                     )
                 }
@@ -165,7 +165,7 @@ fun EcraCatalogo(resumo: Resumo, onExercicio: (String) -> Unit) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 RankBadge(item.posicao, compacto = true)
                                 Text(
-                                    if (item.posicao.isOlympia) "${item.pontosOlympia} pts"
+                                    if (item.posicao.isOlympia) "${item.lp} LP"
                                     else "${Progresso.lp(item.progresso)} LP",
                                     color = item.posicao.cor,
                                     fontSize = 9.sp,

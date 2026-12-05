@@ -19,6 +19,8 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
@@ -85,13 +87,18 @@ fun RankIcone(rank: Rank, tamanho: Int = 34) {
         modifier = Modifier
             .size(tamanho.dp)
             .clip(CircleShape)
-            .background(rank.cor.copy(alpha = 0.16f)),
+            .background(
+                if (rank == Rank.OLYMPIA) Brush.linearGradient(
+                    listOf(Color(0xFFFFFFFF), Color(0xFFDCE7FF), Color(0xFFC7ADFF))
+                ) else Brush.linearGradient(listOf(rank.cor.copy(alpha = 0.20f), rank.cor.copy(alpha = 0.12f)))
+            ),
         contentAlignment = Alignment.Center,
     ) {
         Image(
             painter = painterResource(id = rank.icone),
             contentDescription = null,
             modifier = Modifier.size((tamanho * 0.58f).dp),
+            colorFilter = ColorFilter.tint(if (rank == Rank.OLYMPIA) Color(0xFF2B3350) else rank.cor),
         )
     }
 }
@@ -101,7 +108,11 @@ fun RankBadge(posicao: RankPosition, compacto: Boolean = false) {
     Row(
         modifier = Modifier
             .clip(CircleShape)
-            .background(posicao.cor.copy(alpha = 0.14f))
+            .background(
+                if (posicao.isOlympia) Brush.linearGradient(
+                    listOf(Color(0x33FFFFFF), Color(0x22C7ADFF))
+                ) else Brush.linearGradient(listOf(posicao.cor.copy(alpha = 0.16f), posicao.cor.copy(alpha = 0.10f)))
+            )
             .padding(horizontal = if (compacto) 8.dp else 11.dp, vertical = if (compacto) 3.dp else 5.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(5.dp),
@@ -110,6 +121,7 @@ fun RankBadge(posicao: RankPosition, compacto: Boolean = false) {
             painter = painterResource(id = posicao.rank.icone),
             contentDescription = null,
             modifier = Modifier.size(if (compacto) 10.dp else 12.dp),
+            colorFilter = ColorFilter.tint(if (posicao.isOlympia) Color(0xFFE6EDFF) else posicao.cor),
         )
         Text(
             posicao.nome.uppercase(),

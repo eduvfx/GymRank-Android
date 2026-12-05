@@ -6,6 +6,7 @@ import pt.ipleiria.gymrank.engine.RankEngine
 import pt.ipleiria.gymrank.engine.RankPosition
 import pt.ipleiria.gymrank.engine.RankThresholds
 import pt.ipleiria.gymrank.engine.StandardsData
+import kotlin.math.roundToInt
 import pt.ipleiria.gymrank.engine.StandardEntry
 
 class RankExercicio(
@@ -19,6 +20,10 @@ class RankExercicio(
     val pontosOlympia: Int
         get() = if (posicao.isOlympia) limiares.pontosOlympia(melhorUmRM) else 0
 
+    val lp: Int
+        get() = if (posicao.isOlympia) limiares.lpOlympia(melhorUmRM)
+                else minOf(99, maxOf(0, (progresso * 100).roundToInt()))
+
     val pontuacao: Double
         get() = if (posicao.isOlympia) 21 + maxOf(0, pontosOlympia - 1000) / 1000.0
         else posicao.index + progresso
@@ -31,6 +36,11 @@ class RankMusculo(val musculo: Muscle, val pontuacao: Double?) {
     val posicao: RankPosition? get() = pontuacao?.let { RankEngine.posicaoPorPontuacao(it) }
     val progresso: Double get() = pontuacao?.let { RankEngine.progressoPorPontuacao(it) } ?: 0.0
     val pontosOlympia: Int? get() = RankEngine.pontosAgregados(pontuacao)
+
+    val lp: Int? get() = pontuacao?.let { s ->
+        if (s >= 21) ((s - 21) * 99).roundToInt()
+        else minOf(99, (RankEngine.progressoPorPontuacao(s) * 100).roundToInt())
+    }
     val temDados: Boolean get() = pontuacao != null
 }
 
@@ -38,6 +48,11 @@ class RankParte(val parte: BodyPart, val pontuacao: Double?) {
     val posicao: RankPosition? get() = pontuacao?.let { RankEngine.posicaoPorPontuacao(it) }
     val progresso: Double get() = pontuacao?.let { RankEngine.progressoPorPontuacao(it) } ?: 0.0
     val pontosOlympia: Int? get() = RankEngine.pontosAgregados(pontuacao)
+
+    val lp: Int? get() = pontuacao?.let { s ->
+        if (s >= 21) ((s - 21) * 99).roundToInt()
+        else minOf(99, (RankEngine.progressoPorPontuacao(s) * 100).roundToInt())
+    }
     val temDados: Boolean get() = pontuacao != null
 }
 
@@ -51,6 +66,11 @@ class Resumo(
     val posicaoGeral: RankPosition? get() = geral?.let { RankEngine.posicaoPorPontuacao(it) }
     val progressoGeral: Double get() = geral?.let { RankEngine.progressoPorPontuacao(it) } ?: 0.0
     val pontosGerais: Int? get() = RankEngine.pontosAgregados(geral)
+
+    val lpGeral: Int? get() = geral?.let { g ->
+        if (g >= 21) ((g - 21) * 99).roundToInt()
+        else minOf(99, (RankEngine.progressoPorPontuacao(g) * 100).roundToInt())
+    }
 
     fun porParte(parte: BodyPart): List<RankExercicio> =
         exercicios.filter { it.exercicio.parte == parte }.sortedByDescending { it.melhorUmRM }

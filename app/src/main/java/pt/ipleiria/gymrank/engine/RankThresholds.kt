@@ -1,6 +1,8 @@
 package pt.ipleiria.gymrank.engine
 
+import kotlin.math.ln
 import kotlin.math.round
+import kotlin.math.roundToInt
 
 class RankThresholds(val cuts: DoubleArray) {
 
@@ -21,6 +23,12 @@ class RankThresholds(val cuts: DoubleArray) {
         val alto = cuts[posicao.index + 1]
         if (alto <= baixo) return 1.0
         return ((umRM - baixo) / (alto - baixo)).coerceIn(0.0, 1.0)
+    }
+
+    fun lpOlympia(umRM: Double): Int {
+        if (olympiaEntry <= 0 || umRM <= olympiaEntry) return 0
+        val razao = umRM / olympiaEntry
+        return minOf(999, (99 * (ln(razao) / ln(2.0))).roundToInt())
     }
 
     fun pontosOlympia(umRM: Double): Int {

@@ -213,7 +213,7 @@ fun EcraPainel(
                 )
                 resumo.posicaoGeral?.let { posicao ->
                     Text(
-                        if (posicao.isOlympia) "${resumo.pontosGerais ?: 0} pts"
+                        if (posicao.isOlympia) "${resumo.lpGeral ?: 0} LP"
                         else "${Progresso.lp(resumo.progressoGeral)} LP",
                         color = posicao.cor,
                         fontSize = 14.sp,
@@ -222,7 +222,7 @@ fun EcraPainel(
                 }
                 Spacer(Modifier.weight(1f))
                 if (resumo.pontosGerais != null) {
-                    Text("∞ ${resumo.pontosGerais} pts", color = Color.White, fontWeight = FontWeight.Bold)
+                    Text("∞ ${resumo.lpGeral ?: 0} LP", color = Color.White, fontWeight = FontWeight.Bold)
                 }
             }
             Box(
@@ -284,7 +284,7 @@ fun EcraPainel(
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             RankBadge(info.posicao!!, compacto = true)
                             Text(
-                                if (info.posicao!!.isOlympia) "${info.pontosOlympia ?: 0} pts"
+                                if (info.posicao!!.isOlympia) "${info.lp ?: 0} LP"
                                 else "${Progresso.lp(info.progresso)} LP",
                                 color = info.posicao!!.cor,
                                 fontSize = 10.sp,
@@ -406,7 +406,7 @@ fun EcraParte(
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     RankBadge(item.posicao, compacto = true)
                     Text(
-                        if (item.posicao.isOlympia) "${item.pontosOlympia} pts"
+                        if (item.posicao.isOlympia) "${item.lp} LP"
                         else "${Progresso.lp(item.progresso)} LP",
                         color = item.posicao.cor,
                         fontSize = 9.sp,
@@ -483,9 +483,9 @@ fun EcraExercicio(
                 fontWeight = FontWeight.Black,
             )
             if (item != null) {
-                Legenda("1RM ${"%.1f".format(item.melhorUmRM)} kg")
+                Legenda("${"%.1f".format(item.melhorUmRM)} kg de 1RM")
                 Legenda(
-                    if (item.posicao.isOlympia) "${item.pontosOlympia} pontos"
+                    if (item.posicao.isOlympia) "${item.lp} LP"
                     else "${Progresso.lp(item.progresso)} LP no top ${RankEngine.percentilTexto(RankEngine.percentil(item.posicao, item.progresso))}%",
                 )
             }
@@ -751,7 +751,7 @@ fun EcraCalculadora(
                     RankBadge(posicao)
                 }
                 if (posicao.isOlympia) {
-                    Legenda("${limiares.pontosOlympia(umRM)} pontos no Olympia. A pontuação sobe sem tecto.")
+                    Legenda("${limiares.lpOlympia(umRM)} LP no Olympia — a escada continua acima de 99.")
                 } else {
                     limiares.kilosParaProximo(umRM)?.let { (seguinte, falta) ->
                         Legenda("Faltam ${"%.1f".format(falta)} kg para ${seguinte.nome}.")
@@ -884,7 +884,7 @@ fun EcraRanks(onVoltar: () -> Unit = {}) {
                     Legenda(rank.percentil)
                 }
                 if (rank == Rank.OLYMPIA) {
-                    Text("∞ pontos", color = rank.cor, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    Text("∞ LP", color = rank.cor, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                 } else {
                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         (1..3).forEach { divisao ->
