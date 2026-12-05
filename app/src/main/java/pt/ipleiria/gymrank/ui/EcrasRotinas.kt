@@ -460,6 +460,12 @@ fun EcraPerfil(
         if (guardado) {
             Text("Perfil actualizado com sucesso.", color = Destaque, fontSize = 12.sp)
         }
+
+        Text(
+            "Ilustrações: RepDB (repdb.dev) · Ranks: Strength Level (2026) · 1RM: Epley",
+            color = Suave.copy(alpha = 0.75f),
+            fontSize = 9.sp,
+        )
     }
 }
 
