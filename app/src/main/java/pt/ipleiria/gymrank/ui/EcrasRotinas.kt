@@ -455,12 +455,6 @@ fun EcraPerfil(
             Calendario(Progresso.diasComTreino(series))
         }
 
-        GymCard {
-            TituloSeccao("Sobre")
-            Legenda("Ranks: Strength Level (2026). 1RM: Epley.")
-            Legenda("Ilustrações de exercícios: RepDB (repdb.dev).")
-        }
-
 
 
         if (guardado) {
