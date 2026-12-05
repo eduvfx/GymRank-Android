@@ -252,6 +252,7 @@ object StandardsData {
         StandardEntry("seated-leg-curl", "Seated Leg Curl", BodyPart.LEGS, Muscle.HAMSTRINGS, 0.0, 0.6, doubleArrayOf(35.0, 55.0, 80.0, 110.0, 143.0), doubleArrayOf(20.0, 32.0, 49.0, 69.0, 92.0)),
         StandardEntry("single-leg-deadlift", "Single Leg Deadlift", BodyPart.LEGS, Muscle.HAMSTRINGS, 0.0, 0.917, doubleArrayOf(14.0, 33.0, 62.0, 100.0, 145.0), doubleArrayOf(9.0, 19.0, 33.0, 51.0, 71.0)),
         StandardEntry("single-leg-dumbbell-deadlift", "Single Leg Dumbbell Deadlift", BodyPart.LEGS, Muscle.HAMSTRINGS, 0.0, 0.917, doubleArrayOf(9.0, 19.0, 34.0, 53.0, 75.0), doubleArrayOf(8.0, 14.0, 22.0, 32.0, 44.0)),
+        StandardEntry("single-leg-extension", "Single Leg Extension", BodyPart.LEGS, Muscle.QUADS, 0.0, 0.6, doubleArrayOf(23.7, 37.4, 54.5, 75.4, 98.5), doubleArrayOf(13.2, 20.9, 30.3, 41.8, 55.0)),
         StandardEntry("single-leg-press", "Single Leg Press", BodyPart.LEGS, Muscle.QUADS, 0.0, 0.6, doubleArrayOf(38.0, 73.0, 123.0, 186.0, 259.0), doubleArrayOf(21.0, 43.0, 74.0, 113.0, 158.0)),
         StandardEntry("single-leg-romanian-deadlift", "Single Leg Romanian Deadlift", BodyPart.LEGS, Muscle.HAMSTRINGS, 0.0, 0.917, doubleArrayOf(13.0, 29.0, 54.0, 86.0, 123.0), doubleArrayOf(11.0, 21.0, 35.0, 52.0, 72.0)),
         StandardEntry("single-leg-seated-calf-raise", "Single Leg Seated Calf Raise", BodyPart.LEGS, Muscle.CALVES, 0.0, 0.211, doubleArrayOf(12.0, 33.0, 65.0, 109.0, 160.0), doubleArrayOf(7.0, 20.0, 42.0, 72.0, 108.0)),
