@@ -42,8 +42,10 @@ import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import pt.ipleiria.gymrank.data.Serie
 import pt.ipleiria.gymrank.data.EvolucaoDia
 import pt.ipleiria.gymrank.data.RankMusculo
 import pt.ipleiria.gymrank.engine.Muscle
@@ -131,17 +133,41 @@ fun GraficoEvolucao(pontos: List<EvolucaoDia>) {
         Text("Regista treinos em dias diferentes para veres a evolução.", color = Suave, fontSize = 11.sp)
         return
     }
-    Canvas(modifier = Modifier.fillMaxWidth().height(120.dp)) {
-        val maximo = 22f
-        val passoX = if (pontos.size > 1) size.width / (pontos.size - 1) else size.width
-        val caminho = Path()
-        pontos.forEachIndexed { indice, ponto ->
-            val x = passoX * indice
-            val y = size.height - (ponto.pontuacao.toFloat() / maximo) * size.height
-            if (indice == 0) caminho.moveTo(x, y) else caminho.lineTo(x, y)
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(
+            modifier = Modifier.height(170.dp),
+            verticalArrangement = Arrangement.SpaceBetween,
+            horizontalAlignment = Alignment.End,
+        ) {
+            listOf("OL", "T1", "C1", "D1", "PL1", "O1", "P1", "B1").forEach { etiqueta ->
+                Text(
+                    etiqueta,
+                    color = Suave.copy(alpha = 0.75f),
+                    fontSize = 6.5.sp,
+                    fontWeight = FontWeight.SemiBold,
+                )
+            }
         }
-        drawPath(caminho, color = Destaque, style = Stroke(width = 3f))
-        drawLine(color = Linha, start = Offset(0f, size.height), end = Offset(size.width, size.height), strokeWidth = 1f)
+        Canvas(modifier = Modifier.weight(1f).height(170.dp).padding(start = 4.dp)) {
+            val alturaLinha = size.height / 21f
+            for (nivel in 0..21) {
+                val y = size.height - nivel * alturaLinha
+                drawLine(
+                    color = if (nivel % 3 == 0) Linha.copy(alpha = 0.45f) else Linha.copy(alpha = 0.18f),
+                    start = Offset(0f, y),
+                    end = Offset(size.width, y),
+                    strokeWidth = 0.8f,
+                )
+            }
+            val passoX = size.width / (pontos.size - 1)
+            val caminho = Path()
+            pontos.forEachIndexed { indice, ponto ->
+                val x = passoX * indice
+                val y = size.height - (ponto.pontuacao.toFloat() / 22f) * size.height
+                if (indice == 0) caminho.moveTo(x, y) else caminho.lineTo(x, y)
+            }
+            drawPath(caminho, color = Destaque, style = Stroke(width = 3f))
+        }
     }
 }
 
@@ -179,7 +205,12 @@ fun GraficoRanks(contagens: List<pt.ipleiria.gymrank.data.ContagemRank>) {
 }
 
 @Composable
-fun Calendario(dias: Set<Long>) {
+fun Calendario(
+    dias: Set<Long>,
+    series: List<Serie> = emptyList(),
+    nomeDo: (String) -> String = { it },
+) {
+    var diaAberto by remember { mutableStateOf<java.time.LocalDate?>(null) }
     val locale = java.util.Locale("pt", "PT")
     val formatterMes = java.time.format.DateTimeFormatter.ofPattern("LLLL yyyy", locale)
     val formatterChip = java.time.format.DateTimeFormatter.ofPattern("MMM", locale)
@@ -318,7 +349,8 @@ fun Calendario(dias: Set<Long>) {
                                             hojeMesmo -> Cartao2
                                             else -> Color.Transparent
                                         }
-                                    ),
+                                    )
+                                    .clickable(enabled = treinou) { diaAberto = dia },
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Text(
@@ -331,6 +363,54 @@ fun Calendario(dias: Set<Long>) {
                                     fontSize = 12.sp,
                                     fontWeight = if (treinou || hojeMesmo) FontWeight.Black else FontWeight.Normal,
                                 )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    val aberto = diaAberto
+    if (aberto != null) {
+        val inicio = aberto.atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
+        val fim = inicio + 86_400_000L
+        val doDia = series.filter { it.data in inicio until fim }.sortedBy { it.data }
+        Dialog(onDismissRequest = { diaAberto = null }) {
+            Column(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(Fundo)
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(
+                    aberto.format(java.time.format.DateTimeFormatter.ofPattern("d 'de' MMMM 'de' yyyy", java.util.Locale("pt", "PT"))),
+                    color = Color.White,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Black,
+                )
+                if (doDia.isEmpty()) {
+                    Legenda("Não há séries guardadas neste dia.")
+                } else {
+                    doDia.take(30).forEach { registo ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(11.dp))
+                                .background(Cartao)
+                                .padding(8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            imagemDoExercicio(registo.exercicioId)?.let { recurso ->
+                                Image(painter = painterResource(id = recurso), contentDescription = null,
+                                    modifier = Modifier.size(40.dp))
+                            }
+                            Column(Modifier.weight(1f)) {
+                                Text(nomeDo(registo.exercicioId), color = Color.White,
+                                    fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                                Legenda("${"%.1f".format(registo.pesoKg)} kg × ${registo.reps} reps")
                             }
                         }
                     }

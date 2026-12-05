@@ -1,6 +1,8 @@
 package pt.ipleiria.gymrank.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -45,6 +47,7 @@ fun FiltroMusculoBarra(
 ) {
     var abrir by remember { mutableStateOf(false) }
 
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -65,6 +68,41 @@ fun FiltroMusculoBarra(
             modifier = Modifier.weight(1f),
         )
         Text("›", color = Suave, fontSize = 16.sp)
+    }
+
+        if (selecionados.isNotEmpty()) {
+            Row(
+                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                selecionados.mapNotNull { chave -> Muscle.entries.firstOrNull { it.name == chave } }
+                    .sortedBy { it.titulo }
+                    .forEach { musculo ->
+                        Row(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(50))
+                                .background(Destaque.copy(alpha = 0.18f))
+                                .padding(horizontal = 8.dp, vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            Image(
+                                painter = painterResource(id = drawableDoMusculoIcone(musculo)),
+                                contentDescription = null,
+                                modifier = Modifier.size(14.dp),
+                            )
+                            Text(musculo.titulo, color = Color.White, fontSize = 10.5.sp,
+                                fontWeight = FontWeight.SemiBold)
+                            Text(
+                                "✕",
+                                color = Suave,
+                                fontSize = 8.sp,
+                                modifier = Modifier.clickable { onMudar(selecionados - musculo.name) },
+                            )
+                        }
+                    }
+            }
+        }
     }
 
     if (!abrir) return

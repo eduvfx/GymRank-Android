@@ -552,6 +552,8 @@ internal fun imagemDoExercicio(id: String): Int? {
     }
 }
 
+data class CalculoLocal(val id: String, val peso: Double, val reps: Int, val umRM: Double)
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EcraCalculadora(
@@ -572,6 +574,7 @@ fun EcraCalculadora(
     var calculado by rememberSaveable { mutableStateOf(false) }
     var mensagem by rememberSaveable { mutableStateOf<String?>(null) }
     var aberto by remember { mutableStateOf(false) }
+    val calculosLocais = remember { androidx.compose.runtime.mutableStateListOf<CalculoLocal>() }
 
     val entry = catalogo.first { it.id == escolhido }
     val acrescimo = perfil.pesoKg * entry.fracao
@@ -608,8 +611,8 @@ fun EcraCalculadora(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+            .padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text("Calculadora de rank", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Black)
         GymCard {
@@ -633,7 +636,15 @@ fun EcraCalculadora(
                 }
                 Column(Modifier.weight(1f)) {
                     Text(entry.nome, color = Color.White, fontWeight = FontWeight.SemiBold)
-                    Legenda(entry.parte.titulo)
+                    Row(verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Image(
+                            painter = painterResource(id = drawableDoMusculoIcone(entry.musculo)),
+                            contentDescription = null,
+                            modifier = Modifier.size(12.dp),
+                        )
+                        Legenda(entry.musculo.titulo)
+                    }
                 }
                 Text("⌄", color = Suave)
             }
@@ -726,10 +737,19 @@ fun EcraCalculadora(
             Button(
                 onClick = {
                     calculado = true
+                    calculosLocais.add(0, CalculoLocal(entry.id, peso, reps, umRM))
+                    if (calculosLocais.size > 20) calculosLocais.removeAt(calculosLocais.lastIndex)
                     if (guardarRank) {
-                        guardar(Serie(entry.id, peso, reps, System.currentTimeMillis()))
-                        mensagem = "Rank guardado. Já conta para o histórico e para o rank desta parte do corpo."
-                        onGuardado()
+                        val melhorExistente = series
+                            .filter { it.exercicioId == entry.id }
+                            .maxOfOrNull { RankEngine.umRM(it.pesoKg + acrescimo, it.reps) }
+                        if (melhorExistente != null && melhorExistente >= umRM - 0.05) {
+                            mensagem = "Já tens um registo igual ou melhor (${"%.1f".format(melhorExistente)} kg de 1RM). Não substituí nada."
+                        } else {
+                            guardar(Serie(entry.id, peso, reps, System.currentTimeMillis()))
+                            mensagem = "Rank guardado. Já conta para o histórico e para o rank desta parte do corpo."
+                            onGuardado()
+                        }
                     } else {
                         mensagem = "Só calculado. O rank não foi guardado."
                     }
@@ -758,6 +778,35 @@ fun EcraCalculadora(
                     }
                 }
                 Legenda("1RM = peso × (1 + repetições/30).")
+            }
+        }
+
+        if (calculosLocais.isNotEmpty()) {
+            TituloSeccao("Cálculos desta sessão")
+            calculosLocais.take(10).forEach { calculo ->
+                val local = StandardsData.porId(calculo.id)
+                if (local != null) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(Cartao.copy(alpha = 0.6f))
+                            .padding(9.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        imagemDoExercicio(local.id)?.let { recurso ->
+                            Image(painter = painterResource(id = recurso), contentDescription = null,
+                                modifier = Modifier.size(44.dp))
+                        }
+                        Column(Modifier.weight(1f)) {
+                            Text(local.nome, color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                            Legenda("${"%.1f".format(calculo.peso)} kg × ${calculo.reps} reps · não guardado")
+                        }
+                        val lim = RankEngine.limiares(local, perfil.sexo, perfil.pesoKg, perfil.idade)
+                        if (!lim.isEmpty) RankBadge(lim.posicao(calculo.umRM), compacto = true)
+                    }
+                }
             }
         }
 
