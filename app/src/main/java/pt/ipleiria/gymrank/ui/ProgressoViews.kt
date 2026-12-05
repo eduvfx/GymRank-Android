@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -24,6 +26,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.Modifier
@@ -74,6 +77,9 @@ fun CorpoPorRank(musculos: List<RankMusculo>, altura: Int = 230) {
             Box(
                 modifier = Modifier
                     .fillMaxHeight()
+                    .then(
+                        if (cristal) Modifier.graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen) else Modifier,
+                    )
                     .then(
                         if (cristal) Modifier.drawWithContent {
                             drawContent()
@@ -127,46 +133,85 @@ fun CartaoStreak(dias: Int) {
     }
 }
 
+private fun abreviaturaNivel(nivel: Int): String {
+    val nomes = listOf("B", "P", "O", "PL", "D", "C", "T")
+    if (nivel >= 21) return "OL"
+    return nomes[nivel / 3] + ((nivel % 3) + 1)
+}
+
 @Composable
 fun GraficoEvolucao(pontos: List<EvolucaoDia>) {
     if (pontos.size < 2) {
         Text("Regista treinos em dias diferentes para veres a evolução.", color = Suave, fontSize = 11.sp)
         return
     }
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Column(
-            modifier = Modifier.height(170.dp),
-            verticalArrangement = Arrangement.SpaceBetween,
-            horizontalAlignment = Alignment.End,
-        ) {
-            listOf("OL", "T1", "C1", "D1", "PL1", "O1", "P1", "B1").forEach { etiqueta ->
+    var periodo by rememberSaveable { mutableStateOf("1M") }
+    val agora = System.currentTimeMillis()
+    val corte = when (periodo) {
+        "1S" -> agora - 7L * 86_400_000
+        "1M" -> agora - 30L * 86_400_000
+        "6M" -> agora - 182L * 86_400_000
+        else -> agora - 365L * 86_400_000
+    }
+    val filtrados = pontos.filter { it.dia >= corte }.ifEmpty { pontos.takeLast(2) }
+
+    val minimo = ((filtrados.minOf { it.pontuacao }) - 0.8).coerceAtLeast(-0.5)
+    val maximo = ((filtrados.maxOf { it.pontuacao }) + 0.8).coerceAtMost(21.2)
+    val intervalo = (maximo - minimo).coerceAtLeast(0.8)
+
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf("1S" to "1 sem", "1M" to "1 mês", "6M" to "6 meses", "1A" to "1 ano").forEach { (chave, rotulo) ->
+                val activo = periodo == chave
                 Text(
-                    etiqueta,
-                    color = Suave.copy(alpha = 0.75f),
-                    fontSize = 6.5.sp,
-                    fontWeight = FontWeight.SemiBold,
+                    rotulo,
+                    color = if (activo) Color.White else Suave,
+                    fontSize = 10.sp,
+                    fontWeight = if (activo) FontWeight.Bold else FontWeight.Normal,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(if (activo) Destaque.copy(alpha = 0.22f) else Cartao2)
+                        .clickable { periodo = chave }
+                        .padding(horizontal = 8.dp, vertical = 4.dp),
                 )
             }
         }
-        Canvas(modifier = Modifier.weight(1f).height(170.dp).padding(start = 4.dp)) {
-            val alturaLinha = size.height / 21f
-            for (nivel in 0..21) {
-                val y = size.height - nivel * alturaLinha
-                drawLine(
-                    color = if (nivel % 3 == 0) Linha.copy(alpha = 0.45f) else Linha.copy(alpha = 0.18f),
-                    start = Offset(0f, y),
-                    end = Offset(size.width, y),
-                    strokeWidth = 0.8f,
-                )
+
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(modifier = Modifier.height(170.dp).width(22.dp)) {
+                for (nivel in 0..21) {
+                    if (nivel < minimo || nivel > maximo) continue
+                    val fraccao = ((nivel - minimo) / intervalo).toFloat()
+                    Text(
+                        abreviaturaNivel(nivel),
+                        color = Suave.copy(alpha = 0.8f),
+                        fontSize = 6.5.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.offset(y = (170.dp * (1f - fraccao)) - 6.dp),
+                    )
+                }
             }
-            val passoX = size.width / (pontos.size - 1)
-            val caminho = Path()
-            pontos.forEachIndexed { indice, ponto ->
-                val x = passoX * indice
-                val y = size.height - (ponto.pontuacao.toFloat() / 22f) * size.height
-                if (indice == 0) caminho.moveTo(x, y) else caminho.lineTo(x, y)
+            Canvas(modifier = Modifier.weight(1f).height(170.dp).padding(start = 4.dp)) {
+                val passo = size.height / intervalo.toFloat()
+                for (nivel in 0..21) {
+                    if (nivel < minimo || nivel > maximo) continue
+                    val y = size.height - ((nivel - minimo) * passo).toFloat()
+                    drawLine(
+                        color = if (nivel % 3 == 0) Linha.copy(alpha = 0.5f) else Linha.copy(alpha = 0.2f),
+                        start = Offset(0f, y),
+                        end = Offset(size.width, y),
+                        strokeWidth = 0.8f,
+                    )
+                }
+                val passoX = if (filtrados.size > 1) size.width / (filtrados.size - 1) else size.width
+                val caminho = Path()
+                filtrados.forEachIndexed { indice, ponto ->
+                    val x = passoX * indice
+                    val y = size.height - ((ponto.pontuacao - minimo) * passo).toFloat()
+                    if (indice == 0) caminho.moveTo(x, y) else caminho.lineTo(x, y)
+                }
+                drawPath(caminho, color = Destaque, style = Stroke(width = 3f))
             }
-            drawPath(caminho, color = Destaque, style = Stroke(width = 3f))
         }
     }
 }

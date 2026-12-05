@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -424,12 +425,19 @@ fun EcraPerfil(
             ) {
                 chip("Masculino", !feminino) { feminino = false }
                 chip("Feminino", feminino) { feminino = true }
-                Spacer(Modifier.weight(1f))
-                Column(horizontalAlignment = Alignment.End) {
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Column(Modifier.weight(1f)) {
                     Legenda("Descanso entre exercícios")
-                    Text("$descanso s", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Legenda("tempo de pausa entre séries")
                 }
                 BotaoDescanso("−") { descanso = (descanso - 15).coerceAtLeast(15) }
+                Text("$descanso s", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center, modifier = Modifier.width(48.dp))
                 BotaoDescanso("+") { descanso = (descanso + 15).coerceAtMost(180) }
             }
         }

@@ -664,16 +664,8 @@ fun EcraCalculadora(
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 singleLine = true,
                 suffix = { Text("kg") },
-                modifier = Modifier.fillMaxWidth(),
-            )
-            Slider(
-                value = peso.toFloat(),
-                onValueChange = {
-                    peso = (it.toDouble() * 2).roundToInt() / 2.0
-                    pesoTexto = "%.1f".format(peso)
-                    calculado = false
-                },
-                valueRange = 0f..300f,
+                textStyle = androidx.compose.ui.text.TextStyle(fontSize = 18.sp, fontWeight = FontWeight.Black),
+                modifier = Modifier.fillMaxWidth().height(52.dp),
             )
         }
 
@@ -691,7 +683,8 @@ fun EcraCalculadora(
                     },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     singleLine = true,
-                    modifier = Modifier.weight(1f),
+                    textStyle = androidx.compose.ui.text.TextStyle(fontSize = 18.sp, fontWeight = FontWeight.Black),
+                    modifier = Modifier.weight(1f).height(52.dp),
                 )
                 BotaoRedondo("−") {
                     if (reps > 1) { reps -= 1; repsTexto = reps.toString(); calculado = false }
