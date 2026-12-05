@@ -146,6 +146,7 @@ object StandardsData {
         StandardEntry("cable-hammer-curl", "Cable Hammer Curl", BodyPart.ARMS, Muscle.FOREARM, 0.0, 0.234, doubleArrayOf(14.0, 25.0, 41.0, 61.0, 84.0), doubleArrayOf(9.0, 16.0, 26.0, 38.0, 51.0)),
         StandardEntry("cable-kickback", "Cable Kickback", BodyPart.ARMS, Muscle.TRICEPS, 0.0, 0.904, doubleArrayOf(5.0, 20.0, 47.0, 84.0, 130.0), doubleArrayOf(6.0, 14.0, 28.0, 46.0, 67.0)),
         StandardEntry("cable-overhead-ext", "Cable Overhead Ext", BodyPart.ARMS, Muscle.TRICEPS, 0.0, 1.0, doubleArrayOf(7.2, 12.2, 19.4, 28.8, 39.6), doubleArrayOf(3.4, 6.8, 11.6, 19.0, 25.2)),
+        StandardEntry("cable-wrist-curl", "Cable Wrist Curl", BodyPart.ARMS, Muscle.FOREARM, 0.0, 0.234, doubleArrayOf(5.4, 17.1, 36.9, 63.9, 98.1), doubleArrayOf(0.9, 8.1, 21.6, 41.4, 66.6)),
         StandardEntry("cheat-curl", "Cheat Curl", BodyPart.ARMS, Muscle.BICEPS, 0.0, 0.202, doubleArrayOf(27.0, 44.0, 67.0, 94.0, 124.0), doubleArrayOf(13.0, 27.0, 48.0, 74.0, 105.0)),
         StandardEntry("chin-ups", "Chin Up", BodyPart.ARMS, Muscle.BICEPS, 1.0, 0.6, doubleArrayOf(1.0, 14.0, 32.0, 52.0, 73.0), doubleArrayOf(1.0, 1.0, 9.0, 21.0, 33.0)),
         StandardEntry("close-grip-bench-press", "Close Grip Bench Press", BodyPart.ARMS, Muscle.TRICEPS, 0.0, 0.222, doubleArrayOf(49.0, 69.0, 93.0, 122.0, 152.0), doubleArrayOf(21.0, 34.0, 50.0, 70.0, 92.0)),
