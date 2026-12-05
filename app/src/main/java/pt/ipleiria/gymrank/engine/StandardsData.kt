@@ -159,6 +159,7 @@ object StandardsData {
         StandardEntry("dumbbell-wrist-curl", "Dumbbell Wrist Curl", BodyPart.ARMS, Muscle.FOREARM, 0.0, 0.234, doubleArrayOf(6.0, 14.0, 25.0, 40.0, 57.0), doubleArrayOf(3.0, 8.0, 15.0, 25.0, 37.0)),
         StandardEntry("ez-bar-curl", "EZ Bar Curl", BodyPart.ARMS, Muscle.BICEPS, 0.0, 0.202, doubleArrayOf(22.0, 33.0, 45.0, 60.0, 76.0), doubleArrayOf(11.0, 18.0, 27.0, 37.0, 49.0)),
         StandardEntry("hammer-curl", "Hammer Curl", BodyPart.ARMS, Muscle.FOREARM, 0.0, 0.234, doubleArrayOf(9.0, 15.0, 23.0, 32.0, 43.0), doubleArrayOf(5.0, 8.0, 12.0, 18.0, 23.0)),
+        StandardEntry("high-cable-curl", "High Cable Curl", BodyPart.ARMS, Muscle.BICEPS, 0.0, 0.938, doubleArrayOf(10.7, 25.1, 47.2, 76.1, 110.1), doubleArrayOf(6.3, 15.0, 27.2, 43.5, 62.1)),
         StandardEntry("incline-cable-curl", "Incline Cable Curl", BodyPart.ARMS, Muscle.BICEPS, 0.0, 0.202, doubleArrayOf(8.0, 22.0, 44.0, 73.0, 107.0), doubleArrayOf(2.0, 10.0, 25.0, 45.0, 70.0)),
         StandardEntry("incline-dumbbell-curl", "Incline Dumbbell Curl", BodyPart.ARMS, Muscle.BICEPS, 0.0, 0.198, doubleArrayOf(8.0, 13.0, 19.0, 25.0, 33.0), doubleArrayOf(5.0, 8.0, 11.0, 15.0, 20.0)),
         StandardEntry("incline-hammer-curl", "Incline Hammer Curl", BodyPart.ARMS, Muscle.FOREARM, 0.0, 0.234, doubleArrayOf(8.0, 13.0, 20.0, 28.0, 37.0), doubleArrayOf(5.0, 8.0, 12.0, 16.0, 20.0)),
