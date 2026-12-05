@@ -24,6 +24,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
@@ -64,16 +66,35 @@ fun CorpoPorRank(musculos: List<RankMusculo>, altura: Int = 230) {
         )
         Muscle.entries.filter { musculo -> musculos.any { it.musculo == musculo && it.posicao != null } }
             .forEach { musculo ->
-            val cor = musculos.firstOrNull { it.musculo == musculo }?.posicao?.cor ?: Color(0xFF56617A)
-            Image(
-                painter = painterResource(id = drawableDoMusculo(musculo)),
-                contentDescription = null,
-                modifier = Modifier.fillMaxHeight(),
-                contentScale = ContentScale.Fit,
-                colorFilter = ColorFilter.colorMatrix(
-                    ColorMatrix().apply { setToScale(cor.red, cor.green, cor.blue, 1f) },
-                ),
-            )
+            val posicao = musculos.firstOrNull { it.musculo == musculo }?.posicao
+            val cor = posicao?.cor ?: Color(0xFF56617A)
+            val cristal = posicao?.isOlympia == true
+            Box(
+                modifier = Modifier
+                    .fillMaxHeight()
+                    .then(
+                        if (cristal) Modifier.drawWithContent {
+                            drawContent()
+                            drawRect(
+                                brush = Brush.linearGradient(
+                                    listOf(Color.White, Color(0xFFBBD2FF), Color(0xFF9A6BFF), Color(0xFFE9F1FF), Color.White),
+                                ),
+                                blendMode = BlendMode.SrcIn,
+                            )
+                        } else Modifier,
+                    ),
+            ) {
+                Image(
+                    painter = painterResource(id = drawableDoMusculo(musculo)),
+                    contentDescription = null,
+                    modifier = Modifier.fillMaxHeight(),
+                    contentScale = ContentScale.Fit,
+                    colorFilter = if (cristal) ColorFilter.tint(Color.White)
+                    else ColorFilter.colorMatrix(
+                        ColorMatrix().apply { setToScale(cor.red, cor.green, cor.blue, 1f) },
+                    ),
+                )
+            }
         }
     }
 }

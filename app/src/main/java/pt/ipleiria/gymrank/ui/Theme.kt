@@ -89,7 +89,7 @@ fun RankIcone(rank: Rank, tamanho: Int = 34) {
             .clip(CircleShape)
             .background(
                 if (rank == Rank.OLYMPIA) Brush.linearGradient(
-                    listOf(Color(0xFFFFFFFF), Color(0xFFDCE7FF), Color(0xFFC7ADFF))
+                    listOf(Color(0xFFFFFFFF), Color(0xFFBBD2FF), Color(0xFF9A6BFF), Color(0xFFE9F1FF), Color(0xFFFFFFFF))
                 ) else Brush.linearGradient(listOf(rank.cor.copy(alpha = 0.20f), rank.cor.copy(alpha = 0.12f)))
             ),
         contentAlignment = Alignment.Center,
