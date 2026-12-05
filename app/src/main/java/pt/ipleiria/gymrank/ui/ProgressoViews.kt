@@ -85,7 +85,7 @@ fun CorpoPorRank(musculos: List<RankMusculo>, altura: Int = 230) {
                             drawContent()
                             drawRect(
                                 brush = Brush.linearGradient(
-                                    listOf(Color.White, Color(0xFFBBD2FF), Color(0xFF9A6BFF), Color(0xFFE9F1FF), Color.White),
+                                    listOf(Color.White, Color(0xFFA9C6FF), Color(0xFF6E3DFF), Color(0xFFD9C2FF), Color.White),
                                 ),
                                 blendMode = BlendMode.SrcIn,
                             )
