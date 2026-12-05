@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -44,6 +45,7 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.unit.dp
@@ -71,39 +73,34 @@ fun CorpoPorRank(musculos: List<RankMusculo>, altura: Int = 230) {
         )
         Muscle.entries.filter { musculo -> musculos.any { it.musculo == musculo && it.posicao != null } }
             .forEach { musculo ->
-            val posicao = musculos.firstOrNull { it.musculo == musculo }?.posicao
-            val cor = posicao?.cor ?: Color(0xFF56617A)
-            val cristal = posicao?.isOlympia == true
-            Box(
-                modifier = Modifier
-                    .fillMaxHeight()
-                    .then(
-                        if (cristal) Modifier.graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen) else Modifier,
+                val posicao = musculos.firstOrNull { it.musculo == musculo }?.posicao
+                val cristal = posicao?.isOlympia == true
+                if (cristal) {
+                    Image(
+                        painter = painterResource(id = drawableDoMusculoOlympia(musculo)),
+                        contentDescription = null,
+                        modifier = Modifier.fillMaxHeight(),
+                        contentScale = ContentScale.Fit,
                     )
-                    .then(
-                        if (cristal) Modifier.drawWithContent {
-                            drawContent()
-                            drawRect(
-                                brush = Brush.linearGradient(
-                                    listOf(Color.White, Color(0xFFA9C6FF), Color(0xFF6E3DFF), Color(0xFFD9C2FF), Color.White),
-                                ),
-                                blendMode = BlendMode.SrcIn,
-                            )
-                        } else Modifier,
-                    ),
-            ) {
-                Image(
-                    painter = painterResource(id = drawableDoMusculo(musculo)),
-                    contentDescription = null,
-                    modifier = Modifier.fillMaxHeight(),
-                    contentScale = ContentScale.Fit,
-                    colorFilter = if (cristal) ColorFilter.tint(Color.White)
-                    else ColorFilter.colorMatrix(
-                        ColorMatrix().apply { setToScale(cor.red, cor.green, cor.blue, 1f) },
-                    ),
-                )
+                } else {
+                    Image(
+                        painter = painterResource(id = drawableDoMusculo(musculo)),
+                        contentDescription = null,
+                        modifier = Modifier.fillMaxHeight(),
+                        contentScale = ContentScale.Fit,
+                        colorFilter = ColorFilter.tint(posicao?.cor ?: Color(0xFF56617A)),
+                    )
+                }
             }
-        }
+    }
+}
+
+private fun drawableDoMusculoOlympia(musculo: Muscle): Int {
+    val nome = "corpo2_" + musculo.name.lowercase() + "_olympia"
+    return try {
+        pt.ipleiria.gymrank.R.drawable::class.java.getField(nome).getInt(null)
+    } catch (erro: Exception) {
+        drawableDoMusculo(musculo)
     }
 }
 
