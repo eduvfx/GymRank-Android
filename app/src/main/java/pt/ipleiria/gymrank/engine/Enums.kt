@@ -2,16 +2,30 @@ package pt.ipleiria.gymrank.engine
 
 import androidx.compose.ui.graphics.Color
 import pt.ipleiria.gymrank.R
+import pt.ipleiria.gymrank.ui.Textos
 
 enum class Sex { MASCULINO, FEMININO }
 
-enum class BodyPart(val slug: String, val titulo: String) {
+enum class BodyPart(val slug: String, private val pt: String) {
     CHEST("chest", "Peito"),
     BACK("back", "Costas"),
     SHOULDERS("shoulders", "Ombros"),
     ARMS("arms", "Braços"),
     LEGS("legs", "Pernas"),
     CORE("core", "Abdominais");
+
+    val titulo: String
+        get() = Textos.t(
+            pt,
+            when (this) {
+                CHEST -> "Chest"
+                BACK -> "Back"
+                SHOULDERS -> "Shoulders"
+                ARMS -> "Arms"
+                LEGS -> "Legs"
+                CORE -> "Core"
+            },
+        )
 
     val icone: Int
         get() = when (this) {
@@ -29,7 +43,7 @@ enum class BodyPart(val slug: String, val titulo: String) {
 }
 
 
-enum class Muscle(val grupo: BodyPart, val titulo: String) {
+enum class Muscle(val grupo: BodyPart, private val pt: String) {
     UPPER_CHEST(BodyPart.CHEST, "Peito superior"),
     LOWER_CHEST(BodyPart.CHEST, "Peito inferior"),
     TRAPS(BodyPart.BACK, "Trapézios"),
@@ -50,6 +64,33 @@ enum class Muscle(val grupo: BodyPart, val titulo: String) {
     ABDUCTORS(BodyPart.LEGS, "Abdutores"),
     CALVES(BodyPart.LEGS, "Gémeos"),
     GLUTES(BodyPart.LEGS, "Glúteos");
+
+    val titulo: String
+        get() = Textos.t(
+            pt,
+            when (this) {
+                UPPER_CHEST -> "Upper chest"
+                LOWER_CHEST -> "Lower chest"
+                TRAPS -> "Traps"
+                LATS -> "Lats"
+                UPPER_BACK -> "Upper back"
+                LOWER_BACK -> "Lower back"
+                REAR_DELT -> "Rear delts"
+                FRONT_DELT -> "Front delts"
+                SIDE_DELT -> "Side delts"
+                BICEPS -> "Biceps"
+                TRICEPS -> "Triceps"
+                FOREARM -> "Forearms"
+                ABS -> "Abs"
+                OBLIQUES -> "Obliques"
+                QUADS -> "Quads"
+                HAMSTRINGS -> "Hamstrings"
+                ADDUCTORS -> "Adductors"
+                ABDUCTORS -> "Abductors"
+                CALVES -> "Calves"
+                GLUTES -> "Glutes"
+            },
+        )
 
     companion object {
         fun doGrupo(grupo: BodyPart): List<Muscle> = entries.filter { it.grupo == grupo }

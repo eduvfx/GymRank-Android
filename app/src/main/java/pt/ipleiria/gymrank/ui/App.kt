@@ -75,11 +75,11 @@ fun GymRankApp() {
         bottomBar = {
             NavigationBar(containerColor = Cartao) {
                 listOf(
-                    "Painel" to R.drawable.ic_painel,
-                    "Rotinas" to R.drawable.ic_rotinas,
-                    "Calcular" to R.drawable.ic_calcular,
-                    "Exercícios" to R.drawable.ic_exercicios,
-                    "Perfil" to R.drawable.ic_perfil,
+                    Textos.t("Painel", "Dashboard") to R.drawable.ic_painel,
+                    Textos.t("Rotinas", "Routines") to R.drawable.ic_rotinas,
+                    Textos.t("Calcular", "Calculate") to R.drawable.ic_calcular,
+                    Textos.t("Exercícios", "Exercises") to R.drawable.ic_exercicios,
+                    Textos.t("Perfil", "Profile") to R.drawable.ic_perfil,
                 ).forEachIndexed { indice, (rotulo, icone) ->
                     NavigationBarItem(
                         selected = separador == indice,

@@ -373,6 +373,7 @@ fun EcraPerfil(
     var idade by rememberSaveable { mutableStateOf(perfil.idade.toString()) }
     var altura by rememberSaveable { mutableStateOf(perfil.alturaCm.toInt().toString()) }
     var descanso by rememberSaveable { mutableIntStateOf(perfil.descansoSegundos) }
+    val contexto = androidx.compose.ui.platform.LocalContext.current
     var feminino by rememberSaveable { mutableStateOf(perfil.sexo == Sex.FEMININO) }
     var guardado by rememberSaveable { mutableStateOf(false) }
 
@@ -425,6 +426,25 @@ fun EcraPerfil(
             ) {
                 chip("Masculino", !feminino) { feminino = false }
                 chip("Feminino", feminino) { feminino = true }
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Legenda(Textos.t("Idioma", "Language"))
+                }
+                chip("PT", !Textos.ingles) {
+                    Textos.ingles = false
+                    contexto.getSharedPreferences("gymrank", android.content.Context.MODE_PRIVATE)
+                        .edit().putBoolean("ingles", false).apply()
+                }
+                chip("EN", Textos.ingles) {
+                    Textos.ingles = true
+                    contexto.getSharedPreferences("gymrank", android.content.Context.MODE_PRIVATE)
+                        .edit().putBoolean("ingles", true).apply()
+                }
             }
             Row(
                 modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
