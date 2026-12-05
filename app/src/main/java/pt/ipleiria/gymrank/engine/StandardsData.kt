@@ -58,6 +58,7 @@ object StandardsData {
         StandardEntry("cable-shrug", "Cable Shrug", BodyPart.BACK, Muscle.TRAPS, 0.0, 0.917, doubleArrayOf(37.0, 65.0, 101.0, 146.0, 196.0), doubleArrayOf(14.0, 30.0, 54.0, 85.0, 120.0)),
         StandardEntry("chest-supported-dumbbell-row", "Chest Supported Dumbbell Row", BodyPart.BACK, Muscle.LATS, 0.0, 0.994, doubleArrayOf(12.0, 22.0, 35.0, 52.0, 71.0), doubleArrayOf(7.0, 13.0, 21.0, 31.0, 42.0)),
         StandardEntry("chest-supported-row", "Chest Supported Row", BodyPart.BACK, Muscle.UPPER_BACK, 0.0, 0.196, doubleArrayOf(12.0, 22.0, 35.0, 52.0, 71.0), doubleArrayOf(7.0, 13.0, 21.0, 31.0, 42.0)),
+        StandardEntry("chest-supported-t-bar-row", "Chest Supported T-Bar Row", BodyPart.BACK, Muscle.LATS, 0.0, 0.994, doubleArrayOf(28.1, 45.9, 68.8, 96.0, 125.8), doubleArrayOf(12.8, 23.8, 37.4, 55.2, 74.8)),
         StandardEntry("clean-high-pull", "Clean High Pull", BodyPart.BACK, Muscle.TRAPS, 0.0, 0.917, doubleArrayOf(34.0, 56.0, 86.0, 122.0, 162.0), doubleArrayOf(16.0, 28.0, 46.0, 67.0, 91.0)),
         StandardEntry("close-grip-lat-pulldown", "Close Grip Lat Pulldown", BodyPart.BACK, Muscle.LATS, 0.0, 0.696, doubleArrayOf(49.0, 67.0, 89.0, 114.0, 140.0), doubleArrayOf(27.0, 38.0, 52.0, 68.0, 85.0)),
         StandardEntry("deadlift", "Deadlift", BodyPart.BACK, Muscle.LOWER_BACK, 0.0, 0.917, doubleArrayOf(80.0, 113.0, 154.0, 202.0, 253.0), doubleArrayOf(41.0, 63.0, 91.0, 124.0, 160.0)),
