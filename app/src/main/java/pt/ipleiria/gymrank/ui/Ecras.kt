@@ -441,17 +441,6 @@ fun EcraExercicio(
         TextButton(onClick = onVoltar) { Text("‹  ${entry.parte.titulo}", color = Destaque) }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(entry.nome, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Black)
-            if (Estimados.contem(entry.id)) {
-                Text(
-                    Textos.t("estimado", "estimated"),
-                    color = Color(0xFFF0B429),
-                    fontSize = 9.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier
-                        .background(Color(0x24F0B429), RoundedCornerShape(20.dp))
-                        .padding(horizontal = 6.dp, vertical = 2.dp),
-                )
-            }
         }
 
         if (confirmarApagar) {
@@ -554,7 +543,7 @@ fun EcraExercicio(
                 Spacer(Modifier.weight(1f))
                 Text(
                     if (!limiares.isEmpty && indice < limiares.cuts.size) {
-                        val paraDez = (limiares.cuts[indice] / (1 + 10.0 / 30) / 2.5).let { Math.round(it) * 2.5 }
+                        val paraDez = (limiares.cuts[indice] / (1 + 10.0 / 30)).let { Math.round(it).toDouble() }
                         if (paraDez <= 0.0) "—" else "${kgCurto(paraDez)} kg × 10"
                     } else "—",
                     color = if (actual) posicao.cor else Suave,

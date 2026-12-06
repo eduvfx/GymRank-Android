@@ -25,7 +25,7 @@ class RankExercicio(
                 else minOf(99, maxOf(0, (progresso * 100).roundToInt()))
 
     val pontuacao: Double
-        get() = if (posicao.isOlympia) 21 + maxOf(0, pontosOlympia - 1000) / 1000.0
+        get() = if (posicao.isOlympia) 21 + lp / 99.0
         else posicao.index + progresso
 
     val faltaParaProximo: Pair<RankPosition, Double>?
