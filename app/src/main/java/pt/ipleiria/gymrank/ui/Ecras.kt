@@ -243,12 +243,12 @@ fun EcraPainel(
         }
 
         GymCard {
-            TituloSeccao("Corpo por rank")
+            TituloSeccao(Textos.t("Corpo por rank", "Body by rank"))
             CorpoPorRank(resumo.musculos)
         }
 
         GymCard {
-            TituloSeccao("Evolução do rank geral")
+            TituloSeccao(Textos.t("Evolução do rank geral", "Overall rank trend"))
             GraficoEvolucao(Progresso.evolucao(resumo.perfil, series))
         }
 

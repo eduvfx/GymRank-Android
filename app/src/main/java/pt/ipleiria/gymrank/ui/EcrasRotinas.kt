@@ -79,7 +79,7 @@ fun EcraRotinas(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Text("Rotinas", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Black)
+        Text(Textos.t("Rotinas", "Routines"), color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Black)
         Legenda("Uma rotina é um conjunto de exercícios. Ao começar, acompanhas o treino em tempo real.")
         Button(
             onClick = onNova,
