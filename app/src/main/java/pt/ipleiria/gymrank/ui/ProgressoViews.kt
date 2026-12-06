@@ -1,5 +1,7 @@
 package pt.ipleiria.gymrank.ui
 
+import pt.ipleiria.gymrank.engine.StandardsData
+import pt.ipleiria.gymrank.data.Perfil
 import kotlin.math.roundToInt
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -295,6 +297,7 @@ fun Calendario(
     dias: Set<Long>,
     series: List<Serie> = emptyList(),
     nomeDo: (String) -> String = { it },
+    perfil: Perfil? = null,
 ) {
     var diaAberto by remember { mutableStateOf<java.time.LocalDate?>(null) }
     val locale = java.util.Locale("pt", "PT")
@@ -496,7 +499,14 @@ fun Calendario(
                             Column(Modifier.weight(1f)) {
                                 Text(nomeDo(registo.exercicioId), color = Color.White,
                                     fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                                Legenda("${"%.1f".format(registo.pesoKg)} kg × ${registo.reps} reps")
+                                Legenda("${kgCurto(registo.pesoKg)} kg × ${registo.reps} reps")
+                                perfil?.let { p ->
+                                    StandardsData.porId(registo.exercicioId)?.let { entry ->
+                                        val lim = RankEngine.limiares(entry, p.sexo, p.pesoKg, p.idade)
+                                        val pos = lim.posicao(registo.pesoKg * (1 + registo.reps / 30.0))
+                                        Text(pos.nome, color = pos.cor, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                                    }
+                                }
                             }
                         }
                     }

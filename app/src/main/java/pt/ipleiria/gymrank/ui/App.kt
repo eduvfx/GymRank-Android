@@ -188,6 +188,11 @@ fun GymRankApp() {
                                 rotinas = rotinas.filter { it.id != id }
                                 repositorio.guardarRotinas(rotinas)
                             },
+                            pontuacao = { id -> resumo.porId(id)?.pontuacao ?: 0.0 },
+                            onOrdenar = { novas ->
+                                rotinas = novas
+                                repositorio.guardarRotinas(rotinas)
+                            },
                             onDuplicar = { original ->
                                 rotinas = rotinas + Rotina(
                                     java.util.UUID.randomUUID().toString(),

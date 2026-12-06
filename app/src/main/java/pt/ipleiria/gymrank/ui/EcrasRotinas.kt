@@ -77,6 +77,8 @@ fun EcraRotinas(
     onAbrir: (String) -> Unit,
     onApagar: (String) -> Unit,
     onDuplicar: (Rotina) -> Unit = {},
+    pontuacao: (String) -> Double = { 0.0 },
+    onOrdenar: (List<Rotina>) -> Unit = {},
 ) {
     var aApagar by remember { mutableStateOf<Rotina?>(null) }
 
@@ -111,6 +113,18 @@ fun EcraRotinas(
                 .height(48.dp),
             colors = ButtonDefaults.buttonColors(containerColor = Destaque),
         ) { Text(Textos.t("＋  Novo workout", "＋  New routine"), fontWeight = FontWeight.Bold) }
+
+        if (rotinas.isNotEmpty()) {
+            Button(
+                onClick = {
+                    onOrdenar(rotinas.map { r -> r.copy(exercicios = r.exercicios.sortedBy { pontuacao(it) }) })
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(44.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = Cartao),
+            ) { Text(Textos.t("Ordenar exercícios por rank", "Sort exercises by rank"), color = Color.White, fontSize = 13.sp) }
+        }
 
         if (rotinas.isEmpty()) {
             GymCard { Legenda(Textos.t("Ainda não tens rotinas. Cria uma com os exercícios que costumas fazer.", "No routines yet. Create one with the exercises you usually do.")) }
@@ -513,6 +527,7 @@ fun EcraPerfil(
                 dias = Progresso.diasComTreino(series),
                 series = series,
                 nomeDo = { id -> StandardsData.porId(id)?.nome ?: id },
+                perfil = perfil,
             )
         }
 
