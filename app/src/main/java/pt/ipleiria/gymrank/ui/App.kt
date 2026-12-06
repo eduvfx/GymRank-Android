@@ -147,6 +147,7 @@ fun GymRankApp() {
                             onVoltar = { destino = Destino.Nenhum },
                         )
                         is Destino.Exercicio -> EcraExercicio(
+                            rotuloVolta = (d.volta as? Destino.Parte)?.let { p -> p.musculo?.titulo ?: p.parte.titulo } ?: "",
                             resumo = resumo,
                             id = d.id,
                             onVoltar = { destino = d.volta ?: Destino.Parte(parteDoExercicio(d.id)) },
@@ -222,6 +223,7 @@ fun GymRankApp() {
                     )
                     3 -> when (val d = destino) {
                         is Destino.Exercicio -> EcraExercicio(
+                            rotuloVolta = (d.volta as? Destino.Parte)?.let { p -> p.musculo?.titulo ?: p.parte.titulo } ?: "",
                             resumo = resumo,
                             id = d.id,
                             onVoltar = { destino = Destino.Nenhum },

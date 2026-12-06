@@ -423,6 +423,7 @@ fun EcraParte(
 fun EcraExercicio(
     resumo: Resumo,
     id: String,
+    rotuloVolta: String = "",
     onVoltar: () -> Unit,
     onApagar: () -> Unit = {},
 ) {
@@ -438,7 +439,7 @@ fun EcraExercicio(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        TextButton(onClick = onVoltar) { Text("‹  ${entry.parte.titulo}", color = Destaque) }
+        TextButton(onClick = onVoltar) { Text("‹  " + rotuloVolta.ifEmpty { entry.parte.titulo }, color = Destaque) }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(entry.nome, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Black)
         }
