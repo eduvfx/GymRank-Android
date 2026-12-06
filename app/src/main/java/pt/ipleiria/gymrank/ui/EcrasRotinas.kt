@@ -227,7 +227,7 @@ fun EcraRotinaDetalhe(
                     .weight(1f)
                     .height(50.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = Destaque),
-            ) { Text("Guardar") }
+            ) { Text(Textos.t("Guardar", "Save")) }
             Button(
                 onClick = {
                     onGuardar(Rotina(rotina.id, nome.ifBlank { "Rotina" }, escolhidos.toList()))
