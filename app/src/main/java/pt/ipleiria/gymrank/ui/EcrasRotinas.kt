@@ -80,17 +80,17 @@ fun EcraRotinas(
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Text(Textos.t("Rotinas", "Routines"), color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Black)
-        Legenda("Uma rotina é um conjunto de exercícios. Ao começar, acompanhas o treino em tempo real.")
+        Legenda(Textos.t("Uma rotina é um conjunto de exercícios. Ao começar, acompanhas o treino em tempo real.", "A routine is a set of exercises. Once started, you follow the workout live."))
         Button(
             onClick = onNova,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(48.dp),
             colors = ButtonDefaults.buttonColors(containerColor = Destaque),
-        ) { Text("＋  Nova rotina", fontWeight = FontWeight.Bold) }
+        ) { Text(Textos.t("＋  Nova rotina", "＋  New routine"), fontWeight = FontWeight.Bold) }
 
         if (rotinas.isEmpty()) {
-            GymCard { Legenda("Ainda não tens rotinas. Cria uma com os exercícios que costumas fazer.") }
+            GymCard { Legenda(Textos.t("Ainda não tens rotinas. Cria uma com os exercícios que costumas fazer.", "No routines yet. Create one with the exercises you usually do.")) }
         }
         rotinas.forEach { rotina ->
             Row(
@@ -106,7 +106,7 @@ fun EcraRotinas(
                     Text(rotina.nome, color = Color.White, fontWeight = FontWeight.SemiBold)
                     Legenda("${rotina.exercicios.size} exercícios")
                 }
-                TextButton(onClick = { onApagar(rotina.id) }) { Text("apagar", color = Suave, fontSize = 11.sp) }
+                TextButton(onClick = { onApagar(rotina.id) }) { Text(Textos.t("apagar", "delete"), color = Suave, fontSize = 11.sp) }
             }
         }
     }
@@ -136,7 +136,7 @@ fun EcraRotinaDetalhe(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        TextButton(onClick = onVoltar) { Text("‹  Rotinas", color = Destaque) }
+        TextButton(onClick = onVoltar) { Text(Textos.t("‹  Rotinas", "‹  Routines"), color = Destaque) }
         GymCard {
             TituloSeccao("Nome da rotina")
             OutlinedTextField(
@@ -162,7 +162,7 @@ fun EcraRotinaDetalhe(
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextButton(onClick = { aEscolher = !aEscolher }) { Text("＋ exercício", color = Destaque) }
+                TextButton(onClick = { aEscolher = !aEscolher }) { Text(Textos.t("＋ exercício", "＋ exercise"), color = Destaque) }
                 TextButton(onClick = { camara.launch(null) }) { Text("📷  por foto", color = Destaque) }
             }
         }
@@ -182,7 +182,7 @@ fun EcraRotinaDetalhe(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(entry.nome, color = Color.White, modifier = Modifier.weight(1f))
-                        Text("adicionar", color = Destaque, fontSize = 11.sp)
+                        Text(Textos.t("adicionar", "add"), color = Destaque, fontSize = 11.sp)
                     }
                 }
                 Legenda("Classificação offline com o modelo de etiquetas do ML Kit.")
@@ -238,7 +238,7 @@ fun EcraRotinaDetalhe(
                     .weight(1f)
                     .height(50.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = Cartao2),
-            ) { Text("Começar treino", color = Color.White) }
+            ) { Text(Textos.t("Começar treino", "Start workout"), color = Color.White) }
         }
     }
 }
@@ -285,7 +285,7 @@ fun EcraTreinoAtivo(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        TextButton(onClick = onVoltar) { Text("‹  Rotina", color = Destaque) }
+        TextButton(onClick = onVoltar) { Text(Textos.t("‹  Rotina", "‹  Routine"), color = Destaque) }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(rotina.nome, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Black, modifier = Modifier.weight(1f))
             Text(String.format("%02d:%02d", segundos / 60, segundos % 60), color = Destaque, fontSize = 20.sp, fontWeight = FontWeight.Bold)
@@ -309,7 +309,7 @@ fun EcraTreinoAtivo(
                         )
                     }
                     TextButton(onClick = { descanso += 15 }) { Text("+15 s", color = Destaque, fontWeight = FontWeight.Bold) }
-                    TextButton(onClick = { descanso = 0 }) { Text("saltar", color = Suave) }
+                    TextButton(onClick = { descanso = 0 }) { Text(Textos.t("saltar", "skip"), color = Suave) }
                 }
             }
         }
@@ -344,7 +344,7 @@ fun EcraTreinoAtivo(
                             .fillMaxWidth()
                             .height(42.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = Cartao2),
-                    ) { Text("Registar série", color = Color.White) }
+                    ) { Text(Textos.t("Registar série", "Log set"), color = Color.White) }
                 }
             }
         }
@@ -359,7 +359,7 @@ fun EcraTreinoAtivo(
                 .fillMaxWidth()
                 .height(52.dp),
             colors = ButtonDefaults.buttonColors(containerColor = Destaque),
-        ) { Text("Submeter treino", fontWeight = FontWeight.Bold) }
+        ) { Text(Textos.t("Submeter treino", "Submit workout"), fontWeight = FontWeight.Bold) }
     }
 }
 
@@ -479,7 +479,7 @@ fun EcraPerfil(
                 .fillMaxWidth()
                 .height(50.dp),
             colors = ButtonDefaults.buttonColors(containerColor = Destaque),
-        ) { Text("Guardar alterações", fontWeight = FontWeight.Bold) }
+        ) { Text(Textos.t("Guardar alterações", "Save changes"), fontWeight = FontWeight.Bold) }
 
         GymCard {
             TituloSeccao("Dias de treino")
@@ -493,7 +493,7 @@ fun EcraPerfil(
 
 
         if (guardado) {
-            Text("Perfil actualizado com sucesso.", color = Destaque, fontSize = 12.sp)
+            Text(Textos.t("Perfil actualizado com sucesso.", "Profile updated."), color = Destaque, fontSize = 12.sp)
         }
 
         Text(

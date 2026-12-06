@@ -62,7 +62,7 @@ fun EcraGaleria(resumo: Resumo, onVoltar: () -> Unit) {
 
         TituloSeccao("Galeria (${resumo.exercicios.size})")
         if (resumo.exercicios.isEmpty()) {
-            GymCard { Legenda("Ainda não tens exercícios classificados.") }
+            GymCard { Legenda(Textos.t("Ainda não tens exercícios classificados.", "You have no ranked exercises yet.")) }
         }
         resumo.exercicios.sortedByDescending { it.pontuacao }.forEach { item ->
             Row(

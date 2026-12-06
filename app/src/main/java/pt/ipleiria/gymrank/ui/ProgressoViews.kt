@@ -143,7 +143,7 @@ private fun abreviaturaNivel(nivel: Int): String {
 @Composable
 fun GraficoEvolucao(pontos: List<EvolucaoDia>) {
     if (pontos.size < 2) {
-        Text("Regista treinos em dias diferentes para veres a evolução.", color = Suave, fontSize = 11.sp)
+        Text(Textos.t("Regista treinos em dias diferentes para veres a evolução.", "Log workouts on different days to see the trend."), color = Suave, fontSize = 11.sp)
         return
     }
     var periodo by rememberSaveable { mutableStateOf("1M") }
@@ -255,7 +255,7 @@ fun GraficoEvolucao(pontos: List<EvolucaoDia>) {
 fun GraficoRanks(contagens: List<pt.ipleiria.gymrank.data.ContagemRank>) {
     val total = contagens.sumOf { it.quantidade }
     if (total == 0) {
-        Text("Classifica exercícios para veres a distribuição.", color = Suave, fontSize = 11.sp)
+        Text(Textos.t("Classifica exercícios para veres a distribuição.", "Rank exercises to see the distribution."), color = Suave, fontSize = 11.sp)
         return
     }
     Box(contentAlignment = Alignment.Center) {
