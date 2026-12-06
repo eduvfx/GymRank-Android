@@ -1,5 +1,6 @@
 package pt.ipleiria.gymrank.ui
 
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -137,3 +138,10 @@ fun RankBadge(posicao: RankPosition, compacto: Boolean = false) {
 fun Legenda(texto: String) {
     Text(texto, color = Suave, fontSize = 11.sp)
 }
+
+fun estiloDoRank(cor: Color, olympia: Boolean): TextStyle =
+    if (olympia) TextStyle(
+        brush = Brush.linearGradient(
+            listOf(Color(0xFFFFFFFF), Color(0xFFDBE7FF), Color(0xFFB2A0FF), Color(0xFFE8EEFF), Color(0xFFFFFFFF))
+        )
+    ) else TextStyle(color = cor)

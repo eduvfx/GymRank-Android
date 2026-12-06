@@ -483,7 +483,7 @@ fun EcraExercicio(
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
                     item?.posicao?.nome ?: Textos.t("Sem registos", "No records"),
-                    color = item?.posicao?.cor ?: Suave,
+                    style = estiloDoRank(item?.posicao?.cor ?: Suave, item?.posicao?.isOlympia == true),
                     fontSize = 26.sp,
                     fontWeight = FontWeight.Black,
                 )
