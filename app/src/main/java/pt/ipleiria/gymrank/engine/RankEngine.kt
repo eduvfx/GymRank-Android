@@ -6,7 +6,7 @@ import kotlin.math.round
 
 object RankEngine {
 
-    const val CALIBRACAO_GERAL = 1.15
+    const val DESCONTO_RANKS = 1 / 1.15
 
     fun fatorIdade(idade: Int): Double = when {
         idade < 18 -> 0.90
@@ -33,7 +33,7 @@ object RankEngine {
             0.0, base[0], base[1], (base[1] + base[2]) / 2,
             base[2] + (base[3] - base[2]) * 0.69, base[3], (base[3] + base[4]) / 2, base[4]
         )
-        val fator = fatorPeso(pesoKg, sexo, entry.exp) * fatorIdade(idade)
+        val fator = fatorPeso(pesoKg, sexo, entry.exp) * fatorIdade(idade) * DESCONTO_RANKS
         val acrescimo = pesoKg * entry.fracao
         return DoubleArray(raw.size) { round((raw[it] * fator + acrescimo) * 10) / 10 }
     }
