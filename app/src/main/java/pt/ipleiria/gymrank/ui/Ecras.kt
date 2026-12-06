@@ -1,5 +1,6 @@
 package pt.ipleiria.gymrank.ui
 
+import pt.ipleiria.gymrank.engine.Estimados
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.lazy.LazyColumn
@@ -438,7 +439,20 @@ fun EcraExercicio(
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         TextButton(onClick = onVoltar) { Text("‹  ${entry.parte.titulo}", color = Destaque) }
-        Text(entry.nome, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Black)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(entry.nome, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Black)
+            if (Estimados.contem(entry.id)) {
+                Text(
+                    Textos.t("estimado", "estimated"),
+                    color = Color(0xFFF0B429),
+                    fontSize = 9.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier
+                        .background(Color(0x24F0B429), RoundedCornerShape(20.dp))
+                        .padding(horizontal = 6.dp, vertical = 2.dp),
+                )
+            }
+        }
 
         if (confirmarApagar) {
             AlertDialog(

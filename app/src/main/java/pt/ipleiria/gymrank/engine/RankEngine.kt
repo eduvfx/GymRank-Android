@@ -103,3 +103,15 @@ object RankEngine {
         else -> "%.2f".format(valor)
     }
 }
+
+object Estimados {
+    val slugs = setOf(
+        "incline-iso-lateral-press",
+        "single-leg-extension",
+        "single-leg-lying-curl",
+        "single-leg-seated-curl",
+        "cable-wrist-curl",
+    )
+
+    fun contem(slug: String) = slug in slugs
+}
