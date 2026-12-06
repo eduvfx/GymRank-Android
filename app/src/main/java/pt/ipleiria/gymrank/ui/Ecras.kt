@@ -400,8 +400,8 @@ fun EcraParte(
                 Column(Modifier.weight(1f)) {
                     Text(item.exercicio.nome, color = Color.White, fontWeight = FontWeight.SemiBold)
                     Legenda(
-                        if (ultima != null) "${"%.1f".format(ultima.pesoKg)} kg × ${ultima.reps} reps"
-                        else "sem registos · 0 kg × 0 reps"
+                        if (ultima != null) "${kgCurto(ultima.pesoKg)} kg × ${ultima.reps} reps"
+                        else Textos.t("sem registos", "no records")
                     )
                 }
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -817,7 +817,7 @@ fun EcraCalculadora(
                         }
                         Column(Modifier.weight(1f)) {
                             Text(local.nome, color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
-                            Legenda("${"%.1f".format(calculo.peso)} kg × ${calculo.reps} reps · não guardado")
+                            Legenda("${kgCurto(calculo.peso)} kg × ${calculo.reps} reps · " + Textos.t("não guardado", "not saved"))
                         }
                         val lim = RankEngine.limiares(local, perfil.sexo, perfil.pesoKg, perfil.idade)
                         if (!lim.isEmpty) RankBadge(lim.posicao(calculo.umRM), compacto = true)
@@ -850,7 +850,7 @@ fun EcraCalculadora(
                         }
                         Column(Modifier.weight(1f)) {
                             Text(entry.nome, color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
-                            Legenda("${"%.1f".format(registo.pesoKg)} kg × ${registo.reps} reps")
+                            Legenda("${kgCurto(registo.pesoKg)} kg × ${registo.reps} reps")
                         }
                         val limiares = RankEngine.limiares(entry, perfil.sexo, perfil.pesoKg, perfil.idade)
                         RankBadge(limiares.posicao(RankEngine.umRM(registo.pesoKg + perfil.pesoKg * entry.fracao, registo.reps)), compacto = true)
@@ -902,7 +902,7 @@ fun EcraHistorico(resumo: Resumo, series: List<Serie>) {
                         }
                         Column(Modifier.weight(1f)) {
                             Text(entry.nome, color = Color.White, fontWeight = FontWeight.SemiBold)
-                            Legenda("${"%.1f".format(serie.pesoKg)} kg × ${serie.reps} reps")
+                            Legenda("${kgCurto(serie.pesoKg)} kg × ${serie.reps} reps")
                         }
                         val posicao = resumo.porId(serie.exercicioId)?.posicao
                         if (posicao != null) {
@@ -1074,3 +1074,5 @@ internal fun chipFiltro(texto: String, ativo: Boolean, acao: () -> Unit) {
             .padding(horizontal = 10.dp, vertical = 6.dp),
     )
 }
+
+fun kgCurto(v: Double): String = if (v % 1.0 == 0.0) v.toInt().toString() else "%.1f".format(v)
