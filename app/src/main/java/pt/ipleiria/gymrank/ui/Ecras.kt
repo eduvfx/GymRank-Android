@@ -326,10 +326,11 @@ fun EcraPainel(
                             )
                             Text(musculo.titulo, color = Color.White, fontSize = 13.sp, modifier = Modifier.weight(1f))
                             if (item?.posicao != null) {
-                                RankBadge(item.posicao!!, compacto = true)
+                                val pos = item.posicao!!
+                                RankBadge(pos, compacto = true)
                                 Text(
-                                    "${Progresso.lp(item.progresso)} LP",
-                                    color = item.posicao!!.cor,
+                                    (if (pos.isOlympia) (item.lpMedio ?: item.lp ?: 0) else Progresso.lp(item.progresso)).toString() + " LP",
+                                    style = estiloDoRank(pos.cor, pos.isOlympia),
                                     fontSize = 9.sp,
                                     fontWeight = FontWeight.Black,
                                 )

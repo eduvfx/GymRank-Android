@@ -126,7 +126,7 @@ fun RankBadge(posicao: RankPosition, compacto: Boolean = false) {
         )
         Text(
             posicao.nome.uppercase(),
-            color = posicao.cor,
+            style = estiloDoRank(posicao.cor, posicao.isOlympia),
             fontSize = if (compacto) 9.sp else 11.sp,
             fontWeight = FontWeight.Black,
             letterSpacing = 0.4.sp,
