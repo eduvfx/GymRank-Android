@@ -1,6 +1,9 @@
 package pt.ipleiria.gymrank.engine
 
 import kotlin.math.floor
+import kotlin.math.roundToInt
+import kotlin.math.exp
+import kotlin.math.ln
 import kotlin.math.pow
 import kotlin.math.round
 
@@ -114,4 +117,44 @@ object Estimados {
     )
 
     fun contem(slug: String) = slug in slugs
+}
+
+object SupinoMundo {
+    private val mundo = listOf(
+        1.0 to 2345849.0, 1.1 to 2207292.0, 1.2 to 2026135.0, 1.3 to 1800394.0,
+        1.4 to 1545741.0, 1.5 to 1279403.0, 1.6 to 1013397.0, 1.7 to 775294.0,
+        1.8 to 573622.0, 1.9 to 414262.0, 2.0 to 296721.0, 2.1 to 206606.0,
+        2.2 to 144919.0, 2.4 to 70987.0,
+    )
+
+    private val portugal = listOf(
+        1.2 to 1409.0, 1.4 to 1084.0, 1.6 to 705.0, 1.8 to 399.0,
+        2.0 to 224.0, 2.2 to 118.0, 2.4 to 60.0, 2.6 to 15.0, 2.8 to 4.0,
+    )
+
+    private fun interpolar(tabela: List<Pair<Double, Double>>, razao: Double): Double {
+        if (tabela.isEmpty()) return 0.0
+        if (razao <= tabela.first().first) return tabela.first().second
+        if (razao >= tabela.last().first) {
+            val (rx, ry) = tabela.last()
+            val (px, py) = tabela[tabela.size - 2]
+            val declive = (ln(ry) - ln(py)) / (rx - px)
+            return maxOf(1.0, exp(ln(ry) + declive * (razao - rx)))
+        }
+        for (i in 0 until tabela.size - 1) {
+            val (x0, y0) = tabela[i]
+            val (x1, y1) = tabela[i + 1]
+            if (razao in x0..x1) {
+                val t = (razao - x0) / (x1 - x0)
+                return exp(ln(y0) + t * (ln(y1) - ln(y0)))
+            }
+        }
+        return tabela.last().second
+    }
+
+    fun posto(umRM: Double, pesoKg: Double): Pair<Int, Int>? {
+        if (pesoKg <= 0 || umRM <= 0) return null
+        val razao = umRM / pesoKg
+        return interpolar(portugal, razao).roundToInt() to interpolar(mundo, razao).roundToInt()
+    }
 }
