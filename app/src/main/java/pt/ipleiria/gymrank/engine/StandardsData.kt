@@ -76,7 +76,7 @@ object StandardsData {
         StandardEntry("landmine-row", "Landmine Row", BodyPart.BACK, Muscle.LATS, 0.0, 1.0, doubleArrayOf(21.6, 36.0, 50.4, 72.0, 93.6), doubleArrayOf(12.2, 20.4, 32.6, 47.6, 61.2)),
         StandardEntry("lat-pulldown", "Lat Pulldown", BodyPart.BACK, Muscle.LATS, 0.0, 0.696, doubleArrayOf(42.0, 60.0, 82.0, 107.0, 134.0), doubleArrayOf(23.0, 34.0, 47.0, 63.0, 80.0)),
         StandardEntry("machine-back-extension", "Machine Back Extension", BodyPart.BACK, Muscle.LOWER_BACK, 0.0, 0.917, doubleArrayOf(41.0, 69.0, 105.0, 150.0, 199.0), doubleArrayOf(28.0, 46.0, 71.0, 101.0, 134.0)),
-        StandardEntry("machine-row", "Machine Row", BodyPart.BACK, Muscle.LATS, 0.0, 0.994, doubleArrayOf(41.0, 67.0, 100.0, 141.0, 186.0), doubleArrayOf(21.0, 35.0, 53.0, 75.0, 100.0)),
+        StandardEntry("machine-row", "Machine Row", BodyPart.BACK, Muscle.UPPER_BACK, 0.0, 0.994, doubleArrayOf(41.0, 67.0, 100.0, 141.0, 186.0), doubleArrayOf(21.0, 35.0, 53.0, 75.0, 100.0)),
         StandardEntry("machine-shrug", "Machine Shrug", BodyPart.BACK, Muscle.TRAPS, 0.0, 0.917, doubleArrayOf(57.0, 96.0, 149.0, 213.0, 285.0), doubleArrayOf(23.0, 53.0, 98.0, 156.0, 225.0)),
         StandardEntry("meadows-row", "Meadows Row", BodyPart.BACK, Muscle.LATS, 0.0, 0.994, doubleArrayOf(18.0, 34.0, 57.0, 85.0, 118.0), doubleArrayOf(13.0, 21.0, 31.0, 43.0, 56.0)),
         StandardEntry("neck-curl", "Neck Curl", BodyPart.BACK, Muscle.TRAPS, 0.0, 0.917, doubleArrayOf(2.0, 11.0, 28.0, 54.0, 86.0), doubleArrayOf(1.0, 8.0, 21.0, 41.0, 66.0)),

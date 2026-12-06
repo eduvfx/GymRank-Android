@@ -3,11 +3,13 @@ package pt.ipleiria.gymrank.ui
 import pt.ipleiria.gymrank.R
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -75,8 +77,8 @@ fun GymRankApp() {
         bottomBar = {
             NavigationBar(containerColor = Cartao) {
                 listOf(
-                    Textos.t("Painel", "Dashboard") to R.drawable.ic_painel,
                     Textos.t("Rotinas", "Routines") to R.drawable.ic_rotinas,
+                    Textos.t("Ranks", "Ranks") to R.drawable.ic_painel,
                     Textos.t("Calcular", "Calculate") to R.drawable.ic_calcular,
                     Textos.t("Exercícios", "Exercises") to R.drawable.ic_exercicios,
                     Textos.t("Perfil", "Profile") to R.drawable.ic_perfil,
@@ -88,11 +90,23 @@ fun GymRankApp() {
                             destino = Destino.Nenhum
                         },
                         icon = {
-                            Icon(
-                                painter = painterResource(id = icone),
-                                contentDescription = rotulo,
-                                modifier = Modifier.size(21.dp),
-                            )
+                            androidx.compose.foundation.layout.Box {
+                                Icon(
+                                    painter = painterResource(id = icone),
+                                    contentDescription = rotulo,
+                                    modifier = Modifier.size(21.dp),
+                                )
+                                if (rotulo == "Ranks") {
+                                    Text(
+                                        "★",
+                                        color = if (separador == indice) Destaque else Suave,
+                                        fontSize = 8.sp,
+                                        modifier = Modifier
+                                            .align(androidx.compose.ui.Alignment.TopEnd)
+                                            .offset(x = 3.dp, y = (-2).dp),
+                                    )
+                                }
+                            }
                         },
                         label = { Text(rotulo, fontSize = androidx.compose.ui.unit.TextUnit.Unspecified) },
                         colors = NavigationBarItemDefaults.colors(
@@ -116,7 +130,7 @@ fun GymRankApp() {
             ) { par ->
                 val separadorActual = par.first
                 when (separadorActual) {
-                    0 -> when (val d = destino) {
+                    1 -> when (val d = destino) {
                         is Destino.Parte -> EcraParte(
                             resumo = resumo,
                             parte = d.parte,
@@ -142,7 +156,7 @@ fun GymRankApp() {
                             onParteMusculo = { parte, musculo -> destino = Destino.Parte(parte, musculo) },
                         )
                     }
-                    1 -> when (val d = destino) {
+                    0 -> when (val d = destino) {
                         is Destino.RotinaDetalhe -> EcraRotinaDetalhe(
                             rotina = d.rotina,
                             onGuardar = { actualizada ->
@@ -182,7 +196,7 @@ fun GymRankApp() {
                         },
                         onGuardado = {},
                         onExercicio = { id ->
-                            separador = 0
+                            separador = 1
                             destino = Destino.Exercicio(id)
                         },
                     )
