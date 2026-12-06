@@ -115,7 +115,7 @@ class Resumo(
                 RankParte(parte, RankEngine.media(pontos))
             }
 
-            val geral = RankEngine.media(partes.mapNotNull { it.pontuacao })
+            val geral = RankEngine.media(partes.mapNotNull { it.pontuacao })?.let { minOf(30.0, it * RankEngine.CALIBRACAO_GERAL) }
             return Resumo(perfil, ranks, musculos, partes, geral)
         }
     }

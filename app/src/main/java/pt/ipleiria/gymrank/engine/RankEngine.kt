@@ -6,6 +6,8 @@ import kotlin.math.round
 
 object RankEngine {
 
+    const val CALIBRACAO_GERAL = 1.15
+
     fun fatorIdade(idade: Int): Double = when {
         idade < 18 -> 0.90
         idade in 18..24 -> 0.95
