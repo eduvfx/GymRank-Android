@@ -575,7 +575,7 @@ internal fun imagemDoExercicio(id: String): Int? {
 }
 
 private fun procurarImagem(id: String): Int? {
-    val nome = "ex_" + id.replace("-", "_") + "_fim"
+    val nome = "ex_" + id.replace("-", "_") + "_inicio"
     return try {
         val campo = R.drawable::class.java.getField(nome)
         campo.getInt(null)
