@@ -227,6 +227,12 @@ fun GraficoEvolucao(pontos: List<EvolucaoDia>) {
                     if (indice == 0) caminho.moveTo(x, y) else caminho.lineTo(x, y)
                 }
                 drawPath(caminho, color = Destaque, style = Stroke(width = 3f))
+                filtrados.forEachIndexed { indice, ponto ->
+                    val x = passoX * indice
+                    val y = size.height - ((ponto.pontuacao - minimo) * passo).toFloat()
+                    val raio = if (escolhido == ponto) 5f else 2.6f
+                    drawCircle(color = Destaque, radius = raio, center = Offset(x, y))
+                }
                 escolhido?.let { marcado ->
                     val indice = filtrados.indexOf(marcado)
                     if (indice >= 0) {
