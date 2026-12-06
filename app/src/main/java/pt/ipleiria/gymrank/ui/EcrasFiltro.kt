@@ -143,7 +143,7 @@ fun FiltroMusculoBarra(
                     Row(
                         modifier = Modifier
                             .clip(RoundedCornerShape(14.dp))
-                            .background(Cartao)
+                            .background(if (ativo) Destaque.copy(alpha = 0.28f) else Cartao)
                             .clickable {
                                 rascunho = if (ativo) rascunho - musculo.name else rascunho + musculo.name
                             }
