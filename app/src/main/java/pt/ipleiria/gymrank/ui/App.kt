@@ -45,7 +45,7 @@ import pt.ipleiria.gymrank.engine.StandardsData
 private sealed class Destino {
     data object Nenhum : Destino()
     data class Parte(val parte: BodyPart, val musculo: Muscle? = null) : Destino()
-    data class Exercicio(val id: String) : Destino()
+    data class Exercicio(val id: String, val volta: Destino? = null) : Destino()
     data class RotinaDetalhe(val rotina: Rotina) : Destino()
     data class Treino(val rotina: Rotina) : Destino()
     data object Ranks : Destino()
@@ -143,17 +143,17 @@ fun GymRankApp() {
                             parte = d.parte,
                             series = series,
                             musculo = d.musculo,
-                            onExercicio = { id -> destino = Destino.Exercicio(id) },
+                            onExercicio = { id -> destino = Destino.Exercicio(id, d) },
                             onVoltar = { destino = Destino.Nenhum },
                         )
                         is Destino.Exercicio -> EcraExercicio(
                             resumo = resumo,
                             id = d.id,
-                            onVoltar = { destino = Destino.Parte(parteDoExercicio(d.id)) },
+                            onVoltar = { destino = d.volta ?: Destino.Parte(parteDoExercicio(d.id)) },
                             onApagar = {
                                 repositorio.apagarSeriesDoExercicio(d.id)
                                 series = repositorio.series()
-                                destino = Destino.Parte(parteDoExercicio(d.id))
+                                destino = d.volta ?: Destino.Parte(parteDoExercicio(d.id))
                             },
                         )
                         else -> EcraPainel(
@@ -217,7 +217,7 @@ fun GymRankApp() {
                         onGuardado = {},
                         onExercicio = { id ->
                             separador = 1
-                            destino = Destino.Exercicio(id)
+                            destino = Destino.Exercicio(id, destino)
                         },
                     )
                     3 -> when (val d = destino) {
