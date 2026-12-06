@@ -32,7 +32,7 @@ class RankExercicio(
         get() = limiares.kilosParaProximo(melhorUmRM)
 }
 
-class RankMusculo(val musculo: Muscle, val pontuacao: Double?) {
+class RankMusculo(val musculo: Muscle, val pontuacao: Double?, val lpMedio: Int? = null) {
     val posicao: RankPosition? get() = pontuacao?.let { RankEngine.posicaoPorPontuacao(it) }
     val progresso: Double get() = pontuacao?.let { RankEngine.progressoPorPontuacao(it) } ?: 0.0
     val pontosOlympia: Int? get() = RankEngine.pontosAgregados(pontuacao)
@@ -44,7 +44,7 @@ class RankMusculo(val musculo: Muscle, val pontuacao: Double?) {
     val temDados: Boolean get() = pontuacao != null
 }
 
-class RankParte(val parte: BodyPart, val pontuacao: Double?) {
+class RankParte(val parte: BodyPart, val pontuacao: Double?, val lpMedio: Int? = null) {
     val posicao: RankPosition? get() = pontuacao?.let { RankEngine.posicaoPorPontuacao(it) }
     val progresso: Double get() = pontuacao?.let { RankEngine.progressoPorPontuacao(it) } ?: 0.0
     val pontosOlympia: Int? get() = RankEngine.pontosAgregados(pontuacao)
@@ -111,13 +111,24 @@ class Resumo(
             }
 
             val musculos = Muscle.entries.map { musculo ->
-                val pontos = ranks.filter { it.exercicio.musculo == musculo }.map { it.pontuacao }
-                RankMusculo(musculo, RankEngine.media(pontos))
+                val meus = ranks.filter { it.exercicio.musculo == musculo }
+                val lps = meus.mapNotNull { it.lp }
+                RankMusculo(
+                    musculo,
+                    RankEngine.media(meus.map { it.pontuacao }),
+                    if (lps.isEmpty()) null else lps.average().roundToInt(),
+                )
             }
 
             val partes = BodyPart.entries.map { parte ->
                 val pontos = musculos.filter { it.musculo.grupo == parte }.mapNotNull { it.pontuacao }
-                RankParte(parte, RankEngine.media(pontos))
+                val meusRanks = musculos.filter { it.musculo.grupo == parte }
+                val lpsParte = meusRanks.mapNotNull { it.lpMedio }
+                RankParte(
+                    parte,
+                    RankEngine.media(pontos),
+                    if (lpsParte.isEmpty()) null else lpsParte.average().roundToInt(),
+                )
             }
 
             val geral = RankEngine.media(partes.mapNotNull { it.pontuacao })

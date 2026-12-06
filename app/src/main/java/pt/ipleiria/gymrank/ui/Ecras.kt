@@ -285,7 +285,7 @@ fun EcraPainel(
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             RankBadge(info.posicao!!, compacto = true)
                             Text(
-                                if (info.posicao!!.isOlympia) "${info.lp ?: 0} LP"
+                                if (info.posicao!!.isOlympia) "${info.lpMedio ?: info.lp ?: 0} LP"
                                 else "${Progresso.lp(info.progresso)} LP",
                                 color = info.posicao!!.cor,
                                 fontSize = 10.sp,
