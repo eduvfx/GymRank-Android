@@ -61,6 +61,12 @@ class Repositorio(contexto: Context) {
         prefs.edit().putString("series", lista.toString()).apply()
     }
 
+    fun migrarPontuacoes() {
+        val todas = series()
+        if (todas.none { it.pontuacao == null }) return
+        guardarSeries(todas.map { comPontuacao(it) })
+    }
+
     fun adicionarSerie(serie: Serie) {
         guardarSeries(series() + comPontuacao(serie))
     }
