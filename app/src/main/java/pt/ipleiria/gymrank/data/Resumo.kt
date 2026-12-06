@@ -16,6 +16,7 @@ class RankExercicio(
     val progresso: Double,
     val limiares: RankThresholds,
     val ultimaData: Long?,
+    val pontuacaoFixa: Double? = null,
 ) {
     val pontosOlympia: Int
         get() = if (posicao.isOlympia) limiares.pontosOlympia(melhorUmRM) else 0
@@ -25,8 +26,7 @@ class RankExercicio(
                 else minOf(99, maxOf(0, (progresso * 100).roundToInt()))
 
     val pontuacao: Double
-        get() = if (posicao.isOlympia) 21 + lp / 99.0
-        else posicao.index + progresso
+        get() = pontuacaoFixa ?: if (posicao.isOlympia) 21 + lp / 99.0 else posicao.index + progresso
 
     val faltaParaProximo: Pair<RankPosition, Double>?
         get() = limiares.kilosParaProximo(melhorUmRM)
@@ -92,15 +92,20 @@ class Resumo(
                 val melhor = minhas.maxOf { RankEngine.umRM(it.pesoKg + acrescimo, it.reps) }
                 val limiares = RankEngine.limiares(entry, perfil.sexo, perfil.pesoKg, perfil.idade)
                 if (limiares.isEmpty) continue
-                val posicao = limiares.posicao(melhor)
+                val guardada = minhas.filter { it.pontuacao != null }
+                    .maxByOrNull { RankEngine.umRM(it.pesoKg + acrescimo, it.reps) }?.pontuacao
+                val posicao = guardada?.let { RankEngine.posicaoPorPontuacao(it) } ?: limiares.posicao(melhor)
+                val progresso = guardada?.let { RankEngine.progressoPorPontuacao(it) }
+                    ?: limiares.progresso(melhor, posicao)
                 ranks.add(
                     RankExercicio(
                         exercicio = entry,
                         melhorUmRM = melhor,
                         posicao = posicao,
-                        progresso = limiares.progresso(melhor, posicao),
+                        progresso = progresso,
                         limiares = limiares,
                         ultimaData = minhas.maxOf { it.data },
+                        pontuacaoFixa = guardada,
                     )
                 )
             }

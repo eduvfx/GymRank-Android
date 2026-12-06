@@ -17,6 +17,7 @@ data class Serie(
     val pesoKg: Double,
     val reps: Int,
     val data: Long,
+    val pontuacao: Double? = null,
 )
 
 data class Rotina(

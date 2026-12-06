@@ -41,6 +41,7 @@ class Repositorio(contexto: Context) {
                 pesoKg = obj.getDouble("peso"),
                 reps = obj.getInt("reps"),
                 data = obj.getLong("data"),
+                pontuacao = if (obj.has("pontuacao")) obj.getDouble("pontuacao") else null,
             )
         }
     }
@@ -54,17 +55,30 @@ class Repositorio(contexto: Context) {
                     .put("peso", s.pesoKg)
                     .put("reps", s.reps)
                     .put("data", s.data)
+                    .apply { if (s.pontuacao != null) put("pontuacao", s.pontuacao) }
             )
         }
         prefs.edit().putString("series", lista.toString()).apply()
     }
 
     fun adicionarSerie(serie: Serie) {
-        guardarSeries(series() + serie)
+        guardarSeries(series() + comPontuacao(serie))
+    }
+
+    fun comPontuacao(serie: Serie): Serie {
+        if (serie.pontuacao != null) return serie
+        val entry = pt.ipleiria.gymrank.engine.StandardsData.porId(serie.exercicioId) ?: return serie
+        val p = perfil() ?: return serie
+        val lim = pt.ipleiria.gymrank.engine.RankEngine.limiares(entry, p.sexo, p.pesoKg, p.idade)
+        if (lim.isEmpty) return serie
+        val um = pt.ipleiria.gymrank.engine.RankEngine.umRM(serie.pesoKg + p.pesoKg * entry.fracao, serie.reps)
+        val pos = lim.posicao(um)
+        val nota = if (pos.isOlympia) 21 + lim.lpOlympia(um) / 99.0 else pos.index + lim.progresso(um, pos)
+        return serie.copy(pontuacao = nota)
     }
 
     fun adicionarSeries(novas: List<Serie>) {
-        guardarSeries(series() + novas)
+        guardarSeries(series() + novas.map { comPontuacao(it) })
     }
 
     fun rotinas(): List<Rotina> {
