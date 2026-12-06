@@ -13,6 +13,7 @@
         android:theme="@style/Theme.Spikecompose">
         <activity
             android:name=".MainActivity"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize"
             android:exported="true"
             android:label="GymRank"
             android:theme="@style/Theme.Spikecompose"

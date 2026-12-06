@@ -1,5 +1,6 @@
 package pt.ipleiria.gymrank.ui
 
+import androidx.compose.runtime.saveable.rememberSaveable
 import pt.ipleiria.gymrank.R
 
 import androidx.compose.foundation.layout.Box
@@ -65,7 +66,7 @@ fun GymRankApp() {
     var perfil by remember { mutableStateOf(repositorio.perfil()) }
     var series by remember { mutableStateOf(repositorio.series()) }
     var rotinas by remember { mutableStateOf(repositorio.rotinas()) }
-    var separador by remember { mutableIntStateOf(0) }
+    var separador by rememberSaveable { mutableIntStateOf(0) }
     var destino by remember { mutableStateOf<Destino>(Destino.Nenhum) }
     var idCalculadora by remember { mutableStateOf<String?>(null) }
 

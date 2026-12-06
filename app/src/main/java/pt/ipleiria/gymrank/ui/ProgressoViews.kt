@@ -1,5 +1,6 @@
 package pt.ipleiria.gymrank.ui
 
+import androidx.compose.runtime.LaunchedEffect
 import pt.ipleiria.gymrank.engine.StandardsData
 import pt.ipleiria.gymrank.data.Perfil
 import kotlin.math.roundToInt
@@ -158,6 +159,7 @@ fun GraficoEvolucao(pontos: List<EvolucaoDia>) {
         else -> agora - 365L * 86_400_000
     }
     val filtrados = pontos.filter { it.dia >= corte }.ifEmpty { pontos.takeLast(2) }
+    LaunchedEffect(filtrados) { escolhido = filtrados.lastOrNull() }
 
     val minimo = ((filtrados.minOf { it.pontuacao }) - 0.8).coerceAtLeast(-0.5)
     val maximo = ((filtrados.maxOf { it.pontuacao }) + 0.8).coerceAtMost(21.2)
@@ -232,7 +234,7 @@ fun GraficoEvolucao(pontos: List<EvolucaoDia>) {
                 filtrados.forEachIndexed { indice, ponto ->
                     val x = passoX * indice
                     val y = size.height - ((ponto.pontuacao - minimo) * passo).toFloat()
-                    val raio = if (escolhido == ponto) 5f else 2.6f
+                    val raio = if (escolhido == ponto) 6.5f else 3.6f
                     drawCircle(color = Destaque, radius = raio, center = Offset(x, y))
                 }
                 escolhido?.let { marcado ->
