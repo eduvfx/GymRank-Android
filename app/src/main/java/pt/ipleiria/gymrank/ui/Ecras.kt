@@ -504,7 +504,7 @@ fun EcraExercicio(
                 Legenda("${kgCurto(paraDez)} kg × 10")
                 Legenda(
                     if (item.posicao.isOlympia) "${item.lp} LP"
-                    else "${Progresso.lp(item.progresso)} LP no top ${RankEngine.percentilTexto(RankEngine.percentil(item.posicao, item.progresso))}%",
+                    else Textos.t("no top ", "in the top ") + "${RankEngine.percentilTexto(RankEngine.percentil(item.posicao, item.progresso))}%",
                 )
             }
         }

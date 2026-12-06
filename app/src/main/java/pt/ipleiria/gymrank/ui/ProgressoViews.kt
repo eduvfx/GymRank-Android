@@ -470,6 +470,7 @@ fun Calendario(
         Dialog(onDismissRequest = { diaAberto = null }) {
             Column(
                 modifier = Modifier
+                    .fillMaxHeight(0.75f)
                     .clip(RoundedCornerShape(20.dp))
                     .background(Fundo)
                     .padding(16.dp),
