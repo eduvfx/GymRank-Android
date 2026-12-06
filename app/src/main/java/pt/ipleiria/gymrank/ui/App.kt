@@ -50,6 +50,14 @@ private sealed class Destino {
     data object Galeria : Destino()
 }
 
+fun textoTab(indice: Int): String = when (indice) {
+    0 -> Textos.t("Rotinas", "Routines")
+    1 -> Textos.t("Ranks", "Ranks")
+    2 -> Textos.t("Calcular", "Calculate")
+    3 -> Textos.t("Exercícios", "Exercises")
+    else -> Textos.t("Perfil", "Profile")
+}
+
 @Composable
 fun GymRankApp() {
     val contexto = LocalContext.current
@@ -90,22 +98,18 @@ fun GymRankApp() {
                             destino = Destino.Nenhum
                         },
                         icon = {
-                            androidx.compose.foundation.layout.Box {
+                            if (rotulo == textoTab(1)) {
+                                Text(
+                                    "★",
+                                    color = if (separador == indice) Destaque else Suave,
+                                    fontSize = 20.sp,
+                                )
+                            } else {
                                 Icon(
                                     painter = painterResource(id = icone),
                                     contentDescription = rotulo,
                                     modifier = Modifier.size(21.dp),
                                 )
-                                if (rotulo == "Ranks") {
-                                    Text(
-                                        "★",
-                                        color = if (separador == indice) Destaque else Suave,
-                                        fontSize = 8.sp,
-                                        modifier = Modifier
-                                            .align(androidx.compose.ui.Alignment.TopEnd)
-                                            .offset(x = 3.dp, y = (-2).dp),
-                                    )
-                                }
                             }
                         },
                         label = { Text(rotulo, fontSize = androidx.compose.ui.unit.TextUnit.Unspecified) },
