@@ -224,21 +224,10 @@ fun EcraRotinaDetalhe(
             Button(
                 onClick = { onGuardar(Rotina(rotina.id, nome.ifBlank { "Rotina" }, escolhidos.toList())) },
                 modifier = Modifier
-                    .weight(1f)
+                    .fillMaxWidth()
                     .height(50.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = Destaque),
             ) { Text(Textos.t("Guardar", "Save")) }
-            Button(
-                onClick = {
-                    onGuardar(Rotina(rotina.id, nome.ifBlank { "Rotina" }, escolhidos.toList()))
-                    onComecar()
-                },
-                enabled = escolhidos.isNotEmpty(),
-                modifier = Modifier
-                    .weight(1f)
-                    .height(50.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Cartao2),
-            ) { Text(Textos.t("Começar treino", "Start workout"), color = Color.White) }
         }
     }
 }
