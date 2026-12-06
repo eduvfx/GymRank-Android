@@ -505,8 +505,9 @@ fun EcraExercicio(
                 val paraDez = Math.round(item.melhorUmRM / (1 + 10.0 / 30) / 2.5) * 2.5
                 Legenda("${kgCurto(paraDez)} kg × 10")
                 Legenda(
-                    if (item.posicao.isOlympia) "${item.lp} LP"
-                    else Textos.t("no top ", "in the top ") + "${RankEngine.percentilTexto(RankEngine.percentil(item.posicao, item.progresso))}%",
+                    (if (item.posicao.isOlympia) "${item.lp} LP · " else "") +
+                        Textos.t("no top ", "in the top ") +
+                        "${RankEngine.percentilTexto(RankEngine.percentil(item.posicao, item.progresso))}%",
                 )
             }
         }
