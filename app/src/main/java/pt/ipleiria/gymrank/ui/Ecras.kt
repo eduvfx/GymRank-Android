@@ -152,7 +152,7 @@ fun EcraOnboarding(guardar: (Perfil) -> Unit) {
                 .height(52.dp),
             colors = ButtonDefaults.buttonColors(containerColor = Destaque),
         ) {
-            Text("Começar", fontWeight = FontWeight.Bold)
+            Text(Textos.t("Começar", "Start"), fontWeight = FontWeight.Bold)
         }
     }
 }
@@ -885,7 +885,7 @@ fun EcraHistorico(resumo: Resumo, series: List<Serie>) {
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Text("Histórico", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Black)
+        Text(Textos.t("Histórico", "History"), color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Black)
         if (series.isEmpty()) {
             GymCard { Legenda("Sem séries registadas. Usa a calculadora de rank com o interruptor ligado.") }
         } else {
@@ -995,13 +995,13 @@ private fun EcraSelecaoExercicio(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Text("‹", color = Destaque, fontSize = 22.sp, modifier = Modifier.clickable { onVoltar() })
-            Text("Escolher exercício", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Black)
+            Text(Textos.t("Escolher exercício", "Choose exercise"), color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Black)
         }
 
         OutlinedTextField(
             value = procura,
             onValueChange = { procura = it },
-            placeholder = { Text("Procurar exercício") },
+            placeholder = { Text(Textos.t("Procurar exercício", "Search exercise")) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )

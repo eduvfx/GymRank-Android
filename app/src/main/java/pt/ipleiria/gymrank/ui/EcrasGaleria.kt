@@ -111,13 +111,13 @@ fun EcraCatalogo(resumo: Resumo, onExercicio: (String) -> Unit) {
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         item {
-        Text("Exercícios", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Black)
+        Text(Textos.t("Exercícios", "Exercises"), color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Black)
         }
         item {
         OutlinedTextField(
             value = procura,
             onValueChange = { procura = it },
-            placeholder = { Text("Procurar exercício") },
+            placeholder = { Text(Textos.t("Procurar exercício", "Search exercise")) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
             modifier = Modifier.fillMaxWidth(),
