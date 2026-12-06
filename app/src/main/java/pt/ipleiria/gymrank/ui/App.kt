@@ -51,7 +51,7 @@ private sealed class Destino {
 }
 
 fun textoTab(indice: Int): String = when (indice) {
-    0 -> Textos.t("Rotinas", "Routines")
+    0 -> Textos.t("Workouts", "Workouts")
     1 -> Textos.t("Ranks", "Ranks")
     2 -> Textos.t("Calcular", "Calculate")
     3 -> Textos.t("Exercícios", "Exercises")
@@ -85,7 +85,7 @@ fun GymRankApp() {
         bottomBar = {
             NavigationBar(containerColor = Cartao) {
                 listOf(
-                    Textos.t("Rotinas", "Routines") to R.drawable.ic_rotinas,
+                    Textos.t("Workouts", "Workouts") to R.drawable.ic_rotinas,
                     Textos.t("Ranks", "Ranks") to R.drawable.ic_painel,
                     Textos.t("Calcular", "Calculate") to R.drawable.ic_calcular,
                     Textos.t("Exercícios", "Exercises") to R.drawable.ic_exercicios,
@@ -166,7 +166,7 @@ fun GymRankApp() {
                             onGuardar = { actualizada ->
                                 rotinas = rotinas.filter { it.id != actualizada.id } + actualizada
                                 repositorio.guardarRotinas(rotinas)
-                                destino = Destino.RotinaDetalhe(actualizada)
+                                destino = Destino.Nenhum
                             },
                             onComecar = { destino = Destino.Treino(d.rotina) },
                             onVoltar = { destino = Destino.Nenhum },
@@ -186,6 +186,14 @@ fun GymRankApp() {
                             onAbrir = { id -> rotinas.firstOrNull { it.id == id }?.let { destino = Destino.RotinaDetalhe(it) } },
                             onApagar = { id ->
                                 rotinas = rotinas.filter { it.id != id }
+                                repositorio.guardarRotinas(rotinas)
+                            },
+                            onDuplicar = { original ->
+                                rotinas = rotinas + Rotina(
+                                    java.util.UUID.randomUUID().toString(),
+                                    original.nome + Textos.t(" (cópia)", " (copy)"),
+                                    original.exercicios,
+                                )
                                 repositorio.guardarRotinas(rotinas)
                             },
                         )

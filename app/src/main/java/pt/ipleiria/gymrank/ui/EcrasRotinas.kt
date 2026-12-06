@@ -1,5 +1,8 @@
 package pt.ipleiria.gymrank.ui
 
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.DropdownMenu
 import android.graphics.Bitmap
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -65,13 +68,33 @@ import pt.ipleiria.gymrank.engine.Popularidade
 import pt.ipleiria.gymrank.engine.StandardsData
 import java.util.UUID
 
+private const val SERIES_POR_EXERCICIO = 3
+
 @Composable
 fun EcraRotinas(
     rotinas: List<Rotina>,
     onNova: () -> Unit,
     onAbrir: (String) -> Unit,
     onApagar: (String) -> Unit,
+    onDuplicar: (Rotina) -> Unit = {},
 ) {
+    var aApagar by remember { mutableStateOf<Rotina?>(null) }
+
+    aApagar?.let { alvo ->
+        AlertDialog(
+            onDismissRequest = { aApagar = null },
+            title = { Text(Textos.t("Apagar este workout?", "Delete this workout?"), color = Color.White) },
+            text = { Text(Textos.t("O workout e os registos associados desaparecem.", "The workout and its records are removed."), color = Color(0xFFC9D0DE)) },
+            confirmButton = {
+                TextButton(onClick = { onApagar(alvo.id); aApagar = null }) {
+                    Text(Textos.t("Apagar", "Delete"), color = Color(0xFFFF6B6B))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { aApagar = null }) { Text(Textos.t("Cancelar", "Cancel"), color = Destaque) }
+            },
+        )
+    }
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -79,15 +102,15 @@ fun EcraRotinas(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Text(Textos.t("Rotinas", "Routines"), color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Black)
-        Legenda(Textos.t("Uma rotina é um conjunto de exercícios. Ao começar, acompanhas o treino em tempo real.", "A routine is a set of exercises. Once started, you follow the workout live."))
+        Text(Textos.t("Workouts", "Workouts"), color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Black)
+        Legenda(Textos.t("Um workout é um conjunto de exercícios. Ao começar, acompanhas o treino em tempo real.", "A workout is a set of exercises. Once started, you follow the workout live."))
         Button(
             onClick = onNova,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(48.dp),
             colors = ButtonDefaults.buttonColors(containerColor = Destaque),
-        ) { Text(Textos.t("＋  Nova rotina", "＋  New routine"), fontWeight = FontWeight.Bold) }
+        ) { Text(Textos.t("＋  Novo workout", "＋  New routine"), fontWeight = FontWeight.Bold) }
 
         if (rotinas.isEmpty()) {
             GymCard { Legenda(Textos.t("Ainda não tens rotinas. Cria uma com os exercícios que costumas fazer.", "No routines yet. Create one with the exercises you usually do.")) }
@@ -104,9 +127,23 @@ fun EcraRotinas(
             ) {
                 Column(Modifier.weight(1f)) {
                     Text(rotina.nome, color = Color.White, fontWeight = FontWeight.SemiBold)
-                    Legenda("${rotina.exercicios.size} exercícios")
+                    val nomes = rotina.exercicios.take(3).mapNotNull { StandardsData.porId(it)?.nome }
+                    if (nomes.isNotEmpty()) {
+                        Legenda(nomes.joinToString(" · "))
+                    }
+                    Legenda("${rotina.exercicios.size} " + Textos.t("exercícios · ", "exercises · ") +
+                        "${rotina.exercicios.size * SERIES_POR_EXERCICIO} " + Textos.t("séries", "sets"))
                 }
-                TextButton(onClick = { onApagar(rotina.id) }) { Text(Textos.t("apagar", "delete"), color = Suave, fontSize = 11.sp) }
+                var menu by remember { mutableStateOf(false) }
+                Box {
+                    TextButton(onClick = { menu = true }) { Text("⋮", color = Suave, fontSize = 18.sp) }
+                    DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                        DropdownMenuItem(text = { Text(Textos.t("Editar", "Edit")) }, onClick = { menu = false; onAbrir(rotina.id) })
+                        DropdownMenuItem(text = { Text(Textos.t("Duplicar", "Duplicate")) }, onClick = { menu = false; onDuplicar(rotina) })
+                        DropdownMenuItem(text = { Text(Textos.t("Reordenar exercícios", "Reorder exercises")) }, onClick = { menu = false; onAbrir(rotina.id) })
+                        DropdownMenuItem(text = { Text(Textos.t("Apagar", "Delete"), color = Color(0xFFFF6B6B)) }, onClick = { menu = false; aApagar = rotina })
+                    }
+                }
             }
         }
     }
@@ -136,7 +173,7 @@ fun EcraRotinaDetalhe(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        TextButton(onClick = onVoltar) { Text(Textos.t("‹  Rotinas", "‹  Routines"), color = Destaque) }
+        TextButton(onClick = onVoltar) { Text(Textos.t("‹  Workouts", "‹  Routines"), color = Destaque) }
         GymCard {
             TituloSeccao("Nome da rotina")
             OutlinedTextField(
@@ -274,7 +311,7 @@ fun EcraTreinoAtivo(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        TextButton(onClick = onVoltar) { Text(Textos.t("‹  Rotina", "‹  Routine"), color = Destaque) }
+        TextButton(onClick = onVoltar) { Text(Textos.t("‹  Workout", "‹  Routine"), color = Destaque) }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(rotina.nome, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Black, modifier = Modifier.weight(1f))
             Text(String.format("%02d:%02d", segundos / 60, segundos % 60), color = Destaque, fontSize = 20.sp, fontWeight = FontWeight.Bold)
