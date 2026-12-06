@@ -1,6 +1,6 @@
 package pt.ipleiria.gymrank.ui
 
-import pt.ipleiria.gymrank.engine.SupinoMundo
+import pt.ipleiria.gymrank.engine.PostoMundial
 import pt.ipleiria.gymrank.engine.Estimados
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.horizontalScroll
@@ -505,8 +505,8 @@ fun EcraExercicio(
             if (item != null) {
                 val paraDez = Math.round(item.melhorUmRM / (1 + 10.0 / 30) / 2.5) * 2.5
                 Legenda("${kgCurto(paraDez)} kg × 10")
-                val posto = if (item.posicao.isOlympia && entry.id == "bench-press")
-                    SupinoMundo.posto(item.melhorUmRM, resumo.perfil.pesoKg) else null
+                val posto = if (item.posicao.isOlympia && PostoMundial.tem(entry.id))
+                    PostoMundial.posto(entry.id, item.melhorUmRM, resumo.perfil.pesoKg) else null
                 Legenda(
                     when {
                         posto != null -> "#${posto.first} " + Textos.t("em Portugal", "in Portugal") +

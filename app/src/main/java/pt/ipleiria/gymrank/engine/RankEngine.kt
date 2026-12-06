@@ -119,18 +119,35 @@ object Estimados {
     fun contem(slug: String) = slug in slugs
 }
 
-object SupinoMundo {
-    private val mundo = listOf(
-        1.0 to 2345849.0, 1.1 to 2207292.0, 1.2 to 2026135.0, 1.3 to 1800394.0,
-        1.4 to 1545741.0, 1.5 to 1279403.0, 1.6 to 1013397.0, 1.7 to 775294.0,
-        1.8 to 573622.0, 1.9 to 414262.0, 2.0 to 296721.0, 2.1 to 206606.0,
-        2.2 to 144919.0, 2.4 to 70987.0,
+object PostoMundial {
+    private val tabelas: Map<String, Pair<List<Pair<Double, Double>>, List<Pair<Double, Double>>>> = mapOf(
+        "bench-press" to (
+            listOf(1.0 to 2345849.0, 1.1 to 2207292.0, 1.2 to 2026135.0, 1.3 to 1800394.0,
+                   1.4 to 1545741.0, 1.5 to 1279403.0, 1.6 to 1013397.0, 1.7 to 775294.0,
+                   1.8 to 573622.0, 1.9 to 414262.0, 2.0 to 296721.0, 2.1 to 206606.0,
+                   2.2 to 144919.0, 2.4 to 70987.0) to
+            listOf(1.2 to 1409.0, 1.4 to 1084.0, 1.6 to 705.0, 1.8 to 399.0,
+                   2.0 to 224.0, 2.2 to 118.0, 2.4 to 60.0, 2.6 to 15.0, 2.8 to 4.0)
+        ),
+        "squat" to (
+            listOf(1.0 to 791655.0, 1.2 to 779358.0, 1.4 to 755057.0, 1.6 to 710241.0,
+                   1.8 to 635722.0, 2.0 to 527424.0, 2.2 to 393112.0, 2.4 to 259919.0,
+                   2.6 to 151388.0, 2.8 to 77603.0, 3.0 to 35151.0, 3.2 to 14120.0) to
+            listOf(1.0 to 1024.0, 1.2 to 1017.0, 1.4 to 1002.0, 1.6 to 974.0,
+                   1.8 to 921.0, 2.0 to 807.0, 2.2 to 642.0, 2.4 to 440.0,
+                   2.6 to 272.0, 2.8 to 146.0, 3.0 to 82.0, 3.2 to 37.0)
+        ),
+        "deadlift" to (
+            listOf(1.0 to 949375.0, 1.2 to 943701.0, 1.4 to 931798.0, 1.6 to 908718.0,
+                   1.8 to 866579.0, 2.0 to 797324.0, 2.2 to 693575.0, 2.4 to 560083.0,
+                   2.6 to 410668.0, 2.8 to 272799.0, 3.0 to 164098.0, 3.2 to 88198.0) to
+            listOf(1.0 to 1176.0, 1.2 to 1172.0, 1.4 to 1167.0, 1.6 to 1159.0,
+                   1.8 to 1145.0, 2.0 to 1099.0, 2.2 to 999.0, 2.4 to 869.0,
+                   2.6 to 686.0, 2.8 to 487.0, 3.0 to 300.0, 3.2 to 183.0)
+        ),
     )
 
-    private val portugal = listOf(
-        1.2 to 1409.0, 1.4 to 1084.0, 1.6 to 705.0, 1.8 to 399.0,
-        2.0 to 224.0, 2.2 to 118.0, 2.4 to 60.0, 2.6 to 15.0, 2.8 to 4.0,
-    )
+    fun tem(chave: String) = tabelas.containsKey(chave)
 
     private fun interpolar(tabela: List<Pair<Double, Double>>, razao: Double): Double {
         if (tabela.isEmpty()) return 0.0
@@ -152,9 +169,10 @@ object SupinoMundo {
         return tabela.last().second
     }
 
-    fun posto(umRM: Double, pesoKg: Double): Pair<Int, Int>? {
+    fun posto(chave: String, umRM: Double, pesoKg: Double): Pair<Int, Int>? {
+        val tabela = tabelas[chave] ?: return null
         if (pesoKg <= 0 || umRM <= 0) return null
         val razao = umRM / pesoKg
-        return interpolar(portugal, razao).roundToInt() to interpolar(mundo, razao).roundToInt()
+        return interpolar(tabela.second, razao).roundToInt() to interpolar(tabela.first, razao).roundToInt()
     }
 }
