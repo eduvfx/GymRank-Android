@@ -1,6 +1,8 @@
 package pt.ipleiria.gymrank.ui
 
+import kotlin.math.roundToInt
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -34,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -53,6 +56,7 @@ import androidx.compose.ui.unit.sp
 import pt.ipleiria.gymrank.data.Serie
 import pt.ipleiria.gymrank.data.EvolucaoDia
 import pt.ipleiria.gymrank.data.RankMusculo
+import pt.ipleiria.gymrank.engine.RankEngine
 import pt.ipleiria.gymrank.engine.Muscle
 import pt.ipleiria.gymrank.data.RankParte
 import pt.ipleiria.gymrank.engine.BodyPart
@@ -143,6 +147,7 @@ fun GraficoEvolucao(pontos: List<EvolucaoDia>) {
         return
     }
     var periodo by rememberSaveable { mutableStateOf("1M") }
+    var escolhido by remember { mutableStateOf<EvolucaoDia?>(null) }
     val agora = System.currentTimeMillis()
     val corte = when (periodo) {
         "1S" -> agora - 7L * 86_400_000
@@ -188,7 +193,21 @@ fun GraficoEvolucao(pontos: List<EvolucaoDia>) {
                     )
                 }
             }
-            Canvas(modifier = Modifier.weight(1f).height(170.dp).padding(start = 4.dp)) {
+            Canvas(
+                modifier = Modifier
+                    .weight(1f)
+                    .height(170.dp)
+                    .padding(start = 4.dp)
+                    .pointerInput(filtrados) {
+                        detectTapGestures { ponto ->
+                            if (filtrados.isNotEmpty()) {
+                                val passoX = size.width.toFloat() / maxOf(1, filtrados.size - 1)
+                                val indice = (ponto.x / passoX).roundToInt().coerceIn(0, filtrados.lastIndex)
+                                escolhido = filtrados[indice]
+                            }
+                        }
+                    },
+            ) {
                 val passo = size.height / intervalo.toFloat()
                 for (nivel in 0..21) {
                     if (nivel < minimo || nivel > maximo) continue
@@ -208,7 +227,26 @@ fun GraficoEvolucao(pontos: List<EvolucaoDia>) {
                     if (indice == 0) caminho.moveTo(x, y) else caminho.lineTo(x, y)
                 }
                 drawPath(caminho, color = Destaque, style = Stroke(width = 3f))
+                escolhido?.let { marcado ->
+                    val indice = filtrados.indexOf(marcado)
+                    if (indice >= 0) {
+                        val x = if (filtrados.size > 1) size.width / (filtrados.size - 1) * indice else 0f
+                        val y = size.height - ((marcado.pontuacao - minimo) * passo).toFloat()
+                        drawCircle(color = Destaque, radius = 4.5f, center = Offset(x, y))
+                    }
+                }
             }
+        }
+
+        escolhido?.let { marcado ->
+            val posicao = RankEngine.posicaoPorPontuacao(marcado.pontuacao)
+            val percentil = RankEngine.percentil(posicao, RankEngine.progressoPorPontuacao(marcado.pontuacao))
+            Text(
+                "${posicao.nome} · top ${RankEngine.percentilTexto(percentil)}%",
+                color = posicao.cor,
+                fontSize = 10.sp,
+                fontWeight = FontWeight.SemiBold,
+            )
         }
     }
 }
