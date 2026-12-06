@@ -199,8 +199,8 @@ fun EcraRotinaDetalhe(
         }
         GymCard {
             TituloSeccao("Exercícios (${escolhidos.size})")
-            escolhidos.forEach { id ->
-                val entry = StandardsData.porId(id) ?: return@forEach
+            escolhidos.forEachIndexed { indice, id ->
+                val entry = StandardsData.porId(id) ?: return@forEachIndexed
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                     Image(
                         painter = painterResource(id = entry.parte.icone),
@@ -209,6 +209,26 @@ fun EcraRotinaDetalhe(
                     )
                     Spacer(Modifier.size(8.dp))
                     Text(entry.nome, color = Color.White, modifier = Modifier.weight(1f))
+                    TextButton(
+                        onClick = {
+                            if (indice > 0) {
+                                val anterior = escolhidos[indice - 1]
+                                escolhidos[indice - 1] = id
+                                escolhidos[indice] = anterior
+                            }
+                        },
+                        enabled = indice > 0,
+                    ) { Text("↑", color = if (indice > 0) Destaque else Suave, fontSize = 15.sp) }
+                    TextButton(
+                        onClick = {
+                            if (indice < escolhidos.lastIndex) {
+                                val seguinte = escolhidos[indice + 1]
+                                escolhidos[indice + 1] = id
+                                escolhidos[indice] = seguinte
+                            }
+                        },
+                        enabled = indice < escolhidos.lastIndex,
+                    ) { Text("↓", color = if (indice < escolhidos.lastIndex) Destaque else Suave, fontSize = 15.sp) }
                     TextButton(onClick = { escolhidos.remove(id) }) { Text("×", color = Suave) }
                 }
             }
