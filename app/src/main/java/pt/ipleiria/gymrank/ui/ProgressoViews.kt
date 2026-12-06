@@ -1,5 +1,6 @@
 package pt.ipleiria.gymrank.ui
 
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.LaunchedEffect
 import pt.ipleiria.gymrank.engine.StandardsData
 import pt.ipleiria.gymrank.data.Perfil
@@ -485,7 +486,14 @@ fun Calendario(
                 if (doDia.isEmpty()) {
                     Legenda("Não há séries guardadas neste dia.")
                 } else {
-                    doDia.take(30).forEach { registo ->
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f, fill = false)
+                            .verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                    doDia.forEach { registo ->
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -512,6 +520,7 @@ fun Calendario(
                                 }
                             }
                         }
+                    }
                     }
                 }
             }
