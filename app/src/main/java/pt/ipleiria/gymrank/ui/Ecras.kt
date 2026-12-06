@@ -490,14 +490,29 @@ fun EcraExercicio(
                     )
                 }
             }
-            Text(
-                item?.posicao?.nome ?: "Sem registos",
-                color = item?.posicao?.cor ?: Suave,
-                fontSize = 26.sp,
-                fontWeight = FontWeight.Black,
-            )
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    item?.posicao?.nome ?: Textos.t("Sem registos", "No records"),
+                    color = item?.posicao?.cor ?: Suave,
+                    fontSize = 26.sp,
+                    fontWeight = FontWeight.Black,
+                )
+                item?.posicao?.let { pos ->
+                    val lp = if (pos.isOlympia) (item.lp ?: 0) else Progresso.lp(item.progresso)
+                    Text(
+                        "$lp LP",
+                        color = Color.White,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier
+                            .background(pos.cor.copy(alpha = 0.35f), RoundedCornerShape(20.dp))
+                            .padding(horizontal = 8.dp, vertical = 3.dp),
+                    )
+                }
+            }
             if (item != null) {
-                Legenda("${"%.1f".format(item.melhorUmRM)} kg de 1RM")
+                val paraDez = Math.round(item.melhorUmRM / (1 + 10.0 / 30) / 2.5) * 2.5
+                Legenda("${kgCurto(paraDez)} kg × 10")
                 Legenda(
                     if (item.posicao.isOlympia) "${item.lp} LP"
                     else "${Progresso.lp(item.progresso)} LP no top ${RankEngine.percentilTexto(RankEngine.percentil(item.posicao, item.progresso))}%",
@@ -538,7 +553,10 @@ fun EcraExercicio(
                 )
                 Spacer(Modifier.weight(1f))
                 Text(
-                    if (!limiares.isEmpty && indice < limiares.cuts.size) "${"%.1f".format(limiares.cuts[indice])} kg" else "—",
+                    if (!limiares.isEmpty && indice < limiares.cuts.size) {
+                        val paraDez = (limiares.cuts[indice] / (1 + 10.0 / 30) / 2.5).let { Math.round(it) * 2.5 }
+                        if (paraDez <= 0.0) "—" else "${kgCurto(paraDez)} kg × 10"
+                    } else "—",
                     color = if (actual) posicao.cor else Suave,
                     fontSize = 11.sp,
                 )
