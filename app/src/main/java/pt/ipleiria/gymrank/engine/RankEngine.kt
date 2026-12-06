@@ -6,7 +6,7 @@ import kotlin.math.round
 
 object RankEngine {
 
-    const val DESCONTO_RANKS = 0.925
+    const val DESCONTO_RANKS = 0.9266
 
     fun fatorIdade(idade: Int): Double = when {
         idade < 18 -> 0.90
