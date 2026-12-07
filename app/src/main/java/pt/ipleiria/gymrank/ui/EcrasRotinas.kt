@@ -209,7 +209,7 @@ fun EcraRotinaDetalhe(
     ) {
         TextButton(onClick = onVoltar) { Text(Textos.t("‹  Workouts", "‹  Routines"), color = Destaque) }
         GymCard {
-            TituloSeccao("Nome da rotina")
+            TituloSeccao(Textos.t("Nome da rotina", "Workout name"))
             OutlinedTextField(
                 value = nome,
                 onValueChange = { nome = it },
@@ -218,7 +218,7 @@ fun EcraRotinaDetalhe(
             )
         }
         GymCard {
-            TituloSeccao("Exercícios (${escolhidos.size})")
+            TituloSeccao(Textos.t("Exercícios (${escolhidos.size})", "Exercises (${escolhidos.size})"))
             escolhidos.forEachIndexed { indice, id ->
                 val entry = StandardsData.porId(id) ?: return@forEachIndexed
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
@@ -258,13 +258,13 @@ fun EcraRotinaDetalhe(
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 TextButton(onClick = { aEscolher = !aEscolher }) { Text(Textos.t("＋ exercício", "＋ exercise"), color = Destaque) }
-                TextButton(onClick = { camara.launch(null) }) { Text("📷  por foto", color = Destaque) }
+                TextButton(onClick = { camara.launch(null) }) { Text("📷  " + Textos.t("por foto", "by photo"), color = Destaque) }
             }
         }
 
         if (sugeridos.isNotEmpty()) {
             GymCard {
-                TituloSeccao("A foto parece ser")
+                TituloSeccao(Textos.t("A foto parece ser", "The photo looks like"))
                 sugeridos.forEach { entry ->
                     Row(
                         modifier = Modifier
@@ -280,7 +280,7 @@ fun EcraRotinaDetalhe(
                         Text(Textos.t("adicionar", "add"), color = Destaque, fontSize = 11.sp)
                     }
                 }
-                Legenda("Classificação offline com o modelo de etiquetas do ML Kit.")
+                Legenda(Textos.t("Classificação offline com o modelo de etiquetas do ML Kit.", "Offline classification with the ML Kit labelling model."))
             }
         }
 
