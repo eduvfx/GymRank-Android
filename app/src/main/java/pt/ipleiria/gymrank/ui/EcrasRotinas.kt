@@ -1,5 +1,10 @@
 package pt.ipleiria.gymrank.ui
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material3.Icon
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.DropdownMenu
@@ -86,6 +91,7 @@ fun EcraRotinas(
     pontuacao: (String) -> Double = { 0.0 },
     onOrdenar: (List<Rotina>) -> Unit = {},
     onComecar: (Rotina) -> Unit = {},
+    onEditar: (Rotina) -> Unit = {},
 ) {
     var aApagar by remember { mutableStateOf<Rotina?>(null) }
 
@@ -111,49 +117,17 @@ fun EcraRotinas(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                "WORKOUTS",
-                color = Destaque,
-                fontSize = 30.sp,
-                fontWeight = FontWeight.Black,
-                letterSpacing = 1.sp,
-                modifier = Modifier.weight(1f),
-            )
-            Box(
-                modifier = Modifier
-                    .size(42.dp)
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(Cartao)
-                    .clickable { onNova() },
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    "${java.time.LocalDate.now().dayOfMonth}",
-                    color = Color.White,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 16.sp,
-                )
-            }
-        }
+        Text(
+            Textos.t("Workouts", "Workouts"),
+            color = Color.White,
+            fontSize = 26.sp,
+            fontWeight = FontWeight.Black,
+        )
 
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Box(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(50))
-                    .background(Destaque.copy(alpha = 0.20f))
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-            ) {
-                Text(
-                    Textos.t("Todos", "All") + " ${rotinas.size}",
-                    color = Destaque,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.SemiBold,
-                )
-            }
             Box(
                 modifier = Modifier
                     .clip(RoundedCornerShape(50))
@@ -180,6 +154,7 @@ fun EcraRotinas(
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(18.dp))
                     .background(Cartao)
+                    .clickable { onAbrir(rotina.id) }
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
@@ -214,18 +189,37 @@ fun EcraRotinas(
                         }
                     }
                     Box {
-                        Text(
-                            "⋮",
-                            color = Suave,
-                            fontSize = 20.sp,
+                        Box(
                             modifier = Modifier
-                                .clickable { menu = true }
-                                .padding(start = 6.dp),
-                        )
+                                .size(32.dp)
+                                .clip(RoundedCornerShape(8.dp))
+                                .clickable { menu = true },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text("⋮", color = Suave, fontSize = 20.sp)
+                        }
                         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                            DropdownMenuItem(text = { Text(Textos.t("Editar", "Edit")) }, onClick = { menu = false; onAbrir(rotina.id) })
-                            DropdownMenuItem(text = { Text(Textos.t("Duplicar", "Duplicate")) }, onClick = { menu = false; onDuplicar(rotina) })
-                            DropdownMenuItem(text = { Text(Textos.t("Apagar", "Delete"), color = Color(0xFFFF6B6B)) }, onClick = { menu = false; aApagar = rotina })
+                            DropdownMenuItem(
+                                text = { Text(Textos.t("Editar", "Edit")) },
+                                leadingIcon = {
+                                    Icon(Icons.Outlined.Edit, contentDescription = null, tint = Color.White)
+                                },
+                                onClick = { menu = false; onEditar(rotina) },
+                            )
+                            DropdownMenuItem(
+                                text = { Text(Textos.t("Duplicar", "Duplicate")) },
+                                leadingIcon = {
+                                    Icon(Icons.Outlined.ContentCopy, contentDescription = null, tint = Color.White)
+                                },
+                                onClick = { menu = false; onDuplicar(rotina) },
+                            )
+                            DropdownMenuItem(
+                                text = { Text(Textos.t("Apagar", "Delete"), color = Color(0xFFFF6B6B)) },
+                                leadingIcon = {
+                                    Icon(Icons.Outlined.Delete, contentDescription = null, tint = Color(0xFFFF6B6B))
+                                },
+                                onClick = { menu = false; aApagar = rotina },
+                            )
                         }
                     }
                 }
