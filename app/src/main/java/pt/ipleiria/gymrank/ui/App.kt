@@ -47,6 +47,7 @@ private sealed class Destino {
     data class Parte(val parte: BodyPart, val musculo: Muscle? = null) : Destino()
     data class Exercicio(val id: String, val volta: Destino? = null) : Destino()
     data class RotinaDetalhe(val rotina: Rotina) : Destino()
+    data class VerRotina(val rotina: Rotina) : Destino()
     data class Treino(val rotina: Rotina) : Destino()
     data object Ranks : Destino()
     data object Galeria : Destino()
@@ -165,6 +166,13 @@ fun GymRankApp() {
                         )
                     }
                     0 -> when (val d = destino) {
+                        is Destino.VerRotina -> EcraWorkoutDetalhe(
+                            rotina = d.rotina,
+                            series = series,
+                            onComecar = { destino = Destino.Treino(d.rotina) },
+                            onEditar = { destino = Destino.RotinaDetalhe(d.rotina) },
+                            onVoltar = { destino = Destino.Nenhum },
+                        )
                         is Destino.RotinaDetalhe -> EcraRotinaDetalhe(
                             rotina = d.rotina,
                             resumo = resumo,
@@ -188,7 +196,7 @@ fun GymRankApp() {
                         else -> EcraRotinas(
                             rotinas = rotinas,
                             onNova = { destino = Destino.RotinaDetalhe(novaRotina()) },
-                            onAbrir = { id -> rotinas.firstOrNull { it.id == id }?.let { destino = Destino.RotinaDetalhe(it) } },
+                            onAbrir = { id -> rotinas.firstOrNull { it.id == id }?.let { destino = Destino.VerRotina(it) } },
                             onApagar = { id ->
                                 rotinas = rotinas.filter { it.id != id }
                                 repositorio.guardarRotinas(rotinas)

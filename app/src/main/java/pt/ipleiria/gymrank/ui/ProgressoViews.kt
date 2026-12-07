@@ -112,7 +112,7 @@ private fun drawableDoMusculoOlympia(musculo: Muscle): Int {
     }
 }
 
-private fun drawableDoMusculo(musculo: Muscle): Int {
+internal fun drawableDoMusculo(musculo: Muscle): Int {
     val nome = "corpo2_" + musculo.name.lowercase()
     return try {
         pt.ipleiria.gymrank.R.drawable::class.java.getField(nome).getInt(null)
