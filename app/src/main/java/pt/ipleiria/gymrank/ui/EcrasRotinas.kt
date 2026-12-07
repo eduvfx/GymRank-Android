@@ -59,6 +59,7 @@ import com.google.mlkit.vision.label.defaults.ImageLabelerOptions
 import kotlinx.coroutines.delay
 import pt.ipleiria.gymrank.data.Perfil
 import pt.ipleiria.gymrank.data.Progresso
+import pt.ipleiria.gymrank.data.Resumo
 import pt.ipleiria.gymrank.data.Rotina
 import pt.ipleiria.gymrank.data.Serie
 import pt.ipleiria.gymrank.engine.RankEngine
@@ -166,6 +167,7 @@ fun EcraRotinas(
 @Composable
 fun EcraRotinaDetalhe(
     rotina: Rotina,
+    resumo: Resumo,
     onGuardar: (Rotina) -> Unit,
     onComecar: () -> Unit,
     onVoltar: () -> Unit,
@@ -186,6 +188,9 @@ fun EcraRotinaDetalhe(
             escolhido = "",
             onEscolher = {},
             onVoltar = { aEscolher = false },
+            rankDo = { e ->
+                resumo.porId(e.id)?.let { r -> r.posicao to r.progresso }
+            },
             multiplos = escolhidos,
             onAlternar = { id ->
                 if (escolhidos.contains(id)) escolhidos.remove(id) else escolhidos.add(id)
