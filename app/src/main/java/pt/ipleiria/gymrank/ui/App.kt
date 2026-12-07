@@ -211,7 +211,7 @@ fun GymRankApp() {
                                 rotinas = rotinas + Rotina(
                                     java.util.UUID.randomUUID().toString(),
                                     original.nome + Textos.t(" (cópia)", " (copy)"),
-                                    original.exercicios,
+                                    original.alvos,
                                 )
                                 repositorio.guardarRotinas(rotinas)
                             },

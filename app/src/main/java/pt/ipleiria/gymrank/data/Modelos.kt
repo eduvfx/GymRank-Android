@@ -20,8 +20,18 @@ data class Serie(
     val pontuacao: Double? = null,
 )
 
+data class AlvoExercicio(
+    val id: String,
+    val series: Int = 3,
+    val reps: Int = 8,
+)
+
 data class Rotina(
     val id: String,
     val nome: String,
-    val exercicios: List<String> = emptyList(),
-)
+    val alvos: List<AlvoExercicio> = emptyList(),
+) {
+    val exercicios: List<String> get() = alvos.map { it.id }
+    val totalSeries: Int get() = alvos.sumOf { it.series }
+    fun alvo(id: String): AlvoExercicio = alvos.firstOrNull { it.id == id } ?: AlvoExercicio(id)
+}

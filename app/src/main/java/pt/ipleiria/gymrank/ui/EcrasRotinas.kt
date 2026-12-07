@@ -59,6 +59,7 @@ import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.label.ImageLabeling
 import com.google.mlkit.vision.label.defaults.ImageLabelerOptions
 import kotlinx.coroutines.delay
+import pt.ipleiria.gymrank.data.AlvoExercicio
 import pt.ipleiria.gymrank.data.Perfil
 import pt.ipleiria.gymrank.data.Progresso
 import pt.ipleiria.gymrank.engine.Muscle
@@ -74,7 +75,6 @@ import pt.ipleiria.gymrank.engine.Popularidade
 import pt.ipleiria.gymrank.engine.StandardsData
 import java.util.UUID
 
-private const val SERIES_POR_EXERCICIO = 3
 
 @Composable
 fun EcraRotinas(
@@ -193,8 +193,8 @@ fun EcraRotinas(
                         )
                         Spacer(Modifier.height(4.dp))
                         Legenda(
-                            "${rotina.exercicios.size} " + Textos.t("exercícios", "exercises") +
-                                " · ${rotina.exercicios.size * SERIES_POR_EXERCICIO} " + Textos.t("séries", "sets"),
+                            "${rotina.alvos.size} " + Textos.t("exercícios", "exercises") +
+                                " · ${rotina.totalSeries} " + Textos.t("séries", "sets"),
                         )
                     }
                     Row(Modifier.padding(end = 2.dp)) {
@@ -251,7 +251,7 @@ fun EcraRotinas(
         if (rotinas.isNotEmpty()) {
             TextButton(
                 onClick = {
-                    onOrdenar(rotinas.map { r -> r.copy(exercicios = r.exercicios.sortedBy { pontuacao(it) }) })
+                    onOrdenar(rotinas.map { r -> r.copy(alvos = r.alvos.sortedBy { pontuacao(it.id) }) })
                 },
                 modifier = Modifier.fillMaxWidth(),
             ) {
@@ -274,7 +274,7 @@ fun EcraRotinaDetalhe(
     onVoltar: () -> Unit,
 ) {
     var nome by rememberSaveable(rotina.id) { mutableStateOf(rotina.nome) }
-    val escolhidos = remember(rotina.id) { mutableStateListOf<String>().apply { addAll(rotina.exercicios) } }
+    val escolhidos = remember(rotina.id) { mutableStateListOf<AlvoExercicio>().apply { addAll(rotina.alvos) } }
     var sugeridos by remember { mutableStateOf<List<pt.ipleiria.gymrank.engine.StandardEntry>>(emptyList()) }
     var aEscolher by remember { mutableStateOf(false) }
     var musculosFiltrados by remember { mutableStateOf(setOf<String>()) }
@@ -292,9 +292,10 @@ fun EcraRotinaDetalhe(
             rankDo = { e ->
                 resumo.porId(e.id)?.let { r -> r.posicao to r.progresso }
             },
-            multiplos = escolhidos,
+            multiplos = escolhidos.map { it.id },
             onAlternar = { id ->
-                if (escolhidos.contains(id)) escolhidos.remove(id) else escolhidos.add(id)
+                val existente = escolhidos.firstOrNull { it.id == id }
+                if (existente != null) escolhidos.remove(existente) else escolhidos.add(AlvoExercicio(id))
             },
             onConcluir = { aEscolher = false },
         )
@@ -347,60 +348,92 @@ fun EcraRotinaDetalhe(
         }
         GymCard {
             TituloSeccao(Textos.t("Exercícios (${escolhidos.size})", "Exercises (${escolhidos.size})"))
-            escolhidos.forEachIndexed { indice, id ->
-                val entry = StandardsData.porId(id) ?: return@forEachIndexed
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                    imagemDoExercicio(entry.id)?.let { recurso ->
-                        Image(
-                            painter = painterResource(id = recurso),
-                            contentDescription = entry.nome,
-                            modifier = Modifier
-                                .size(44.dp)
-                                .clip(RoundedCornerShape(8.dp)),
-                        )
-                    }
-                    Spacer(Modifier.size(8.dp))
-                    Text(entry.nome, color = Color.White, modifier = Modifier.weight(1f))
-                    var menu by remember(id) { mutableStateOf(false) }
-                    Box {
-                        Text(
-                            "⋮",
-                            color = Suave,
-                            fontSize = 18.sp,
-                            modifier = Modifier
-                                .clickable { menu = true }
-                                .padding(start = 6.dp),
-                        )
-                        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                            DropdownMenuItem(
-                                text = { Text(Textos.t("Subir", "Move up")) },
-                                enabled = indice > 0,
-                                onClick = {
-                                    menu = false
-                                    if (indice > 0) {
-                                        val anterior = escolhidos[indice - 1]
-                                        escolhidos[indice - 1] = id
-                                        escolhidos[indice] = anterior
-                                    }
-                                },
-                            )
-                            DropdownMenuItem(
-                                text = { Text(Textos.t("Descer", "Move down")) },
-                                enabled = indice < escolhidos.lastIndex,
-                                onClick = {
-                                    menu = false
-                                    if (indice < escolhidos.lastIndex) {
-                                        val seguinte = escolhidos[indice + 1]
-                                        escolhidos[indice + 1] = id
-                                        escolhidos[indice] = seguinte
-                                    }
-                                },
-                            )
-                            DropdownMenuItem(
-                                text = { Text(Textos.t("Remover", "Remove"), color = Color(0xFFFF6B6B)) },
-                                onClick = { menu = false; escolhidos.remove(id) },
+            escolhidos.forEachIndexed { indice, alvo ->
+                val entry = StandardsData.porId(alvo.id) ?: return@forEachIndexed
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        imagemDoExercicio(entry.id)?.let { recurso ->
+                            Image(
+                                painter = painterResource(id = recurso),
+                                contentDescription = entry.nome,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier
+                                    .size(48.dp)
+                                    .clip(RoundedCornerShape(10.dp)),
                             )
                         }
+                        Spacer(Modifier.size(10.dp))
+                        Text(
+                            entry.nome,
+                            color = Color.White,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.weight(1f),
+                        )
+                        var menu by remember(alvo.id) { mutableStateOf(false) }
+                        Box {
+                            Text(
+                                "⋮",
+                                color = Suave,
+                                fontSize = 18.sp,
+                                modifier = Modifier
+                                    .clickable { menu = true }
+                                    .padding(start = 6.dp),
+                            )
+                            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                                DropdownMenuItem(
+                                    text = { Text(Textos.t("Subir", "Move up")) },
+                                    enabled = indice > 0,
+                                    onClick = {
+                                        menu = false
+                                        if (indice > 0) {
+                                            val anterior = escolhidos[indice - 1]
+                                            escolhidos[indice - 1] = alvo
+                                            escolhidos[indice] = anterior
+                                        }
+                                    },
+                                )
+                                DropdownMenuItem(
+                                    text = { Text(Textos.t("Descer", "Move down")) },
+                                    enabled = indice < escolhidos.lastIndex,
+                                    onClick = {
+                                        menu = false
+                                        if (indice < escolhidos.lastIndex) {
+                                            val seguinte = escolhidos[indice + 1]
+                                            escolhidos[indice + 1] = alvo
+                                            escolhidos[indice] = seguinte
+                                        }
+                                    },
+                                )
+                                DropdownMenuItem(
+                                    text = { Text(Textos.t("Remover", "Remove"), color = Color(0xFFFF6B6B)) },
+                                    onClick = { menu = false; escolhidos.remove(alvo) },
+                                )
+                            }
+                        }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Contador(
+                            rotulo = Textos.t("Séries", "Sets"),
+                            valor = alvo.series,
+                            minimo = 1,
+                            maximo = 10,
+                            onMudar = { escolhidos[indice] = alvo.copy(series = it) },
+                            modifier = Modifier.weight(1f),
+                        )
+                        Contador(
+                            rotulo = "Reps",
+                            valor = alvo.reps,
+                            minimo = 1,
+                            maximo = 30,
+                            onMudar = { escolhidos[indice] = alvo.copy(reps = it) },
+                            modifier = Modifier.weight(1f),
+                        )
                     }
                 }
             }
@@ -418,7 +451,7 @@ fun EcraRotinaDetalhe(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clickable {
-                                if (!escolhidos.contains(entry.id)) escolhidos.add(entry.id)
+                                if (escolhidos.none { it.id == entry.id }) escolhidos.add(AlvoExercicio(entry.id))
                                 sugeridos = emptyList()
                             }
                             .padding(vertical = 6.dp),
@@ -518,7 +551,7 @@ fun EcraTreinoAtivo(
         rotina.exercicios.forEach { id ->
             val entry = StandardsData.porId(id) ?: return@forEach
             var peso by remember(id) { mutableDoubleStateOf(40.0) }
-            var reps by remember(id) { mutableIntStateOf(8) }
+            var reps by remember(id) { mutableIntStateOf(rotina.alvo(id).reps) }
             GymCard {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(entry.nome, color = Color.White, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
@@ -860,7 +893,7 @@ fun EcraWorkoutDetalhe(
                     Spacer(Modifier.size(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text(entry.nome, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                        Legenda("$SERIES_POR_EXERCICIO " + Textos.t("séries", "sets"))
+                        Legenda("${rotina.alvo(id).series} " + Textos.t("séries", "sets"))
                     }
                 }
                 Spacer(Modifier.height(10.dp))
@@ -880,7 +913,7 @@ fun EcraWorkoutDetalhe(
                         )
                     }
                 }
-                for (indice in 0 until SERIES_POR_EXERCICIO) {
+                for (indice in 0 until rotina.alvo(id).series) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -941,5 +974,51 @@ fun EcraWorkoutDetalhe(
                 letterSpacing = 1.sp,
             )
         }
+    }
+}
+
+@Composable
+private fun Contador(
+    rotulo: String,
+    valor: Int,
+    minimo: Int,
+    maximo: Int,
+    onMudar: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier
+            .height(38.dp)
+            .clip(RoundedCornerShape(10.dp))
+            .background(Color(0xFF0F1420))
+            .border(1.dp, Color(0xFF2A3345), RoundedCornerShape(10.dp))
+            .padding(horizontal = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            rotulo,
+            color = Suave,
+            fontSize = 11.sp,
+            modifier = Modifier.weight(1f),
+        )
+        Text(
+            "−",
+            color = if (valor > minimo) Destaque else Suave,
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier
+                .clickable { if (valor > minimo) onMudar(valor - 1) }
+                .padding(horizontal = 8.dp),
+        )
+        Text("$valor", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+        Text(
+            "+",
+            color = if (valor < maximo) Destaque else Suave,
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier
+                .clickable { if (valor < maximo) onMudar(valor + 1) }
+                .padding(horizontal = 8.dp),
+        )
     }
 }
