@@ -180,6 +180,21 @@ fun EcraRotinaDetalhe(
         if (foto != null) sugeridos = classificar(foto)
     }
 
+    if (aEscolher) {
+        EcraSelecaoExercicio(
+            catalogo = Popularidade.ordenar(StandardsData.todos),
+            escolhido = "",
+            onEscolher = {},
+            onVoltar = { aEscolher = false },
+            multiplos = escolhidos,
+            onAlternar = { id ->
+                if (escolhidos.contains(id)) escolhidos.remove(id) else escolhidos.add(id)
+            },
+            onConcluir = { aEscolher = false },
+        )
+        return
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -202,11 +217,15 @@ fun EcraRotinaDetalhe(
             escolhidos.forEachIndexed { indice, id ->
                 val entry = StandardsData.porId(id) ?: return@forEachIndexed
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                    Image(
-                        painter = painterResource(id = entry.parte.icone),
-                        contentDescription = null,
-                        modifier = Modifier.size(22.dp),
-                    )
+                    imagemDoExercicio(entry.id)?.let { recurso ->
+                        Image(
+                            painter = painterResource(id = recurso),
+                            contentDescription = entry.nome,
+                            modifier = Modifier
+                                .size(44.dp)
+                                .clip(RoundedCornerShape(8.dp)),
+                        )
+                    }
                     Spacer(Modifier.size(8.dp))
                     Text(entry.nome, color = Color.White, modifier = Modifier.weight(1f))
                     TextButton(
@@ -257,37 +276,6 @@ fun EcraRotinaDetalhe(
                     }
                 }
                 Legenda("Classificação offline com o modelo de etiquetas do ML Kit.")
-            }
-        }
-
-        if (aEscolher) {
-            FiltroMusculoBarra(
-                selecionados = musculosFiltrados,
-                onMudar = { musculosFiltrados = it },
-                contar = { escolha ->
-                    StandardsData.todos.count { escolha.isEmpty() || it.musculo.name in escolha }
-                },
-            )
-            GymCard {
-                TituloSeccao("Catálogo")
-                Popularidade.ordenar(StandardsData.todos)
-                    .filter { musculosFiltrados.isEmpty() || it.musculo.name in musculosFiltrados }
-                    .forEach { entry ->
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable {
-                                if (!escolhidos.contains(entry.id)) escolhidos.add(entry.id)
-                            }
-                            .padding(vertical = 5.dp),
-                    ) {
-                        Text(
-                            entry.nome,
-                            color = if (escolhidos.contains(entry.id)) Destaque else Color.White,
-                            fontSize = 13.sp,
-                        )
-                    }
-                }
             }
         }
 

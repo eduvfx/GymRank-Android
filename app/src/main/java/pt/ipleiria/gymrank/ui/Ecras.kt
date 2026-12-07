@@ -990,12 +990,15 @@ fun EcraRanks(onVoltar: () -> Unit = {}) {
 
 
 @Composable
-private fun EcraSelecaoExercicio(
+internal fun EcraSelecaoExercicio(
     catalogo: List<StandardEntry>,
     escolhido: String,
     onEscolher: (String) -> Unit,
     onVoltar: () -> Unit,
     rankDo: (StandardEntry) -> Pair<RankPosition, Double>? = { null },
+    multiplos: List<String> = emptyList(),
+    onAlternar: ((String) -> Unit)? = null,
+    onConcluir: (() -> Unit)? = null,
 ) {
     var procura by rememberSaveable { mutableStateOf("") }
     var musculosFiltrados by rememberSaveable { mutableStateOf(setOf<String>()) }
@@ -1013,7 +1016,15 @@ private fun EcraSelecaoExercicio(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Text("‹", color = Destaque, fontSize = 22.sp, modifier = Modifier.clickable { onVoltar() })
-            Text(Textos.t("Escolher exercício", "Choose exercise"), color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Black)
+            Text(
+                if (onAlternar == null) Textos.t("Escolher exercício", "Choose exercise")
+                else Textos.t("Adicionar exercícios (${multiplos.size})", "Add exercises (${multiplos.size})"),
+                color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Black,
+                modifier = Modifier.weight(1f),
+            )
+            if (onConcluir != null) {
+                TextButton(onClick = onConcluir) { Text(Textos.t("Concluir", "Done"), color = Destaque, fontWeight = FontWeight.Bold) }
+            }
         }
 
         OutlinedTextField(
@@ -1037,7 +1048,7 @@ private fun EcraSelecaoExercicio(
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(12.dp))
                         .background(Cartao)
-                        .clickable { onEscolher(entry.id) }
+                        .clickable { if (onAlternar != null) onAlternar(entry.id) else onEscolher(entry.id) }
                         .padding(10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -1049,8 +1060,15 @@ private fun EcraSelecaoExercicio(
                             modifier = Modifier.size(56.dp),
                         )
                     }
+                    if (onAlternar != null && multiplos.contains(entry.id)) {
+                        Text("✓", color = Destaque, fontSize = 16.sp, fontWeight = FontWeight.Black)
+                    }
                     Column(Modifier.weight(1f)) {
-                        Text(entry.nome, color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                        Text(
+                            entry.nome,
+                            color = if (onAlternar != null && multiplos.contains(entry.id)) Destaque else Color.White,
+                            fontWeight = FontWeight.SemiBold, fontSize = 13.sp,
+                        )
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Image(
                                 painter = painterResource(id = drawableDoMusculoIcone(entry.musculo)),
