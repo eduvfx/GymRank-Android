@@ -18,6 +18,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -779,14 +782,14 @@ fun CorpoDoWorkout(musculos: Set<Muscle>, altura: Int = 210) {
         contentAlignment = Alignment.Center,
     ) {
         Image(
-            painter = painterResource(id = pt.ipleiria.gymrank.R.drawable.corpo2_base),
+            painter = painterResource(id = pt.ipleiria.gymrank.R.drawable.corpo2t_base),
             contentDescription = null,
             modifier = Modifier.fillMaxHeight(),
             contentScale = ContentScale.Fit,
         )
         musculos.forEach { musculo ->
             Image(
-                painter = painterResource(id = drawableDoMusculo(musculo)),
+                painter = painterResource(id = drawableDoMusculoFino(musculo)),
                 contentDescription = null,
                 modifier = Modifier.fillMaxHeight(),
                 contentScale = ContentScale.Fit,
@@ -802,142 +805,161 @@ fun EcraWorkoutDetalhe(
     series: List<Serie>,
     onComecar: () -> Unit,
     onEditar: () -> Unit,
+    onApagar: () -> Unit,
     onVoltar: () -> Unit,
 ) {
     var menu by remember { mutableStateOf(false) }
+    var aApagar by remember { mutableStateOf(false) }
     val musculos = remember(rotina.id) {
         rotina.alvos.mapNotNull { StandardsData.porId(it.id)?.musculo }.toSet()
     }
+    val ultimas = remember(series) {
+        series.groupBy { it.exercicioId }.mapValues { grupo -> grupo.value.maxByOrNull { it.data } }
+    }
 
     Column(modifier = Modifier.fillMaxSize()) {
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp),
+        LazyColumn(
+            modifier = Modifier.weight(1f),
+            contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    "‹",
-                    color = Color.White,
-                    fontSize = 24.sp,
-                    modifier = Modifier
-                        .clickable { onVoltar() }
-                        .padding(end = 10.dp),
-                )
-                Text(
-                    rotina.nome,
-                    color = Color.White,
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.weight(1f),
-                )
-                Box {
-                    Box(
+            item {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        "‹",
+                        color = Color.White,
+                        fontSize = 24.sp,
                         modifier = Modifier
-                            .size(32.dp)
-                            .clip(RoundedCornerShape(8.dp))
-                            .clickable { menu = true },
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text("⋮", color = Suave, fontSize = 20.sp)
-                    }
-                    DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                        DropdownMenuItem(
-                            text = { Text(Textos.t("Editar", "Edit")) },
-                            leadingIcon = {
-                                Icon(Icons.Outlined.Edit, contentDescription = null, tint = Color.White)
-                            },
-                            onClick = { menu = false; onEditar() },
-                        )
-                    }
-                }
-            }
-
-            Text(
-                Textos.t("Visão geral", "Overview"),
-                color = Color.White,
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold,
-            )
-            GymCard {
-                if (musculos.isEmpty()) {
-                    Legenda(Textos.t("Adiciona exercícios para ver os músculos.", "Add exercises to see the muscles."))
-                } else {
-                    CorpoDoWorkout(musculos)
-                }
-            }
-
-            Text(
-                Textos.t("Conteúdo do workout", "Workout content"),
-                color = Color.White,
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold,
-            )
-
-            rotina.alvos.forEach { alvo ->
-                val entry = StandardsData.porId(alvo.id) ?: return@forEach
-                val ultima = series.filter { it.exercicioId == alvo.id }.maxByOrNull { it.data }
-                GymCard {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        imagemDoExercicio(alvo.id)?.let { recurso ->
-                            Image(
-                                painter = painterResource(id = recurso),
-                                contentDescription = entry.nome,
-                                contentScale = ContentScale.Crop,
-                                modifier = Modifier
-                                    .size(48.dp)
-                                    .clip(RoundedCornerShape(8.dp)),
-                            )
-                        }
-                        Spacer(Modifier.size(12.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text(entry.nome, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                            Legenda("${alvo.series} " + Textos.t("séries", "sets"))
-                        }
-                    }
-                    Spacer(Modifier.height(10.dp))
-                    Row(Modifier.fillMaxWidth()) {
-                        listOf(
-                            Textos.t("SÉRIE", "SET"),
-                            Textos.t("ANTERIOR", "PREV"),
-                            "KG",
-                            "REPS",
-                        ).forEachIndexed { indice, titulo ->
-                            Text(
-                                titulo,
-                                color = Suave,
-                                fontSize = 9.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                modifier = Modifier.weight(if (indice < 2) 1f else 1.1f),
-                            )
-                        }
-                    }
-                    for (indice in 0 until alvo.series) {
-                        Row(
+                            .clickable { onVoltar() }
+                            .padding(end = 10.dp),
+                    )
+                    Text(
+                        rotina.nome,
+                        color = Color.White,
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Box {
+                        Box(
                             modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 3.dp),
-                            verticalAlignment = Alignment.CenterVertically,
+                                .size(32.dp)
+                                .clip(RoundedCornerShape(8.dp))
+                                .clickable { menu = true },
+                            contentAlignment = Alignment.Center,
                         ) {
-                            Text(
-                                "${indice + 1}",
-                                color = Color.White,
-                                fontSize = 13.sp,
-                                modifier = Modifier.weight(1f),
+                            Text("⋮", color = Suave, fontSize = 20.sp)
+                        }
+                        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                            DropdownMenuItem(
+                                text = { Text(Textos.t("Editar", "Edit")) },
+                                leadingIcon = {
+                                    Icon(Icons.Outlined.Edit, contentDescription = null, tint = Color.White)
+                                },
+                                onClick = { menu = false; onEditar() },
                             )
-                            Text(
-                                if (indice == 0 && ultima != null) {
-                                    ("%.1f".format(ultima.pesoKg)).removeSuffix(".0") + " × " + ultima.reps
-                                } else "—",
-                                color = Suave,
-                                fontSize = 12.sp,
-                                modifier = Modifier.weight(1f),
+                            DropdownMenuItem(
+                                text = { Text(Textos.t("Apagar", "Delete"), color = Color(0xFFFF6B6B)) },
+                                leadingIcon = {
+                                    Icon(Icons.Outlined.Delete, contentDescription = null, tint = Color(0xFFFF6B6B))
+                                },
+                                onClick = { menu = false; aApagar = true },
                             )
-                            CaixaVazia()
-                            Spacer(Modifier.size(8.dp))
-                            CaixaVazia()
+                        }
+                    }
+                }
+            }
+
+            item {
+                Text(
+                    Textos.t("Visão geral", "Overview"),
+                    color = Color.White,
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
+            item {
+                GymCard {
+                    if (musculos.isEmpty()) {
+                        Legenda(Textos.t("Adiciona exercícios para ver os músculos.", "Add exercises to see the muscles."))
+                    } else {
+                        CorpoDoWorkout(musculos)
+                    }
+                }
+            }
+            item {
+                Text(
+                    Textos.t("Conteúdo do workout", "Workout content"),
+                    color = Color.White,
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
+
+            items(rotina.alvos, key = { it.id }) { alvo ->
+                val entry = StandardsData.porId(alvo.id)
+                if (entry != null) {
+                    val ultima = ultimas[alvo.id]
+                    GymCard {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            imagemDoExercicio(alvo.id)?.let { recurso ->
+                                Image(
+                                    painter = painterResource(id = recurso),
+                                    contentDescription = entry.nome,
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier
+                                        .size(48.dp)
+                                        .clip(RoundedCornerShape(8.dp)),
+                                )
+                            }
+                            Spacer(Modifier.size(12.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(entry.nome, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                                Legenda("${alvo.series} " + Textos.t("séries", "sets"))
+                            }
+                        }
+                        Spacer(Modifier.height(10.dp))
+                        Row(Modifier.fillMaxWidth()) {
+                            listOf(
+                                Textos.t("SÉRIE", "SET"),
+                                Textos.t("ANTERIOR", "PREV"),
+                                "KG",
+                                "REPS",
+                            ).forEachIndexed { indice, titulo ->
+                                Text(
+                                    titulo,
+                                    color = Suave,
+                                    fontSize = 9.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    modifier = Modifier.weight(if (indice < 2) 1f else 1.1f),
+                                )
+                            }
+                        }
+                        for (indice in 0 until alvo.series) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 3.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    "${indice + 1}",
+                                    color = Color.White,
+                                    fontSize = 13.sp,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                Text(
+                                    if (indice == 0 && ultima != null) {
+                                        ("%.1f".format(ultima.pesoKg)).removeSuffix(".0") + " × " + ultima.reps
+                                    } else "—",
+                                    color = Suave,
+                                    fontSize = 12.sp,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                CaixaVazia()
+                                Spacer(Modifier.size(8.dp))
+                                CaixaVazia()
+                            }
                         }
                     }
                 }
@@ -967,6 +989,27 @@ fun EcraWorkoutDetalhe(
                 )
             }
         }
+    }
+
+    if (aApagar) {
+        AlertDialog(
+            onDismissRequest = { aApagar = false },
+            title = { Text(Textos.t("Apagar este workout?", "Delete this workout?"), color = Color.White) },
+            text = {
+                Text(
+                    Textos.t("O workout e os registos associados desaparecem.", "The workout and its records are removed."),
+                    color = Color(0xFFC9D0DE),
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = { aApagar = false; onApagar() }) {
+                    Text(Textos.t("Apagar", "Delete"), color = Color(0xFFFF6B6B))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { aApagar = false }) { Text(Textos.t("Cancelar", "Cancel"), color = Destaque) }
+            },
+        )
     }
 }
 
@@ -1028,5 +1071,15 @@ private fun Contador(
                 .clickable { if (valor < maximo) onMudar(valor + 1) }
                 .padding(horizontal = 8.dp),
         )
+    }
+}
+
+private fun drawableDoMusculoFino(musculo: Muscle): Int {
+    return try {
+        pt.ipleiria.gymrank.R.drawable::class.java
+            .getField("corpo2t_" + musculo.name.lowercase())
+            .getInt(null)
+    } catch (erro: Exception) {
+        pt.ipleiria.gymrank.R.drawable.corpo2t_base
     }
 }
