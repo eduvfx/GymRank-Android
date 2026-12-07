@@ -12,7 +12,8 @@ enum class BodyPart(val slug: String, private val pt: String) {
     SHOULDERS("shoulders", "Ombros"),
     ARMS("arms", "Braços"),
     LEGS("legs", "Pernas"),
-    CORE("core", "Abdominais");
+    CORE("core", "Abdominais"),
+    OUTROS("outros", "Outros");
 
     val titulo: String
         get() = Textos.t(
@@ -24,6 +25,7 @@ enum class BodyPart(val slug: String, private val pt: String) {
                 ARMS -> "Arms"
                 LEGS -> "Legs"
                 CORE -> "Core"
+                OUTROS -> "Other"
             },
         )
 
@@ -35,6 +37,7 @@ enum class BodyPart(val slug: String, private val pt: String) {
             ARMS -> R.drawable.parte_arms
             LEGS -> R.drawable.parte_legs
             CORE -> R.drawable.parte_core
+            OUTROS -> R.drawable.parte_outros
         }
 
     companion object {
@@ -63,7 +66,8 @@ enum class Muscle(val grupo: BodyPart, private val pt: String) {
     ADDUCTORS(BodyPart.LEGS, "Adutores"),
     ABDUCTORS(BodyPart.LEGS, "Abdutores"),
     CALVES(BodyPart.LEGS, "Gémeos"),
-    GLUTES(BodyPart.LEGS, "Glúteos");
+    GLUTES(BodyPart.LEGS, "Glúteos"),
+    OUTROS(BodyPart.OUTROS, "Outros");
 
     val titulo: String
         get() = Textos.t(
@@ -89,6 +93,7 @@ enum class Muscle(val grupo: BodyPart, private val pt: String) {
                 ABDUCTORS -> "Abductors"
                 CALVES -> "Calves"
                 GLUTES -> "Glutes"
+                OUTROS -> "Other"
             },
         )
 

@@ -120,7 +120,7 @@ class Resumo(
                 )
             }
 
-            val partes = BodyPart.entries.map { parte ->
+            val partes = BodyPart.entries.filter { it != BodyPart.OUTROS }.map { parte ->
                 val pontos = musculos.filter { it.musculo.grupo == parte }.mapNotNull { it.pontuacao }
                 val meusRanks = musculos.filter { it.musculo.grupo == parte }
                 val lpsParte = meusRanks.mapNotNull { it.lpMedio }

@@ -258,7 +258,7 @@ fun EcraPainel(
 
         var abertos by rememberSaveable { mutableStateOf(setOf<String>()) }
 
-        BodyPart.entries.forEach { parte ->
+        BodyPart.entries.filter { it != BodyPart.OUTROS }.forEach { parte ->
             val info = resumo.partes.first { it.parte == parte }
             val aberto = abertos.contains(parte.name)
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {

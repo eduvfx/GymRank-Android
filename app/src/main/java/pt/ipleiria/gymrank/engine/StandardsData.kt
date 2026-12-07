@@ -86,13 +86,11 @@ object StandardsData {
         StandardEntry("arnold-press", "Arnold Press", BodyPart.SHOULDERS, Muscle.FRONT_DELT, 0.0, 0.237, doubleArrayOf(9.0, 16.0, 24.0, 34.0, 45.0), doubleArrayOf(6.0, 9.0, 12.0, 17.0, 22.0)),
         StandardEntry("barbell-front-raise", "Barbell Front Raise", BodyPart.SHOULDERS, Muscle.FRONT_DELT, 0.0, 0.237, doubleArrayOf(6.0, 17.0, 36.0, 61.0, 91.0), doubleArrayOf(4.0, 10.0, 19.0, 31.0, 44.0)),
         StandardEntry("behind-the-neck-press", "Behind The Neck Press", BodyPart.SHOULDERS, Muscle.FRONT_DELT, 0.0, 0.224, doubleArrayOf(27.0, 43.0, 63.0, 87.0, 113.0), doubleArrayOf(14.0, 23.0, 35.0, 49.0, 65.0)),
-        StandardEntry("cable-external-rotation", "Cable External Rotation", BodyPart.SHOULDERS, Muscle.REAR_DELT, 0.0, 0.219, doubleArrayOf(1.0, 7.0, 21.0, 43.0, 71.0), doubleArrayOf(2.0, 7.0, 15.0, 27.0, 41.0)),
         StandardEntry("cable-lateral-raise", "Cable Lateral Raise", BodyPart.SHOULDERS, Muscle.SIDE_DELT, 0.0, 0.219, doubleArrayOf(3.0, 8.0, 15.0, 26.0, 39.0), doubleArrayOf(2.0, 6.0, 11.0, 18.0, 26.0)),
         StandardEntry("cable-reverse-fly", "Cable Reverse Fly", BodyPart.SHOULDERS, Muscle.REAR_DELT, 0.0, 0.219, doubleArrayOf(2.0, 9.0, 21.0, 38.0, 59.0), doubleArrayOf(3.0, 7.0, 14.0, 22.0, 32.0)),
         StandardEntry("cable-upright-row", "Cable Upright Row", BodyPart.SHOULDERS, Muscle.SIDE_DELT, 0.0, 0.219, doubleArrayOf(21.0, 38.0, 62.0, 92.0, 126.0), doubleArrayOf(10.0, 20.0, 36.0, 55.0, 77.0)),
         StandardEntry("clean-and-press", "Clean and Press", BodyPart.SHOULDERS, Muscle.FRONT_DELT, 0.0, 0.224, doubleArrayOf(33.0, 51.0, 74.0, 101.0, 131.0), doubleArrayOf(15.0, 26.0, 40.0, 57.0, 76.0)),
         StandardEntry("dumbbell-clean-and-press", "Dumbbell Clean And Press", BodyPart.SHOULDERS, Muscle.FRONT_DELT, 0.0, 0.224, doubleArrayOf(9.0, 18.0, 31.0, 46.0, 65.0), doubleArrayOf(7.0, 11.0, 18.0, 25.0, 34.0)),
-        StandardEntry("dumbbell-external-rotation", "Dumbbell External Rotation", BodyPart.SHOULDERS, Muscle.REAR_DELT, 0.0, 0.219, doubleArrayOf(2.0, 7.0, 17.0, 32.0, 51.0), doubleArrayOf(2.0, 5.0, 12.0, 20.0, 31.0)),
         StandardEntry("dumbbell-face-pull", "Dumbbell Face Pull", BodyPart.SHOULDERS, Muscle.REAR_DELT, 0.0, 0.219, doubleArrayOf(4.0, 11.0, 21.0, 36.0, 53.0), doubleArrayOf(3.0, 7.0, 13.0, 21.0, 31.0)),
         StandardEntry("dumbbell-lateral-raise", "Dumbbell Lateral Raise", BodyPart.SHOULDERS, Muscle.SIDE_DELT, 0.0, 0.219, doubleArrayOf(4.0, 9.0, 16.0, 24.0, 34.0), doubleArrayOf(2.0, 5.0, 9.0, 13.0, 19.0)),
         StandardEntry("dumbbell-push-press", "Dumbbell Push Press", BodyPart.SHOULDERS, Muscle.FRONT_DELT, 0.0, 0.224, doubleArrayOf(11.0, 20.0, 32.0, 47.0, 64.0), doubleArrayOf(7.0, 12.0, 17.0, 23.0, 30.0)),
@@ -275,6 +273,8 @@ object StandardsData {
         StandardEntry("machine-seated-crunch", "Machine Seated Crunch", BodyPart.CORE, Muscle.ABS, 0.0, 0.904, doubleArrayOf(26.0, 46.0, 74.0, 107.0, 145.0), doubleArrayOf(14.0, 26.0, 43.0, 65.0, 89.0)),
         StandardEntry("pallof-press", "Pallof Press", BodyPart.CORE, Muscle.OBLIQUES, 0.0, 1.0, doubleArrayOf(7.2, 12.2, 19.4, 28.8, 37.4), doubleArrayOf(3.4, 6.8, 11.6, 18.4, 23.8)),
         StandardEntry("russian-twist", "Russian Twist", BodyPart.CORE, Muscle.OBLIQUES, 0.0, 0.198, doubleArrayOf(4.0, 8.0, 13.0, 19.0, 25.0), doubleArrayOf(2.0, 4.0, 7.0, 11.0, 15.0)),
+        StandardEntry("cable-external-rotation", "Cable External Rotation", BodyPart.OUTROS, Muscle.OUTROS, 0.0, 0.219, doubleArrayOf(1.0, 7.0, 21.0, 43.0, 71.0), doubleArrayOf(2.0, 7.0, 15.0, 27.0, 41.0)),
+        StandardEntry("dumbbell-external-rotation", "Dumbbell External Rotation", BodyPart.OUTROS, Muscle.OUTROS, 0.0, 0.219, doubleArrayOf(2.0, 7.0, 17.0, 32.0, 51.0), doubleArrayOf(2.0, 5.0, 12.0, 20.0, 31.0)),
     )
 
     fun porId(id: String): StandardEntry? = todos.firstOrNull { it.id == id }
