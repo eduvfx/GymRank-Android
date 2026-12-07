@@ -51,6 +51,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.foundation.layout.offset
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.google.mlkit.vision.common.InputImage
@@ -80,6 +82,7 @@ fun EcraRotinas(
     onDuplicar: (Rotina) -> Unit = {},
     pontuacao: (String) -> Double = { 0.0 },
     onOrdenar: (List<Rotina>) -> Unit = {},
+    onComecar: (Rotina) -> Unit = {},
 ) {
     var aApagar by remember { mutableStateOf<Rotina?>(null) }
 
@@ -105,60 +108,155 @@ fun EcraRotinas(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Text(Textos.t("Workouts", "Workouts"), color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Black)
-        Legenda(Textos.t("Um workout é um conjunto de exercícios. Ao começar, acompanhas o treino em tempo real.", "A workout is a set of exercises. Once started, you follow the workout live."))
-        Button(
-            onClick = onNova,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(48.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Destaque),
-        ) { Text(Textos.t("＋  Novo workout", "＋  New routine"), fontWeight = FontWeight.Bold) }
-
-        if (rotinas.isNotEmpty()) {
-            Button(
-                onClick = {
-                    onOrdenar(rotinas.map { r -> r.copy(exercicios = r.exercicios.sortedBy { pontuacao(it) }) })
-                },
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                "WORKOUTS",
+                color = Destaque,
+                fontSize = 30.sp,
+                fontWeight = FontWeight.Black,
+                letterSpacing = 1.sp,
+                modifier = Modifier.weight(1f),
+            )
+            Box(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .height(44.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Cartao),
-            ) { Text(Textos.t("Ordenar exercícios por rank", "Sort exercises by rank"), color = Color.White, fontSize = 13.sp) }
+                    .size(42.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(Cartao)
+                    .clickable { onNova() },
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    "${java.time.LocalDate.now().dayOfMonth}",
+                    color = Color.White,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 16.sp,
+                )
+            }
+        }
+
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(50))
+                    .background(Destaque.copy(alpha = 0.20f))
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+            ) {
+                Text(
+                    Textos.t("Todos", "All") + " ${rotinas.size}",
+                    color = Destaque,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.SemiBold,
+                )
+            }
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(50))
+                    .border(1.dp, Suave.copy(alpha = 0.45f), RoundedCornerShape(50))
+                    .clickable { onNova() }
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+            ) {
+                Text(
+                    "＋  " + Textos.t("Novo workout", "New routine"),
+                    color = Color.White,
+                    fontSize = 13.sp,
+                )
+            }
         }
 
         if (rotinas.isEmpty()) {
-            GymCard { Legenda(Textos.t("Ainda não tens rotinas. Cria uma com os exercícios que costumas fazer.", "No routines yet. Create one with the exercises you usually do.")) }
+            GymCard { Legenda(Textos.t("Ainda não tens workouts. Cria um com os exercícios que costumas fazer.", "No workouts yet. Create one with the exercises you usually do.")) }
         }
+
         rotinas.forEach { rotina ->
-            Row(
+            var menu by remember { mutableStateOf(false) }
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(14.dp))
+                    .clip(RoundedCornerShape(18.dp))
                     .background(Cartao)
-                    .clickable { onAbrir(rotina.id) }
-                    .padding(12.dp),
-                verticalAlignment = Alignment.CenterVertically,
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-                Column(Modifier.weight(1f)) {
-                    Text(rotina.nome, color = Color.White, fontWeight = FontWeight.SemiBold)
-                    val nomes = rotina.exercicios.take(3).mapNotNull { StandardsData.porId(it)?.nome }
-                    if (nomes.isNotEmpty()) {
-                        Legenda(nomes.joinToString(" · "))
+                Row(verticalAlignment = Alignment.Top) {
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            rotina.nome,
+                            color = Color.White,
+                            fontSize = 20.sp,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        Legenda(
+                            "${rotina.exercicios.size} " + Textos.t("exercícios", "exercises") +
+                                " · ${rotina.exercicios.size * SERIES_POR_EXERCICIO} " + Textos.t("séries", "sets"),
+                        )
                     }
-                    Legenda("${rotina.exercicios.size} " + Textos.t("exercícios · ", "exercises · ") +
-                        "${rotina.exercicios.size * SERIES_POR_EXERCICIO} " + Textos.t("séries", "sets"))
-                }
-                var menu by remember { mutableStateOf(false) }
-                Box {
-                    TextButton(onClick = { menu = true }) { Text("⋮", color = Suave, fontSize = 18.sp) }
-                    DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                        DropdownMenuItem(text = { Text(Textos.t("Editar", "Edit")) }, onClick = { menu = false; onAbrir(rotina.id) })
-                        DropdownMenuItem(text = { Text(Textos.t("Duplicar", "Duplicate")) }, onClick = { menu = false; onDuplicar(rotina) })
-                        DropdownMenuItem(text = { Text(Textos.t("Reordenar exercícios", "Reorder exercises")) }, onClick = { menu = false; onAbrir(rotina.id) })
-                        DropdownMenuItem(text = { Text(Textos.t("Apagar", "Delete"), color = Color(0xFFFF6B6B)) }, onClick = { menu = false; aApagar = rotina })
+                    Row(Modifier.padding(end = 2.dp)) {
+                        rotina.exercicios.take(3).forEachIndexed { indice, id ->
+                            imagemDoExercicio(id)?.let { recurso ->
+                                Image(
+                                    painter = painterResource(id = recurso),
+                                    contentDescription = null,
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier
+                                        .offset(x = (-14 * indice).dp)
+                                        .size(46.dp)
+                                        .clip(CircleShape)
+                                        .border(2.dp, Cartao, CircleShape),
+                                )
+                            }
+                        }
+                    }
+                    Box {
+                        Text(
+                            "⋮",
+                            color = Suave,
+                            fontSize = 20.sp,
+                            modifier = Modifier
+                                .clickable { menu = true }
+                                .padding(start = 6.dp),
+                        )
+                        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                            DropdownMenuItem(text = { Text(Textos.t("Editar", "Edit")) }, onClick = { menu = false; onAbrir(rotina.id) })
+                            DropdownMenuItem(text = { Text(Textos.t("Duplicar", "Duplicate")) }, onClick = { menu = false; onDuplicar(rotina) })
+                            DropdownMenuItem(text = { Text(Textos.t("Apagar", "Delete"), color = Color(0xFFFF6B6B)) }, onClick = { menu = false; aApagar = rotina })
+                        }
                     }
                 }
+                Button(
+                    onClick = { onComecar(rotina) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(50.dp),
+                    shape = RoundedCornerShape(26.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Destaque),
+                ) {
+                    Text(
+                        Textos.t("COMEÇAR", "START") + "  ▶",
+                        color = Color(0xFF0B0E14),
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Black,
+                        letterSpacing = 1.sp,
+                    )
+                }
+            }
+        }
+
+        if (rotinas.isNotEmpty()) {
+            TextButton(
+                onClick = {
+                    onOrdenar(rotinas.map { r -> r.copy(exercicios = r.exercicios.sortedBy { pontuacao(it) }) })
+                },
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(
+                    Textos.t("Ordenar exercícios por rank", "Sort exercises by rank"),
+                    color = Suave,
+                    fontSize = 13.sp,
+                )
             }
         }
     }

@@ -194,6 +194,7 @@ fun GymRankApp() {
                                 repositorio.guardarRotinas(rotinas)
                             },
                             pontuacao = { id -> resumo.porId(id)?.pontuacao ?: 0.0 },
+                            onComecar = { r -> destino = Destino.Treino(r) },
                             onOrdenar = { novas ->
                                 rotinas = novas
                                 repositorio.guardarRotinas(rotinas)
