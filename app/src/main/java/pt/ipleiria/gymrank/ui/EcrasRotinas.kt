@@ -308,7 +308,34 @@ fun EcraRotinaDetalhe(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        TextButton(onClick = onVoltar) { Text(Textos.t("‹  Workouts", "‹  Routines"), color = Destaque) }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                "‹",
+                color = Color.White,
+                fontSize = 24.sp,
+                modifier = Modifier
+                    .clickable { onVoltar() }
+                    .padding(end = 10.dp),
+            )
+            Text(
+                Textos.t("Workout", "Workout"),
+                color = Color.White,
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.weight(1f),
+            )
+            Text(
+                "✓",
+                color = Destaque,
+                fontSize = 22.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier
+                    .clickable {
+                        onGuardar(Rotina(rotina.id, nome.ifBlank { "Rotina" }, escolhidos.toList()))
+                    }
+                    .padding(start = 8.dp),
+            )
+        }
         GymCard {
             TituloSeccao(Textos.t("Nome da rotina", "Workout name"))
             OutlinedTextField(
@@ -334,27 +361,47 @@ fun EcraRotinaDetalhe(
                     }
                     Spacer(Modifier.size(8.dp))
                     Text(entry.nome, color = Color.White, modifier = Modifier.weight(1f))
-                    TextButton(
-                        onClick = {
-                            if (indice > 0) {
-                                val anterior = escolhidos[indice - 1]
-                                escolhidos[indice - 1] = id
-                                escolhidos[indice] = anterior
-                            }
-                        },
-                        enabled = indice > 0,
-                    ) { Text("↑", color = if (indice > 0) Destaque else Suave, fontSize = 15.sp) }
-                    TextButton(
-                        onClick = {
-                            if (indice < escolhidos.lastIndex) {
-                                val seguinte = escolhidos[indice + 1]
-                                escolhidos[indice + 1] = id
-                                escolhidos[indice] = seguinte
-                            }
-                        },
-                        enabled = indice < escolhidos.lastIndex,
-                    ) { Text("↓", color = if (indice < escolhidos.lastIndex) Destaque else Suave, fontSize = 15.sp) }
-                    TextButton(onClick = { escolhidos.remove(id) }) { Text("×", color = Suave) }
+                    var menu by remember(id) { mutableStateOf(false) }
+                    Box {
+                        Text(
+                            "⋮",
+                            color = Suave,
+                            fontSize = 18.sp,
+                            modifier = Modifier
+                                .clickable { menu = true }
+                                .padding(start = 6.dp),
+                        )
+                        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                            DropdownMenuItem(
+                                text = { Text(Textos.t("Subir", "Move up")) },
+                                enabled = indice > 0,
+                                onClick = {
+                                    menu = false
+                                    if (indice > 0) {
+                                        val anterior = escolhidos[indice - 1]
+                                        escolhidos[indice - 1] = id
+                                        escolhidos[indice] = anterior
+                                    }
+                                },
+                            )
+                            DropdownMenuItem(
+                                text = { Text(Textos.t("Descer", "Move down")) },
+                                enabled = indice < escolhidos.lastIndex,
+                                onClick = {
+                                    menu = false
+                                    if (indice < escolhidos.lastIndex) {
+                                        val seguinte = escolhidos[indice + 1]
+                                        escolhidos[indice + 1] = id
+                                        escolhidos[indice] = seguinte
+                                    }
+                                },
+                            )
+                            DropdownMenuItem(
+                                text = { Text(Textos.t("Remover", "Remove"), color = Color(0xFFFF6B6B)) },
+                                onClick = { menu = false; escolhidos.remove(id) },
+                            )
+                        }
+                    }
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
