@@ -210,6 +210,7 @@ object StandardsData {
         StandardEntry("goblet-squat", "Goblet Squat", BodyPart.LEGS, Muscle.QUADS, 0.0, 0.221, doubleArrayOf(14.0, 25.0, 40.0, 58.0, 79.0), doubleArrayOf(10.0, 17.0, 26.0, 37.0, 50.0)),
         StandardEntry("good-morning", "Good Morning", BodyPart.LEGS, Muscle.HAMSTRINGS, 0.0, 0.917, doubleArrayOf(27.0, 52.0, 86.0, 129.0, 178.0), doubleArrayOf(16.0, 29.0, 46.0, 68.0, 92.0)),
         StandardEntry("hack-squat", "Hack Squat", BodyPart.LEGS, Muscle.QUADS, 0.0, 0.221, doubleArrayOf(58.0, 99.0, 152.0, 217.0, 289.0), doubleArrayOf(26.0, 53.0, 92.0, 142.0, 200.0)),
+        StandardEntry("hack-squat-calf-raise", "Hack Squat Calf Raise", BodyPart.LEGS, Muscle.CALVES, 0.0, 0.211, doubleArrayOf(67.5, 118.8, 187.1, 270.8, 365.8), doubleArrayOf(38.9, 76.0, 127.3, 192.8, 266.9)),
         StandardEntry("half-squat", "Half Squat", BodyPart.LEGS, Muscle.QUADS, 0.0, 0.221, doubleArrayOf(72.0, 109.0, 154.0, 208.0, 267.0), doubleArrayOf(49.0, 74.0, 105.0, 142.0, 182.0)),
         StandardEntry("hang-clean", "Hang Clean", BodyPart.LEGS, Muscle.GLUTES, 0.0, 0.917, doubleArrayOf(47.0, 65.0, 86.0, 110.0, 136.0), doubleArrayOf(28.0, 39.0, 53.0, 68.0, 85.0)),
         StandardEntry("hang-power-clean", "Hang Power Clean", BodyPart.LEGS, Muscle.GLUTES, 0.0, 0.917, doubleArrayOf(46.0, 63.0, 84.0, 108.0, 134.0), doubleArrayOf(28.0, 39.0, 51.0, 65.0, 81.0)),
