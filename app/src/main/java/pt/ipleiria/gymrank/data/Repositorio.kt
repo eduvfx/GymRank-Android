@@ -97,7 +97,15 @@ class Repositorio(contexto: Context) {
             val listaAlvos = if (alvos != null) {
                 (0 until alvos.length()).map { i ->
                     val a = alvos.getJSONObject(i)
-                    AlvoExercicio(a.getString("id"), a.optInt("series", 3), a.optInt("reps", 8))
+                    val kg = a.optJSONArray("kg")
+                    val rp = a.optJSONArray("repsSerie")
+                    AlvoExercicio(
+                        a.getString("id"),
+                        a.optInt("series", 3),
+                        a.optInt("reps", 8),
+                        if (kg == null) emptyList() else (0 until kg.length()).map { kg.getString(it) },
+                        if (rp == null) emptyList() else (0 until rp.length()).map { rp.getString(it) },
+                    )
                 }
             } else {
                 (0 until exercicios.length()).map { AlvoExercicio(exercicios.getString(it)) }
@@ -114,7 +122,20 @@ class Repositorio(contexto: Context) {
         val lista = JSONArray()
         rotinas.forEach { r ->
             val ex = JSONArray()
-            r.alvos.forEach { ex.put(JSONObject().put("id", it.id).put("series", it.series).put("reps", it.reps)) }
+            r.alvos.forEach { alvo ->
+                val kg = JSONArray()
+                alvo.kgPorSerie.forEach { kg.put(it) }
+                val rp = JSONArray()
+                alvo.repsPorSerie.forEach { rp.put(it) }
+                ex.put(
+                    JSONObject()
+                        .put("id", alvo.id)
+                        .put("series", alvo.series)
+                        .put("reps", alvo.reps)
+                        .put("kg", kg)
+                        .put("repsSerie", rp),
+                )
+            }
             lista.put(JSONObject().put("id", r.id).put("nome", r.nome).put("alvos", ex))
         }
         prefs.edit().putString("rotinas", lista.toString()).apply()

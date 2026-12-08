@@ -27,6 +27,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.zIndex
 import androidx.compose.material.icons.outlined.SwapVert
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -422,24 +424,108 @@ fun EcraRotinaDetalhe(
                             }
                         }
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Contador(
-                            rotulo = Textos.t("Séries", "Sets"),
-                            valor = alvo.series,
-                            minimo = 1,
-                            maximo = 10,
-                            onMudar = { escolhidos[indice] = alvo.copy(series = it) },
+                    Row(Modifier.fillMaxWidth()) {
+                        Text(
+                            Textos.t("SÉRIE", "SET"),
+                            color = Suave,
+                            fontSize = 9.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.width(38.dp),
+                        )
+                        Text(
+                            "KG",
+                            color = Suave,
+                            fontSize = 9.sp,
+                            fontWeight = FontWeight.SemiBold,
                             modifier = Modifier.weight(1f),
                         )
-                        Contador(
-                            rotulo = "Reps",
-                            valor = alvo.reps,
-                            minimo = 1,
-                            maximo = 30,
-                            onMudar = { escolhidos[indice] = alvo.copy(reps = it) },
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            "REPS",
+                            color = Suave,
+                            fontSize = 9.sp,
+                            fontWeight = FontWeight.SemiBold,
                             modifier = Modifier.weight(1f),
                         )
+                        Spacer(Modifier.width(8.dp))
+                        Spacer(Modifier.width(30.dp))
                     }
+                    for (serie in 0 until alvo.series) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .width(34.dp)
+                                    .height(36.dp)
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(Color(0xFF0F1420))
+                                    .border(1.dp, Color(0xFF2A3345), RoundedCornerShape(8.dp)),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Text("${serie + 1}", color = Color.White, fontSize = 13.sp)
+                            }
+                            Spacer(Modifier.width(6.dp))
+                            CampoNumero(
+                                valor = alvo.kg(serie),
+                                dica = "—",
+                                modifier = Modifier.weight(1f),
+                                onMudar = { texto ->
+                                    val lista = alvo.kgPorSerie.toMutableList()
+                                    while (lista.size <= serie) lista.add("")
+                                    lista[serie] = texto
+                                    escolhidos[indice] = alvo.copy(kgPorSerie = lista)
+                                },
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            CampoNumero(
+                                valor = alvo.repsDaSerie(serie),
+                                dica = "${alvo.reps}",
+                                modifier = Modifier.weight(1f),
+                                onMudar = { texto ->
+                                    val lista = alvo.repsPorSerie.toMutableList()
+                                    while (lista.size <= serie) lista.add("")
+                                    lista[serie] = texto
+                                    escolhidos[indice] = alvo.copy(repsPorSerie = lista)
+                                },
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Box(
+                                modifier = Modifier
+                                    .size(30.dp)
+                                    .clip(CircleShape)
+                                    .background(Color(0xFFE5484D))
+                                    .clickable {
+                                        escolhidos[indice] = alvo.copy(
+                                            series = (alvo.series - 1).coerceAtLeast(1),
+                                        )
+                                    },
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Text("−", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                            }
+                        }
+                    }
+                    Text(
+                        "＋ " + Textos.t("ADICIONAR SÉRIE", "ADD SET"),
+                        color = Destaque,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 8.dp)
+                            .clickable {
+                                val lista = alvo.kgPorSerie.toMutableList()
+                                while (lista.size < alvo.series) lista.add("")
+                                escolhidos[indice] = alvo.copy(
+                                    series = (alvo.series + 1).coerceAtMost(10),
+                                    kgPorSerie = lista,
+                                )
+                            },
+                    )
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1097,10 +1183,14 @@ fun EcraReordenarExercicios(
     onFechar: () -> Unit,
 ) {
     val lista = remember { mutableStateListOf<AlvoExercicio>().apply { addAll(iniciais) } }
-    var arrastando by remember { mutableStateOf<Int?>(null) }
+    var indiceArrastado by remember { mutableStateOf<Int?>(null) }
     var deslocamento by remember { mutableFloatStateOf(0f) }
     val densidade = LocalDensity.current
     val alturaLinha = with(densidade) { 76.dp.toPx() }
+
+    val alvo = indiceArrastado?.let { origem ->
+        (origem + Math.round(deslocamento / alturaLinha)).coerceIn(0, lista.lastIndex)
+    }
 
     Column(
         modifier = Modifier
@@ -1127,22 +1217,29 @@ fun EcraReordenarExercicios(
         Spacer(Modifier.height(18.dp))
 
         Column(Modifier.weight(1f)) {
-            lista.forEachIndexed { indice, alvo ->
-                val entry = StandardsData.porId(alvo.id)
-                val aArrastar = arrastando == indice
+            lista.forEachIndexed { indice, alvoItem ->
+                val entry = StandardsData.porId(alvoItem.id)
+                val arrastado = indiceArrastado == indice
+                val desvio = when {
+                    indiceArrastado == null -> 0f
+                    arrastado -> deslocamento
+                    indiceArrastado!! < indice && indice <= (alvo ?: indice) -> -alturaLinha
+                    indiceArrastado!! > indice && indice >= (alvo ?: indice) -> alturaLinha
+                    else -> 0f
+                }
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(bottom = 10.dp)
-                        .offset(y = if (aArrastar) with(densidade) { deslocamento.toDp() } else 0.dp)
-                        .zIndex(if (aArrastar) 1f else 0f)
+                        .offset(y = with(densidade) { desvio.toDp() })
+                        .zIndex(if (arrastado) 1f else 0f)
                         .clip(RoundedCornerShape(16.dp))
-                        .background(Cartao)
+                        .background(if (arrastado) Cartao2 else Cartao)
                         .height(66.dp)
                         .padding(horizontal = 14.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    imagemDoExercicio(alvo.id)?.let { recurso ->
+                    imagemDoExercicio(alvoItem.id)?.let { recurso ->
                         Image(
                             painter = painterResource(id = recurso),
                             contentDescription = entry?.nome,
@@ -1154,7 +1251,7 @@ fun EcraReordenarExercicios(
                     }
                     Spacer(Modifier.size(12.dp))
                     Text(
-                        entry?.nome ?: alvo.id,
+                        entry?.nome ?: alvoItem.id,
                         color = Color.White,
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Medium,
@@ -1163,26 +1260,29 @@ fun EcraReordenarExercicios(
                     Box(
                         modifier = Modifier
                             .size(40.dp)
-                            .pointerInput(alvo.id) {
+                            .pointerInput(indice) {
                                 detectDragGestures(
-                                    onDragStart = { arrastando = indice },
-                                    onDragEnd = { arrastando = null; deslocamento = 0f },
-                                    onDragCancel = { arrastando = null; deslocamento = 0f },
+                                    onDragStart = {
+                                        indiceArrastado = indice
+                                        deslocamento = 0f
+                                    },
+                                    onDragEnd = {
+                                        val origem = indiceArrastado
+                                        val destino = alvo
+                                        if (origem != null && destino != null && origem != destino) {
+                                            val item = lista.removeAt(origem)
+                                            lista.add(destino, item)
+                                        }
+                                        indiceArrastado = null
+                                        deslocamento = 0f
+                                    },
+                                    onDragCancel = {
+                                        indiceArrastado = null
+                                        deslocamento = 0f
+                                    },
                                 ) { mudanca, arrasto ->
                                     mudanca.consume()
                                     deslocamento += arrasto.y
-                                    val actual = lista.indexOf(alvo)
-                                    if (deslocamento > alturaLinha / 2 && actual < lista.lastIndex) {
-                                        lista.removeAt(actual)
-                                        lista.add(actual + 1, alvo)
-                                        deslocamento -= alturaLinha
-                                        arrastando = actual + 1
-                                    } else if (deslocamento < -alturaLinha / 2 && actual > 0) {
-                                        lista.removeAt(actual)
-                                        lista.add(actual - 1, alvo)
-                                        deslocamento += alturaLinha
-                                        arrastando = actual - 1
-                                    }
                                 }
                             },
                         contentAlignment = Alignment.Center,
@@ -1206,9 +1306,8 @@ fun EcraReordenarExercicios(
             onClick = { onGuardar(lista.toList()) },
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(top = 12.dp)
-                .height(52.dp)
-                .padding(horizontal = 40.dp),
+                .padding(top = 12.dp, start = 40.dp, end = 40.dp)
+                .height(52.dp),
             shape = RoundedCornerShape(26.dp),
             colors = ButtonDefaults.buttonColors(containerColor = Destaque),
         ) {
@@ -1220,4 +1319,36 @@ fun EcraReordenarExercicios(
             )
         }
     }
+}
+
+@Composable
+private fun CampoNumero(
+    valor: String,
+    dica: String,
+    modifier: Modifier = Modifier,
+    onMudar: (String) -> Unit,
+) {
+    BasicTextField(
+        value = valor,
+        onValueChange = onMudar,
+        singleLine = true,
+        textStyle = TextStyle(color = Color.White, fontSize = 13.sp, textAlign = TextAlign.Center),
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        modifier = modifier,
+        decorationBox = { interno ->
+            Box(
+                modifier = Modifier
+                    .height(36.dp)
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(Color(0xFF0F1420))
+                    .border(1.dp, Color(0xFF2A3345), RoundedCornerShape(8.dp)),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (valor.isEmpty()) {
+                    Text(dica, color = Suave, fontSize = 13.sp)
+                }
+                interno()
+            }
+        },
+    )
 }

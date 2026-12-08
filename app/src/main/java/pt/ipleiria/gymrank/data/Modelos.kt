@@ -24,7 +24,12 @@ data class AlvoExercicio(
     val id: String,
     val series: Int = 3,
     val reps: Int = 8,
-)
+    val kgPorSerie: List<String> = emptyList(),
+    val repsPorSerie: List<String> = emptyList(),
+) {
+    fun kg(indice: Int): String = kgPorSerie.getOrNull(indice) ?: ""
+    fun repsDaSerie(indice: Int): String = repsPorSerie.getOrNull(indice) ?: reps.toString()
+}
 
 data class Rotina(
     val id: String,
