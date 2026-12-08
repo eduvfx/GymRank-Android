@@ -172,6 +172,7 @@ fun GymRankApp() {
                             resumo = resumo,
                             onComecar = { destino = Destino.Treino(d.rotina) },
                             onEditar = { destino = Destino.RotinaDetalhe(d.rotina, Destino.VerRotina(d.rotina)) },
+                            onExercicio = { id -> destino = Destino.Exercicio(id, d) },
                             onApagar = {
                                 rotinas = rotinas.filter { it.id != d.rotina.id }
                                 repositorio.guardarRotinas(rotinas)
@@ -190,6 +191,7 @@ fun GymRankApp() {
                             },
                             onComecar = { destino = Destino.Treino(d.rotina) },
                             onVoltar = { destino = d.volta ?: Destino.Nenhum },
+                            onExercicio = { id -> destino = Destino.Exercicio(id, d) },
                         )
                         is Destino.Treino -> EcraTreinoAtivo(
                             rotina = d.rotina,

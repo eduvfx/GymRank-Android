@@ -1112,3 +1112,12 @@ internal fun chipFiltro(texto: String, ativo: Boolean, acao: () -> Unit) {
 }
 
 fun kgCurto(v: Double): String = if (v % 1.0 == 0.0) v.toInt().toString() else "%.1f".format(v)
+
+internal fun imagemDoExercicioMini(id: String): Int? {
+    val nome = "ex_t_" + id.replace('-', '_') + "_inicio"
+    return try {
+        pt.ipleiria.gymrank.R.drawable::class.java.getField(nome).getInt(null)
+    } catch (erro: Exception) {
+        imagemDoExercicio(id)
+    }
+}

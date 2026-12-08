@@ -86,6 +86,7 @@ import pt.ipleiria.gymrank.data.Progresso
 import pt.ipleiria.gymrank.engine.Muscle
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.ui.graphics.ColorFilter
+import pt.ipleiria.gymrank.data.RankExercicio
 import pt.ipleiria.gymrank.data.Resumo
 import pt.ipleiria.gymrank.data.Rotina
 import pt.ipleiria.gymrank.data.Serie
@@ -191,7 +192,7 @@ fun EcraRotinas(
                     }
                     Row(Modifier.padding(end = 2.dp)) {
                         rotina.exercicios.take(3).forEachIndexed { indice, id ->
-                            imagemDoExercicio(id)?.let { recurso ->
+                            imagemDoExercicioMini(id)?.let { recurso ->
                                 Image(
                                     painter = painterResource(id = recurso),
                                     contentDescription = null,
@@ -281,12 +282,14 @@ fun EcraRotinaDetalhe(
     rotina: Rotina,
     resumo: Resumo,
     series: List<Serie>,
+    onExercicio: (String) -> Unit = {},
     onGuardar: (Rotina) -> Unit,
     onComecar: () -> Unit,
     onVoltar: () -> Unit,
 ) {
     var nome by rememberSaveable(rotina.id) { mutableStateOf(rotina.nome) }
     val escolhidos = remember(rotina.id) { mutableStateListOf<AlvoExercicio>().apply { addAll(rotina.alvos) } }
+    val recordes = remember(series) { recordesPorExercicio(series) }
     var sugeridos by remember { mutableStateOf<List<pt.ipleiria.gymrank.engine.StandardEntry>>(emptyList()) }
     var aEscolher by remember { mutableStateOf(false) }
     var aReordenar by remember { mutableStateOf(false) }
@@ -382,8 +385,11 @@ fun EcraRotinaDetalhe(
                         .padding(vertical = 6.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        imagemDoExercicio(entry.id)?.let { recurso ->
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.clickable { onExercicio(alvo.id) },
+                    ) {
+                        imagemDoExercicioMini(entry.id)?.let { recurso ->
                             Image(
                                 painter = painterResource(id = recurso),
                                 contentDescription = entry.nome,
@@ -401,7 +407,7 @@ fun EcraRotinaDetalhe(
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.SemiBold,
                             )
-                            linhaDeRecorde(series, resumo, alvo.id)
+                            linhaDeRecorde(recordes[alvo.id], resumo.porId(alvo.id))
                         }
                         var menu by remember(alvo.id) { mutableStateOf(false) }
                         Box {
@@ -952,15 +958,16 @@ fun EcraWorkoutDetalhe(
     onEditar: () -> Unit,
     onApagar: () -> Unit,
     onVoltar: () -> Unit,
+    onExercicio: (String) -> Unit = {},
 ) {
     var menu by remember { mutableStateOf(false) }
     var aApagar by remember { mutableStateOf(false) }
     val musculos = remember(rotina.id) {
         rotina.alvos.mapNotNull { StandardsData.porId(it.id)?.musculo }.toSet()
     }
+    val recordes = remember(series) { recordesPorExercicio(series) }
     val anteriores = remember(series, rotina.id) {
-        series.mapNotNull { it.exercicioId.takeIf { _ -> true } }.distinct()
-            .associateWith { id -> anterioresDoExercicio(series, id, rotina.id, 10) }
+        rotina.alvos.associate { it.id to anterioresDoExercicio(series, it.id, rotina.id, it.series) }
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
@@ -1053,8 +1060,11 @@ fun EcraWorkoutDetalhe(
                 if (entry != null) {
                     val anterioresDoAlvo = anteriores[alvo.id].orEmpty()
                     GymCard {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            imagemDoExercicio(alvo.id)?.let { recurso ->
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.clickable { onExercicio(alvo.id) },
+                        ) {
+                            imagemDoExercicioMini(alvo.id)?.let { recurso ->
                                 Image(
                                     painter = painterResource(id = recurso),
                                     contentDescription = entry.nome,
@@ -1068,7 +1078,7 @@ fun EcraWorkoutDetalhe(
                             Column(Modifier.weight(1f)) {
                                 Text(entry.nome, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                                 Legenda("${alvo.series} " + Textos.t("séries", "sets"))
-                                linhaDeRecorde(series, resumo, alvo.id)
+                                linhaDeRecorde(recordes[alvo.id], resumo.porId(alvo.id))
                             }
                         }
                         Spacer(Modifier.height(10.dp))
@@ -1319,7 +1329,7 @@ fun EcraReordenarExercicios(
                         .padding(horizontal = 14.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    imagemDoExercicio(alvoItem.id)?.let { recurso ->
+                    imagemDoExercicioMini(alvoItem.id)?.let { recurso ->
                         Image(
                             painter = painterResource(id = recurso),
                             contentDescription = entry?.nome,
@@ -1446,6 +1456,12 @@ internal fun anterioresDoExercicio(
     return doDia.takeLast(kotlin.math.max(1, total))
 }
 
+internal fun recordesPorExercicio(series: List<Serie>): Map<String, Pair<Serie, Double>> =
+    series.groupBy { it.exercicioId }.mapValues { (_, lista) ->
+        val melhor = lista.maxByOrNull { RankEngine.umRM(it.pesoKg, it.reps) }
+        melhor?.let { it to RankEngine.umRM(it.pesoKg, it.reps) }
+    }.filterValues { it != null }.mapValues { it.value!! }
+
 internal fun recordeDoExercicio(series: List<Serie>, exercicioId: String): Pair<Serie, Double>? {
     val minhas = series.filter { it.exercicioId == exercicioId }
     val melhor = minhas.maxByOrNull { RankEngine.umRM(it.pesoKg, it.reps) } ?: return null
@@ -1467,10 +1483,9 @@ private fun PaddingBox(conteudo: @Composable () -> Unit) {
 }
 
 @Composable
-private fun linhaDeRecorde(series: List<Serie>, resumo: Resumo, exercicioId: String) {
-    val recorde = recordeDoExercicio(series, exercicioId) ?: return
+private fun linhaDeRecorde(recorde: Pair<Serie, Double>?, item: RankExercicio?) {
+    if (recorde == null) return
     val (serie, umRM) = recorde
-    val item = resumo.porId(exercicioId)
     val posicao = item?.posicao
     val rank = item?.lp?.let { lp -> posicao?.nome + " · " + lp + " LP" }
     val estilo = when {
