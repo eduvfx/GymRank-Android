@@ -276,6 +276,7 @@ fun EcraRotinas(
 fun EcraRotinaDetalhe(
     rotina: Rotina,
     resumo: Resumo,
+    series: List<Serie>,
     onGuardar: (Rotina) -> Unit,
     onComecar: () -> Unit,
     onVoltar: () -> Unit,
@@ -424,6 +425,9 @@ fun EcraRotinaDetalhe(
                             }
                         }
                     }
+                    val anteriores = series.filter { it.exercicioId == alvo.id }
+                        .sortedBy { it.data }
+                        .takeLast(alvo.series)
                     Row(Modifier.fillMaxWidth()) {
                         Text(
                             Textos.t("SÉRIE", "SET"),
@@ -432,6 +436,14 @@ fun EcraRotinaDetalhe(
                             fontWeight = FontWeight.SemiBold,
                             modifier = Modifier.width(38.dp),
                         )
+                        Text(
+                            Textos.t("ANTERIOR", "PREV"),
+                            color = Suave,
+                            fontSize = 9.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.weight(1.1f),
+                        )
+                        Spacer(Modifier.width(8.dp))
                         Text(
                             "KG",
                             color = Suave,
@@ -469,6 +481,21 @@ fun EcraRotinaDetalhe(
                                 Text("${serie + 1}", color = Color.White, fontSize = 13.sp)
                             }
                             Spacer(Modifier.width(6.dp))
+                            val anterior = anteriores.getOrNull(serie)
+                            Box(
+                                modifier = Modifier
+                                    .weight(1.1f)
+                                    .height(36.dp)
+                                    .padding(end = 6.dp),
+                                contentAlignment = Alignment.CenterStart,
+                            ) {
+                                Text(
+                                    if (anterior == null) "—"
+                                    else ("%.1f".format(anterior.pesoKg)).removeSuffix(".0") + " × " + anterior.reps,
+                                    color = Suave,
+                                    fontSize = 12.sp,
+                                )
+                            }
                             CampoNumero(
                                 valor = alvo.kg(serie),
                                 dica = "—",

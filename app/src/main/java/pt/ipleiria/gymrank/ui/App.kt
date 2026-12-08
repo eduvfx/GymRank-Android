@@ -181,6 +181,7 @@ fun GymRankApp() {
                         is Destino.RotinaDetalhe -> EcraRotinaDetalhe(
                             rotina = d.rotina,
                             resumo = resumo,
+                            series = series,
                             onGuardar = { actualizada ->
                                 rotinas = rotinas.filter { it.id != actualizada.id } + actualizada
                                 repositorio.guardarRotinas(rotinas)
