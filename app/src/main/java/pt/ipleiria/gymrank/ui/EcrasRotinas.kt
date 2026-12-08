@@ -21,6 +21,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.zIndex
+import androidx.compose.material.icons.outlined.SwapVert
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -276,10 +282,24 @@ fun EcraRotinaDetalhe(
     val escolhidos = remember(rotina.id) { mutableStateListOf<AlvoExercicio>().apply { addAll(rotina.alvos) } }
     var sugeridos by remember { mutableStateOf<List<pt.ipleiria.gymrank.engine.StandardEntry>>(emptyList()) }
     var aEscolher by remember { mutableStateOf(false) }
+    var aReordenar by remember { mutableStateOf(false) }
     var musculosFiltrados by remember { mutableStateOf(setOf<String>()) }
 
     val camara = rememberLauncherForActivityResult(ActivityResultContracts.TakePicturePreview()) { foto ->
         if (foto != null) sugeridos = classificar(foto)
+    }
+
+    if (aReordenar) {
+        EcraReordenarExercicios(
+            iniciais = escolhidos.toList(),
+            onGuardar = { novos ->
+                escolhidos.clear()
+                escolhidos.addAll(novos)
+                aReordenar = false
+            },
+            onFechar = { aReordenar = false },
+        )
+        return
     }
 
     if (aEscolher) {
@@ -386,31 +406,17 @@ fun EcraRotinaDetalhe(
                             )
                             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                                 DropdownMenuItem(
-                                    text = { Text(Textos.t("Subir", "Move up")) },
-                                    enabled = indice > 0,
-                                    onClick = {
-                                        menu = false
-                                        if (indice > 0) {
-                                            val anterior = escolhidos[indice - 1]
-                                            escolhidos[indice - 1] = alvo
-                                            escolhidos[indice] = anterior
-                                        }
+                                    text = { Text(Textos.t("Reordenar", "Reorder")) },
+                                    leadingIcon = {
+                                        Icon(Icons.Outlined.SwapVert, contentDescription = null, tint = Color.White)
                                     },
-                                )
-                                DropdownMenuItem(
-                                    text = { Text(Textos.t("Descer", "Move down")) },
-                                    enabled = indice < escolhidos.lastIndex,
-                                    onClick = {
-                                        menu = false
-                                        if (indice < escolhidos.lastIndex) {
-                                            val seguinte = escolhidos[indice + 1]
-                                            escolhidos[indice + 1] = alvo
-                                            escolhidos[indice] = seguinte
-                                        }
-                                    },
+                                    onClick = { menu = false; aReordenar = true },
                                 )
                                 DropdownMenuItem(
                                     text = { Text(Textos.t("Remover", "Remove"), color = Color(0xFFFF6B6B)) },
+                                    leadingIcon = {
+                                        Icon(Icons.Outlined.Delete, contentDescription = null, tint = Color(0xFFFF6B6B))
+                                    },
                                     onClick = { menu = false; escolhidos.remove(alvo) },
                                 )
                             }
@@ -1081,5 +1087,137 @@ private fun drawableDoMusculoFino(musculo: Muscle): Int {
             .getInt(null)
     } catch (erro: Exception) {
         pt.ipleiria.gymrank.R.drawable.corpo2t_base
+    }
+}
+
+@Composable
+fun EcraReordenarExercicios(
+    iniciais: List<AlvoExercicio>,
+    onGuardar: (List<AlvoExercicio>) -> Unit,
+    onFechar: () -> Unit,
+) {
+    val lista = remember { mutableStateListOf<AlvoExercicio>().apply { addAll(iniciais) } }
+    var arrastando by remember { mutableStateOf<Int?>(null) }
+    var deslocamento by remember { mutableFloatStateOf(0f) }
+    val densidade = LocalDensity.current
+    val alturaLinha = with(densidade) { 76.dp.toPx() }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                "✕",
+                color = Color.White,
+                fontSize = 20.sp,
+                modifier = Modifier
+                    .clickable { onFechar() }
+                    .padding(end = 14.dp),
+            )
+            Text(
+                Textos.t("Reordenar exercícios", "Reorder Exercises"),
+                color = Color.White,
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold,
+            )
+        }
+
+        Spacer(Modifier.height(18.dp))
+
+        Column(Modifier.weight(1f)) {
+            lista.forEachIndexed { indice, alvo ->
+                val entry = StandardsData.porId(alvo.id)
+                val aArrastar = arrastando == indice
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 10.dp)
+                        .offset(y = if (aArrastar) with(densidade) { deslocamento.toDp() } else 0.dp)
+                        .zIndex(if (aArrastar) 1f else 0f)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(Cartao)
+                        .height(66.dp)
+                        .padding(horizontal = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    imagemDoExercicio(alvo.id)?.let { recurso ->
+                        Image(
+                            painter = painterResource(id = recurso),
+                            contentDescription = entry?.nome,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .size(44.dp)
+                                .clip(RoundedCornerShape(8.dp)),
+                        )
+                    }
+                    Spacer(Modifier.size(12.dp))
+                    Text(
+                        entry?.nome ?: alvo.id,
+                        color = Color.White,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Medium,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Box(
+                        modifier = Modifier
+                            .size(40.dp)
+                            .pointerInput(alvo.id) {
+                                detectDragGestures(
+                                    onDragStart = { arrastando = indice },
+                                    onDragEnd = { arrastando = null; deslocamento = 0f },
+                                    onDragCancel = { arrastando = null; deslocamento = 0f },
+                                ) { mudanca, arrasto ->
+                                    mudanca.consume()
+                                    deslocamento += arrasto.y
+                                    val actual = lista.indexOf(alvo)
+                                    if (deslocamento > alturaLinha / 2 && actual < lista.lastIndex) {
+                                        lista.removeAt(actual)
+                                        lista.add(actual + 1, alvo)
+                                        deslocamento -= alturaLinha
+                                        arrastando = actual + 1
+                                    } else if (deslocamento < -alturaLinha / 2 && actual > 0) {
+                                        lista.removeAt(actual)
+                                        lista.add(actual - 1, alvo)
+                                        deslocamento += alturaLinha
+                                        arrastando = actual - 1
+                                    }
+                                }
+                            },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            repeat(3) {
+                                Box(
+                                    modifier = Modifier
+                                        .width(18.dp)
+                                        .height(2.dp)
+                                        .background(Suave),
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        Button(
+            onClick = { onGuardar(lista.toList()) },
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 12.dp)
+                .height(52.dp)
+                .padding(horizontal = 40.dp),
+            shape = RoundedCornerShape(26.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = Destaque),
+        ) {
+            Text(
+                Textos.t("Guardar", "Save"),
+                color = Color(0xFF0B0E14),
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold,
+            )
+        }
     }
 }
