@@ -32,6 +32,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -1467,18 +1468,28 @@ private fun linhaDeRecorde(series: List<Serie>, resumo: Resumo, exercicioId: Str
     val rank = resumo.porId(exercicioId)?.let { item ->
         item.posicao.nome + " · " + Progresso.lp(item.progresso) + " LP"
     }
+    val posicao = resumo.porId(exercicioId)?.posicao
+    val estilo = when {
+        posicao == null -> TextStyle(color = Color(0xFFF0B429))
+        posicao.isOlympia -> TextStyle(
+            brush = Brush.linearGradient(
+                listOf(Color(0xFFB2A0FF), Color(0xFF6C8FE6), Color(0xFFF2F4F8)),
+            ),
+        )
+        else -> TextStyle(color = posicao.cor)
+    }
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
             ("%.1f".format(serie.pesoKg)).removeSuffix(".0") + " × " + serie.reps +
                 "  ·  " + ("%.1f".format(umRM)).removeSuffix(".0") + " kg",
-            color = Color(0xFFF0B429),
+            style = estilo,
             fontSize = 10.sp,
             fontWeight = FontWeight.SemiBold,
         )
         if (rank != null) {
             Text(
                 "   " + rank,
-                color = Suave,
+                style = estilo,
                 fontSize = 10.sp,
                 fontWeight = FontWeight.SemiBold,
             )
