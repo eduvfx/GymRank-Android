@@ -1392,8 +1392,13 @@ private fun CampoNumero(
     modifier: Modifier = Modifier,
     onMudar: (String) -> Unit,
 ) {
-    var campo by remember(valor) {
-        mutableStateOf(TextFieldValue(valor, TextRange(0, valor.length)))
+    var campo by remember {
+        mutableStateOf(TextFieldValue(valor, TextRange(valor.length, valor.length)))
+    }
+    LaunchedEffect(valor) {
+        if (valor != campo.text) {
+            campo = TextFieldValue(valor, TextRange(valor.length, valor.length))
+        }
     }
     BasicTextField(
         value = campo,
@@ -1405,7 +1410,7 @@ private fun CampoNumero(
         textStyle = TextStyle(color = Color.White, fontSize = 13.sp, textAlign = TextAlign.Center),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
         modifier = modifier.onFocusChanged { estado ->
-            if (estado.isFocused && campo.selection.start != campo.text.length) {
+            if (estado.isFocused && campo.selection != TextRange(campo.text.length, campo.text.length)) {
                 campo = campo.copy(selection = TextRange(campo.text.length, campo.text.length))
             }
         },
@@ -1485,6 +1490,9 @@ private fun linhaDeRecorde(series: List<Serie>, resumo: Resumo, exercicioId: Str
                 modifier = Modifier
                     .size(12.dp)
                     .padding(end = 4.dp),
+                colorFilter = ColorFilter.tint(
+                    if (posicao.isOlympia) Color(0xFFB2A0FF) else posicao.cor,
+                ),
             )
         }
         Text(
