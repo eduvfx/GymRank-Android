@@ -39,6 +39,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -595,6 +596,8 @@ fun EcraTreinoAtivo(
     descansoSegundos: Int,
     resumo: Resumo,
     seriesAnteriores: List<Serie>,
+    onSerie: (Serie) -> Unit = {},
+    onDescanso: (Long) -> Unit = {},
     onSubmeter: (List<Serie>) -> Unit,
     onVoltar: () -> Unit,
 ) {
@@ -765,7 +768,18 @@ fun EcraTreinoAtivo(
                                                 rotinaId = rotina.id,
                                             ),
                                         )
+                                        onSerie(
+                                            Serie(
+                                                exercicioId = alvo.id,
+                                                pesoKg = peso,
+                                                reps = reps,
+                                                data = System.currentTimeMillis(),
+                                                rotinaId = rotina.id,
+                                            ),
+                                        )
                                         descanso = descansoSegundos
+                                        onDescanso(System.currentTimeMillis() + descansoSegundos * 1000L)
+                                        onDescanso(System.currentTimeMillis() + descansoSegundos * 1000L)
                                     }
                                 },
                             )
@@ -1812,3 +1826,63 @@ private fun chip(texto: String, ativo: Boolean, acao: () -> Unit) {
 }
 
 fun novaRotina(): Rotina = Rotina(UUID.randomUUID().toString(), "Nova rotina")
+
+@Composable
+fun BarraSessao(
+    sessao: pt.ipleiria.gymrank.data.SessaoAtiva,
+    onAbrir: () -> Unit,
+    onTerminar: () -> Unit,
+) {
+    var agora by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(sessao.descansoFim) {
+        while (true) {
+            agora = System.currentTimeMillis()
+            delay(1000)
+        }
+    }
+    val decorrido = sessao.decorrido(agora)
+    val descanso = sessao.descansoRestante(agora)
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(Cartao2)
+            .clickable { onAbrir() }
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            Textos.t("Sessão em curso", "Current session"),
+            color = Color.White,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.SemiBold,
+        )
+        Spacer(Modifier.width(10.dp))
+        Text(
+            "%02d:%02d".format(decorrido / 60, decorrido % 60),
+            color = Destaque,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.Bold,
+        )
+        if (descanso > 0) {
+            Spacer(Modifier.width(8.dp))
+            Text(
+                "⏱ %ds".format(descanso),
+                color = Color(0xFFF0B429),
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Bold,
+            )
+        }
+        Spacer(Modifier.weight(1f))
+        Box(
+            modifier = Modifier
+                .size(30.dp)
+                .clip(CircleShape)
+                .background(Destaque)
+                .clickable { onTerminar() },
+            contentAlignment = Alignment.Center,
+        ) {
+            Text("✓", color = Color(0xFF0B0E14), fontSize = 16.sp, fontWeight = FontWeight.Black)
+        }
+    }
+}

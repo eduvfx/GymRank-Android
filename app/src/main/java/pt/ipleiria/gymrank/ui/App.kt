@@ -5,6 +5,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import pt.ipleiria.gymrank.R
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -72,6 +73,27 @@ fun GymRankApp() {
     LaunchedEffect(Unit) { repositorio.migrarPontuacoes() }
     var destino by remember { mutableStateOf<Destino>(Destino.Nenhum) }
     var idCalculadora by remember { mutableStateOf<String?>(null) }
+    val sessoes = remember { pt.ipleiria.gymrank.data.Sessoes(contexto) }
+    var sessao by remember { mutableStateOf(sessoes.actual()) }
+
+    fun comecarTreino(rotina: Rotina) {
+        val nova = pt.ipleiria.gymrank.data.SessaoAtiva(
+            rotinaId = rotina.id,
+            nome = rotina.nome,
+            inicio = System.currentTimeMillis(),
+            descansoTotal = perfil?.descansoSegundos ?: 90,
+        )
+        sessoes.guardar(nova)
+        sessao = nova
+        pt.ipleiria.gymrank.TreinoService.arrancar(contexto)
+        destino = Destino.Treino(rotina)
+    }
+
+    fun encerrarSessao() {
+        sessoes.limpar()
+        sessao = null
+        pt.ipleiria.gymrank.TreinoService.parar(contexto)
+    }
 
     val actual = perfil
     if (actual == null || !actual.completo) {
@@ -84,9 +106,30 @@ fun GymRankApp() {
 
     val resumo = Resumo.calcular(actual, series)
 
+    LaunchedEffect(pt.ipleiria.gymrank.Estado.abrirTreino, sessao) {
+        if (pt.ipleiria.gymrank.Estado.abrirTreino) {
+            pt.ipleiria.gymrank.Estado.abrirTreino = false
+            val activa = sessao
+            if (activa != null) {
+                rotinas.firstOrNull { it.id == activa.rotinaId }?.let { destino = Destino.Treino(it) }
+            }
+        }
+    }
+
     Scaffold(
         containerColor = Fundo,
         bottomBar = {
+            Column {
+            val aberta = sessao
+            if (aberta != null && destino !is Destino.Treino) {
+                BarraSessao(
+                    sessao = aberta,
+                    onAbrir = {
+                        rotinas.firstOrNull { it.id == aberta.rotinaId }?.let { destino = Destino.Treino(it) }
+                    },
+                    onTerminar = { encerrarSessao() },
+                )
+            }
             NavigationBar(containerColor = Cartao) {
                 listOf(
                     Textos.t("Workouts", "Workouts") to R.drawable.ic_rotinas,
@@ -124,6 +167,7 @@ fun GymRankApp() {
                         ),
                     )
                 }
+            }
             }
         },
     ) { espaco ->
@@ -170,7 +214,7 @@ fun GymRankApp() {
                             rotina = d.rotina,
                             series = series,
                             resumo = resumo,
-                            onComecar = { destino = Destino.Treino(d.rotina) },
+                            onComecar = { comecarTreino(d.rotina) },
                             onEditar = { destino = Destino.RotinaDetalhe(d.rotina, Destino.VerRotina(d.rotina)) },
                             onExercicio = { id -> destino = Destino.Exercicio(id, d) },
                             onApagar = {
@@ -189,7 +233,7 @@ fun GymRankApp() {
                                 repositorio.guardarRotinas(rotinas)
                                 destino = Destino.Nenhum
                             },
-                            onComecar = { destino = Destino.Treino(d.rotina) },
+                            onComecar = { comecarTreino(d.rotina) },
                             onVoltar = { destino = d.volta ?: Destino.Nenhum },
                             onExercicio = { id -> destino = Destino.Exercicio(id, d) },
                         )
@@ -198,11 +242,33 @@ fun GymRankApp() {
                             descansoSegundos = actual.descansoSegundos,
                             resumo = resumo,
                             seriesAnteriores = series,
+                            onSerie = { nova ->
+                                val activa = sessao ?: pt.ipleiria.gymrank.data.SessaoAtiva(
+                                    rotinaId = d.rotina.id,
+                                    nome = d.rotina.nome,
+                                    inicio = System.currentTimeMillis(),
+                                    descansoTotal = perfil?.descansoSegundos ?: 90,
+                                )
+                                val actualizada = activa.copy(registos = activa.registos + nova)
+                                sessoes.guardar(actualizada)
+                                sessao = actualizada
+                            },
+                            onDescanso = { fim ->
+                                sessao?.let { activa ->
+                                    val actualizada = activa.copy(descansoFim = fim)
+                                    sessoes.guardar(actualizada)
+                                    sessao = actualizada
+                                }
+                            },
                             onSubmeter = { novas ->
                                 repositorio.adicionarSeries(novas)
                                 series = repositorio.series()
+                                encerrarSessao()
                             },
-                            onVoltar = { destino = Destino.Nenhum },
+                            onVoltar = {
+                                encerrarSessao()
+                                destino = Destino.Nenhum
+                            },
                         )
                         else -> EcraRotinas(
                             rotinas = rotinas,
@@ -213,7 +279,7 @@ fun GymRankApp() {
                                 repositorio.guardarRotinas(rotinas)
                             },
                             pontuacao = { id -> resumo.porId(id)?.pontuacao ?: 0.0 },
-                            onComecar = { r -> destino = Destino.Treino(r) },
+                            onComecar = { r -> comecarTreino(r) },
                             onEditar = { r -> destino = Destino.RotinaDetalhe(r) },
                             onOrdenar = { novas ->
                                 rotinas = novas

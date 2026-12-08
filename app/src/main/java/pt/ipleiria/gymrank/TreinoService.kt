@@ -1,0 +1,115 @@
+package pt.ipleiria.gymrank
+
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.app.Service
+import android.content.Context
+import android.content.Intent
+import android.os.Build
+import android.os.IBinder
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import pt.ipleiria.gymrank.data.Sessoes
+
+class TreinoService : Service() {
+
+    private val escopo = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private var ciclo: Job? = null
+
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        criarCanal()
+        startForeground(ID, notificacao("Treino em curso"))
+        ciclo?.cancel()
+        ciclo = escopo.launch {
+            while (true) {
+                val sessao = Sessoes(this@TreinoService).actual()
+                if (sessao == null) {
+                    parar()
+                    return@launch
+                }
+                val descanso = sessao.descansoRestante()
+                val texto = if (descanso > 0) {
+                    "Descanso: %02d:%02d".format(descanso / 60, descanso % 60)
+                } else {
+                    "Treino em curso · %02d:%02d".format(sessao.decorrido() / 60, sessao.decorrido() % 60)
+                }
+                (getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager)
+                    .notify(ID, notificacao(texto))
+                delay(1000)
+            }
+        }
+        return START_STICKY
+    }
+
+    private fun notificacao(texto: String): Notification {
+        val abrir = PendingIntent.getActivity(
+            this,
+            0,
+            Intent(this, MainActivity::class.java).apply {
+                action = ACTION_ABRIR_TREINO
+                flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            },
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        val construtor = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            Notification.Builder(this, CANAL)
+        } else {
+            @Suppress("DEPRECATION")
+            Notification.Builder(this)
+        }
+        return construtor
+            .setContentTitle("GymRank")
+            .setContentText(texto)
+            .setSmallIcon(android.R.drawable.ic_menu_recent_history)
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setContentIntent(abrir)
+            .build()
+    }
+
+    private fun criarCanal() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val canal = NotificationChannel(CANAL, "Treino em curso", NotificationManager.IMPORTANCE_LOW)
+            canal.setShowBadge(false)
+            (getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).createNotificationChannel(canal)
+        }
+    }
+
+    private fun parar() {
+        stopForeground(STOP_FOREGROUND_REMOVE)
+        stopSelf()
+    }
+
+    override fun onDestroy() {
+        ciclo?.cancel()
+        super.onDestroy()
+    }
+
+    companion object {
+        const val CANAL = "treino_em_curso"
+        const val ID = 21
+        const val ACTION_ABRIR_TREINO = "pt.ipleiria.gymrank.ABRIR_TREINO"
+
+        fun arrancar(contexto: Context) {
+            val intent = Intent(contexto, TreinoService::class.java)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                contexto.startForegroundService(intent)
+            } else {
+                contexto.startService(intent)
+            }
+        }
+
+        fun parar(contexto: Context) {
+            contexto.stopService(Intent(contexto, TreinoService::class.java))
+            (contexto.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).cancel(ID)
+        }
+    }
+}
