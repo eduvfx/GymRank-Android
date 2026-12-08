@@ -400,15 +400,7 @@ fun EcraRotinaDetalhe(
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.SemiBold,
                             )
-                            recordeDoExercicio(series, alvo.id)?.let { (serie, umRM) ->
-                                Text(
-                                    "PR " + ("%.1f".format(serie.pesoKg)).removeSuffix(".0") + " × " + serie.reps +
-                                        "  ·  " + ("%.1f".format(umRM)).removeSuffix(".0") + " kg",
-                                    color = Color(0xFFF0B429),
-                                    fontSize = 10.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                )
-                            }
+                            linhaDeRecorde(series, resumo, alvo.id)
                         }
                         var menu by remember(alvo.id) { mutableStateOf(false) }
                         Box {
@@ -954,6 +946,7 @@ fun CorpoDoWorkout(musculos: Set<Muscle>, altura: Int = 210) {
 fun EcraWorkoutDetalhe(
     rotina: Rotina,
     series: List<Serie>,
+    resumo: Resumo,
     onComecar: () -> Unit,
     onEditar: () -> Unit,
     onApagar: () -> Unit,
@@ -1074,15 +1067,7 @@ fun EcraWorkoutDetalhe(
                             Column(Modifier.weight(1f)) {
                                 Text(entry.nome, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                                 Legenda("${alvo.series} " + Textos.t("séries", "sets"))
-                                recordeDoExercicio(series, alvo.id)?.let { (serie, umRM) ->
-                                    Text(
-                                        "PR " + ("%.1f".format(serie.pesoKg)).removeSuffix(".0") + " × " + serie.reps +
-                                            "  ·  " + ("%.1f".format(umRM)).removeSuffix(".0") + " kg",
-                                        color = Color(0xFFF0B429),
-                                        fontSize = 10.sp,
-                                        fontWeight = FontWeight.SemiBold,
-                                    )
-                                }
+                                linhaDeRecorde(series, resumo, alvo.id)
                             }
                         }
                         Spacer(Modifier.height(10.dp))
@@ -1098,6 +1083,7 @@ fun EcraWorkoutDetalhe(
                                     color = Suave,
                                     fontSize = 9.sp,
                                     fontWeight = FontWeight.SemiBold,
+                                    textAlign = TextAlign.Center,
                                     modifier = Modifier.weight(if (indice < 2) 1f else 1.1f),
                                 )
                             }
@@ -1113,6 +1099,7 @@ fun EcraWorkoutDetalhe(
                                     "${indice + 1}",
                                     color = Color.White,
                                     fontSize = 13.sp,
+                                    textAlign = TextAlign.Center,
                                     modifier = Modifier.weight(1f),
                                 )
                                 Text(
@@ -1121,6 +1108,7 @@ fun EcraWorkoutDetalhe(
                                     } ?: "—",
                                     color = Suave,
                                     fontSize = 12.sp,
+                                    textAlign = TextAlign.Center,
                                     modifier = Modifier.weight(1f),
                                 )
                                 CaixaVazia()
@@ -1288,6 +1276,16 @@ fun EcraReordenarExercicios(
                 color = Color.White,
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Bold,
+                modifier = Modifier.weight(1f),
+            )
+            Text(
+                "✓",
+                color = Destaque,
+                fontSize = 22.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier
+                    .clickable { onGuardar(lista.toList()) }
+                    .padding(start = 8.dp),
             )
         }
 
@@ -1383,23 +1381,6 @@ fun EcraReordenarExercicios(
             }
         }
 
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 10.dp),
-            horizontalArrangement = Arrangement.End,
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(44.dp)
-                    .clip(RoundedCornerShape(22.dp))
-                    .background(Destaque)
-                    .clickable { onGuardar(lista.toList()) },
-                contentAlignment = Alignment.Center,
-            ) {
-                Text("✓", color = Color(0xFF0B0E14), fontSize = 22.sp, fontWeight = FontWeight.Black)
-            }
-        }
     }
 }
 
@@ -1476,5 +1457,31 @@ private fun mesmoDia(a: Long, b: Long): Boolean {
 private fun PaddingBox(conteudo: @Composable () -> Unit) {
     Box(modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
         conteudo()
+    }
+}
+
+@Composable
+private fun linhaDeRecorde(series: List<Serie>, resumo: Resumo, exercicioId: String) {
+    val recorde = recordeDoExercicio(series, exercicioId) ?: return
+    val (serie, umRM) = recorde
+    val rank = resumo.porId(exercicioId)?.let { item ->
+        item.posicao.nome + " · " + Progresso.lp(item.progresso) + " LP"
+    }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            ("%.1f".format(serie.pesoKg)).removeSuffix(".0") + " × " + serie.reps +
+                "  ·  " + ("%.1f".format(umRM)).removeSuffix(".0") + " kg",
+            color = Color(0xFFF0B429),
+            fontSize = 10.sp,
+            fontWeight = FontWeight.SemiBold,
+        )
+        if (rank != null) {
+            Text(
+                "   " + rank,
+                color = Suave,
+                fontSize = 10.sp,
+                fontWeight = FontWeight.SemiBold,
+            )
+        }
     }
 }

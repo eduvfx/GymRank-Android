@@ -169,6 +169,7 @@ fun GymRankApp() {
                         is Destino.VerRotina -> EcraWorkoutDetalhe(
                             rotina = d.rotina,
                             series = series,
+                            resumo = resumo,
                             onComecar = { destino = Destino.Treino(d.rotina) },
                             onEditar = { destino = Destino.RotinaDetalhe(d.rotina) },
                             onApagar = {
