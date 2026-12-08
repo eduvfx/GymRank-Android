@@ -1405,8 +1405,8 @@ private fun CampoNumero(
         textStyle = TextStyle(color = Color.White, fontSize = 13.sp, textAlign = TextAlign.Center),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
         modifier = modifier.onFocusChanged { estado ->
-            if (estado.isFocused) {
-                campo = campo.copy(selection = TextRange(0, campo.text.length))
+            if (estado.isFocused && campo.selection.start != campo.text.length) {
+                campo = campo.copy(selection = TextRange(campo.text.length, campo.text.length))
             }
         },
         decorationBox = { interno ->
@@ -1465,10 +1465,9 @@ private fun PaddingBox(conteudo: @Composable () -> Unit) {
 private fun linhaDeRecorde(series: List<Serie>, resumo: Resumo, exercicioId: String) {
     val recorde = recordeDoExercicio(series, exercicioId) ?: return
     val (serie, umRM) = recorde
-    val rank = resumo.porId(exercicioId)?.let { item ->
-        item.posicao.nome + " · " + Progresso.lp(item.progresso) + " LP"
-    }
-    val posicao = resumo.porId(exercicioId)?.posicao
+    val item = resumo.porId(exercicioId)
+    val posicao = item?.posicao
+    val rank = item?.lp?.let { lp -> posicao?.nome + " · " + lp + " LP" }
     val estilo = when {
         posicao == null -> TextStyle(color = Color(0xFFF0B429))
         posicao.isOlympia -> TextStyle(
@@ -1479,6 +1478,15 @@ private fun linhaDeRecorde(series: List<Serie>, resumo: Resumo, exercicioId: Str
         else -> TextStyle(color = posicao.cor)
     }
     Row(verticalAlignment = Alignment.CenterVertically) {
+        if (posicao != null) {
+            Image(
+                painter = painterResource(id = posicao.rank.icone),
+                contentDescription = null,
+                modifier = Modifier
+                    .size(12.dp)
+                    .padding(end = 4.dp),
+            )
+        }
         Text(
             ("%.1f".format(serie.pesoKg)).removeSuffix(".0") + " × " + serie.reps +
                 "  ·  " + ("%.1f".format(umRM)).removeSuffix(".0") + " kg",
