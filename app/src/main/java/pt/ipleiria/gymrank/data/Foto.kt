@@ -24,6 +24,14 @@ object Foto {
         "chest" to listOf("bench-press", "dumbbell-bench-press", "incline-bench-press"),
         "fitness" to listOf("bench-press", "squat", "deadlift"),
         "gym" to listOf("bench-press", "lat-pulldown", "sled-leg-press"),
+        "chest press" to listOf("chest-press"),
+        "pec" to listOf("pec-deck", "chest-press"),
+        "pectoral" to listOf("pec-deck", "chest-press", "cable-crossover"),
+        "butterfly" to listOf("pec-deck"),
+        "leg press" to listOf("sled-leg-press", "horizontal-leg-press"),
+        "hack" to listOf("hack-squat"),
+        "extension" to listOf("leg-extension"),
+        "curl" to listOf("barbell-curl", "dumbbell-curl", "hammer-curl", "lying-leg-curl"),
     )
 
     fun sugerir(etiquetas: List<String>, maximo: Int = 3): List<StandardEntry> {

@@ -33,6 +33,10 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -291,12 +295,24 @@ fun EcraRotinaDetalhe(
     val escolhidos = remember(rotina.id) { mutableStateListOf<AlvoExercicio>().apply { addAll(rotina.alvos) } }
     val recordes = remember(series) { recordesPorExercicio(series) }
     var sugeridos by remember { mutableStateOf<List<pt.ipleiria.gymrank.engine.StandardEntry>>(emptyList()) }
+    var aAnalisar by remember { mutableStateOf(false) }
+    var fotoSemResultado by remember { mutableStateOf(false) }
     var aEscolher by remember { mutableStateOf(false) }
     var aReordenar by remember { mutableStateOf(false) }
     var musculosFiltrados by remember { mutableStateOf(setOf<String>()) }
 
+    val alcance = rememberCoroutineScope()
     val camara = rememberLauncherForActivityResult(ActivityResultContracts.TakePicturePreview()) { foto ->
-        if (foto != null) sugeridos = classificar(foto)
+        if (foto != null) {
+            aAnalisar = true
+            fotoSemResultado = false
+            alcance.launch {
+                val achados = withContext(Dispatchers.IO) { classificar(foto) }
+                sugeridos = achados
+                aAnalisar = false
+                fotoSemResultado = achados.isEmpty()
+            }
+        }
     }
 
     if (aReordenar) {
@@ -595,6 +611,44 @@ fun EcraRotinaDetalhe(
                         "📷  " + Textos.t("Foto", "Photo"),
                         color = Color.White,
                         fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
+            }
+        }
+
+        if (aAnalisar) {
+            GymCard {
+                Text(
+                    Textos.t("A analisar a foto…", "Reading the photo…"),
+                    color = Suave,
+                    fontSize = 13.sp,
+                )
+            }
+        }
+
+        if (fotoSemResultado) {
+            GymCard {
+                Text(
+                    Textos.t(
+                        "Não consegui identificar a máquina nesta foto. Escolhe o exercício na lista.",
+                        "I couldn't identify the machine in this photo. Pick the exercise from the list.",
+                    ),
+                    color = Color.White,
+                    fontSize = 13.sp,
+                )
+                Spacer(Modifier.height(10.dp))
+                Button(
+                    onClick = { fotoSemResultado = false; aEscolher = true },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(46.dp),
+                    shape = RoundedCornerShape(23.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Destaque),
+                ) {
+                    Text(
+                        Textos.t("Escolher na lista", "Pick from list"),
+                        color = Color(0xFF0B0E14),
                         fontWeight = FontWeight.Bold,
                     )
                 }
