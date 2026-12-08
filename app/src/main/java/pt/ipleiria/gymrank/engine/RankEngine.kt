@@ -114,6 +114,7 @@ object Estimados {
         "single-leg-lying-curl",
         "single-leg-seated-curl",
         "cable-wrist-curl",
+        "low-cable-crossover",
     )
 
     fun contem(slug: String) = slug in slugs
