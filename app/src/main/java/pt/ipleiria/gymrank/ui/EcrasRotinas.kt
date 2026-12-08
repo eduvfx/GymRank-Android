@@ -29,6 +29,9 @@ import androidx.compose.material.icons.outlined.SwapVert
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -390,23 +393,34 @@ fun EcraRotinaDetalhe(
                             )
                         }
                         Spacer(Modifier.size(10.dp))
-                        Text(
-                            entry.nome,
-                            color = Color.White,
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.weight(1f),
-                        )
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                entry.nome,
+                                color = Color.White,
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                            recordeDoExercicio(series, alvo.id)?.let { (serie, umRM) ->
+                                Text(
+                                    "PR " + ("%.1f".format(serie.pesoKg)).removeSuffix(".0") + " × " + serie.reps +
+                                        "  ·  " + ("%.1f".format(umRM)).removeSuffix(".0") + " kg",
+                                    color = Color(0xFFF0B429),
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                )
+                            }
+                        }
                         var menu by remember(alvo.id) { mutableStateOf(false) }
                         Box {
-                            Text(
-                                "⋮",
-                                color = Suave,
-                                fontSize = 18.sp,
+                            Box(
                                 modifier = Modifier
-                                    .clickable { menu = true }
-                                    .padding(start = 6.dp),
-                            )
+                                    .size(32.dp)
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .clickable { menu = true },
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Text("⋮", color = Suave, fontSize = 18.sp)
+                            }
                             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                                 DropdownMenuItem(
                                     text = { Text(Textos.t("Reordenar", "Reorder")) },
@@ -425,42 +439,41 @@ fun EcraRotinaDetalhe(
                             }
                         }
                     }
-                    val anteriores = series.filter { it.exercicioId == alvo.id }
-                        .sortedBy { it.data }
-                        .takeLast(alvo.series)
-                    Row(Modifier.fillMaxWidth()) {
+                    val anteriores = anterioresDoExercicio(series, alvo.id, rotina.id, alvo.series)
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Text(
                             Textos.t("SÉRIE", "SET"),
                             color = Suave,
                             fontSize = 9.sp,
                             fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.width(38.dp),
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.width(34.dp),
                         )
                         Text(
                             Textos.t("ANTERIOR", "PREV"),
                             color = Suave,
                             fontSize = 9.sp,
                             fontWeight = FontWeight.SemiBold,
+                            textAlign = TextAlign.Center,
                             modifier = Modifier.weight(1.1f),
                         )
-                        Spacer(Modifier.width(8.dp))
                         Text(
                             "KG",
                             color = Suave,
                             fontSize = 9.sp,
                             fontWeight = FontWeight.SemiBold,
+                            textAlign = TextAlign.Center,
                             modifier = Modifier.weight(1f),
                         )
-                        Spacer(Modifier.width(8.dp))
                         Text(
                             "REPS",
                             color = Suave,
                             fontSize = 9.sp,
                             fontWeight = FontWeight.SemiBold,
+                            textAlign = TextAlign.Center,
                             modifier = Modifier.weight(1f),
                         )
-                        Spacer(Modifier.width(8.dp))
-                        Spacer(Modifier.width(30.dp))
+                        Spacer(Modifier.width(38.dp))
                     }
                     for (serie in 0 until alvo.series) {
                         Row(
@@ -555,9 +568,37 @@ fun EcraRotinaDetalhe(
                     )
                 }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextButton(onClick = { aEscolher = !aEscolher }) { Text(Textos.t("＋ exercício", "＋ exercise"), color = Destaque) }
-                TextButton(onClick = { camara.launch(null) }) { Text("📷  " + Textos.t("por foto", "by photo"), color = Destaque) }
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Button(
+                    onClick = { aEscolher = true },
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(48.dp),
+                    shape = RoundedCornerShape(24.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Destaque),
+                ) {
+                    Text(
+                        "＋  " + Textos.t("Exercício", "Exercise"),
+                        color = Color(0xFF0B0E14),
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
+                Button(
+                    onClick = { camara.launch(null) },
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(48.dp),
+                    shape = RoundedCornerShape(24.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Cartao2),
+                ) {
+                    Text(
+                        "📷  " + Textos.t("Foto", "Photo"),
+                        color = Color.White,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
             }
         }
 
@@ -583,15 +624,6 @@ fun EcraRotinaDetalhe(
             }
         }
 
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Button(
-                onClick = { onGuardar(Rotina(rotina.id, nome.ifBlank { "Rotina" }, escolhidos.toList())) },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(50.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Destaque),
-            ) { Text(Textos.t("Guardar", "Save")) }
-        }
     }
 }
 
@@ -932,8 +964,9 @@ fun EcraWorkoutDetalhe(
     val musculos = remember(rotina.id) {
         rotina.alvos.mapNotNull { StandardsData.porId(it.id)?.musculo }.toSet()
     }
-    val ultimas = remember(series) {
-        series.groupBy { it.exercicioId }.mapValues { grupo -> grupo.value.maxByOrNull { it.data } }
+    val anteriores = remember(series, rotina.id) {
+        series.mapNotNull { it.exercicioId.takeIf { _ -> true } }.distinct()
+            .associateWith { id -> anterioresDoExercicio(series, id, rotina.id, 10) }
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
@@ -998,11 +1031,17 @@ fun EcraWorkoutDetalhe(
                 )
             }
             item {
-                GymCard {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(18.dp))
+                        .background(Cartao)
+                        .padding(vertical = 6.dp),
+                ) {
                     if (musculos.isEmpty()) {
-                        Legenda(Textos.t("Adiciona exercícios para ver os músculos.", "Add exercises to see the muscles."))
+                        PaddingBox { Legenda(Textos.t("Adiciona exercícios para ver os músculos.", "Add exercises to see the muscles.")) }
                     } else {
-                        CorpoDoWorkout(musculos)
+                        CorpoDoWorkout(musculos, altura = 190)
                     }
                 }
             }
@@ -1018,7 +1057,7 @@ fun EcraWorkoutDetalhe(
             items(rotina.alvos, key = { it.id }) { alvo ->
                 val entry = StandardsData.porId(alvo.id)
                 if (entry != null) {
-                    val ultima = ultimas[alvo.id]
+                    val anterioresDoAlvo = anteriores[alvo.id].orEmpty()
                     GymCard {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             imagemDoExercicio(alvo.id)?.let { recurso ->
@@ -1035,6 +1074,15 @@ fun EcraWorkoutDetalhe(
                             Column(Modifier.weight(1f)) {
                                 Text(entry.nome, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                                 Legenda("${alvo.series} " + Textos.t("séries", "sets"))
+                                recordeDoExercicio(series, alvo.id)?.let { (serie, umRM) ->
+                                    Text(
+                                        "PR " + ("%.1f".format(serie.pesoKg)).removeSuffix(".0") + " × " + serie.reps +
+                                            "  ·  " + ("%.1f".format(umRM)).removeSuffix(".0") + " kg",
+                                        color = Color(0xFFF0B429),
+                                        fontSize = 10.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                    )
+                                }
                             }
                         }
                         Spacer(Modifier.height(10.dp))
@@ -1068,9 +1116,9 @@ fun EcraWorkoutDetalhe(
                                     modifier = Modifier.weight(1f),
                                 )
                                 Text(
-                                    if (indice == 0 && ultima != null) {
-                                        ("%.1f".format(ultima.pesoKg)).removeSuffix(".0") + " × " + ultima.reps
-                                    } else "—",
+                                    anterioresDoAlvo.getOrNull(indice)?.let {
+                                        ("%.1f".format(it.pesoKg)).removeSuffix(".0") + " × " + it.reps
+                                    } ?: "—",
                                     color = Suave,
                                     fontSize = 12.sp,
                                     modifier = Modifier.weight(1f),
@@ -1225,14 +1273,16 @@ fun EcraReordenarExercicios(
             .padding(16.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                "✕",
-                color = Color.White,
-                fontSize = 20.sp,
+            Box(
                 modifier = Modifier
-                    .clickable { onFechar() }
-                    .padding(end = 14.dp),
-            )
+                    .size(32.dp)
+                    .clip(RoundedCornerShape(8.dp))
+                    .clickable { onFechar() },
+                contentAlignment = Alignment.Center,
+            ) {
+                Text("✕", color = Color.White, fontSize = 18.sp)
+            }
+            Spacer(Modifier.width(14.dp))
             Text(
                 Textos.t("Reordenar exercícios", "Reorder Exercises"),
                 color = Color.White,
@@ -1243,7 +1293,11 @@ fun EcraReordenarExercicios(
 
         Spacer(Modifier.height(18.dp))
 
-        Column(Modifier.weight(1f)) {
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState()),
+        ) {
             lista.forEachIndexed { indice, alvoItem ->
                 val entry = StandardsData.porId(alvoItem.id)
                 val arrastado = indiceArrastado == indice
@@ -1329,21 +1383,22 @@ fun EcraReordenarExercicios(
             }
         }
 
-        Button(
-            onClick = { onGuardar(lista.toList()) },
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(top = 12.dp, start = 40.dp, end = 40.dp)
-                .height(52.dp),
-            shape = RoundedCornerShape(26.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Destaque),
+                .padding(top = 10.dp),
+            horizontalArrangement = Arrangement.End,
         ) {
-            Text(
-                Textos.t("Guardar", "Save"),
-                color = Color(0xFF0B0E14),
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold,
-            )
+            Box(
+                modifier = Modifier
+                    .size(44.dp)
+                    .clip(RoundedCornerShape(22.dp))
+                    .background(Destaque)
+                    .clickable { onGuardar(lista.toList()) },
+                contentAlignment = Alignment.Center,
+            ) {
+                Text("✓", color = Color(0xFF0B0E14), fontSize = 22.sp, fontWeight = FontWeight.Black)
+            }
         }
     }
 }
@@ -1355,13 +1410,23 @@ private fun CampoNumero(
     modifier: Modifier = Modifier,
     onMudar: (String) -> Unit,
 ) {
+    var campo by remember(valor) {
+        mutableStateOf(TextFieldValue(valor, TextRange(0, valor.length)))
+    }
     BasicTextField(
-        value = valor,
-        onValueChange = onMudar,
+        value = campo,
+        onValueChange = { novo ->
+            campo = novo
+            onMudar(novo.text)
+        },
         singleLine = true,
         textStyle = TextStyle(color = Color.White, fontSize = 13.sp, textAlign = TextAlign.Center),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-        modifier = modifier,
+        modifier = modifier.onFocusChanged { estado ->
+            if (estado.isFocused) {
+                campo = campo.copy(selection = TextRange(0, campo.text.length))
+            }
+        },
         decorationBox = { interno ->
             Box(
                 modifier = Modifier
@@ -1371,11 +1436,45 @@ private fun CampoNumero(
                     .border(1.dp, Color(0xFF2A3345), RoundedCornerShape(8.dp)),
                 contentAlignment = Alignment.Center,
             ) {
-                if (valor.isEmpty()) {
+                if (campo.text.isEmpty()) {
                     Text(dica, color = Suave, fontSize = 13.sp)
                 }
                 interno()
             }
         },
     )
+}
+
+internal fun anterioresDoExercicio(
+    series: List<Serie>,
+    exercicioId: String,
+    rotinaId: String,
+    total: Int,
+): List<Serie> {
+    val deste = series.filter { it.exercicioId == exercicioId && it.rotinaId == rotinaId }
+    val base = if (deste.isNotEmpty()) deste else series.filter { it.exercicioId == exercicioId }
+    if (base.isEmpty()) return emptyList()
+    val ultima = base.maxOf { it.data }
+    val doDia = base.filter { mesmoDia(it.data, ultima) }.sortedBy { it.data }
+    return doDia.takeLast(kotlin.math.max(1, total))
+}
+
+internal fun recordeDoExercicio(series: List<Serie>, exercicioId: String): Pair<Serie, Double>? {
+    val minhas = series.filter { it.exercicioId == exercicioId }
+    val melhor = minhas.maxByOrNull { RankEngine.umRM(it.pesoKg, it.reps) } ?: return null
+    return melhor to RankEngine.umRM(melhor.pesoKg, melhor.reps)
+}
+
+private fun mesmoDia(a: Long, b: Long): Boolean {
+    val ca = java.util.Calendar.getInstance().apply { timeInMillis = a }
+    val cb = java.util.Calendar.getInstance().apply { timeInMillis = b }
+    return ca.get(java.util.Calendar.YEAR) == cb.get(java.util.Calendar.YEAR) &&
+        ca.get(java.util.Calendar.DAY_OF_YEAR) == cb.get(java.util.Calendar.DAY_OF_YEAR)
+}
+
+@Composable
+private fun PaddingBox(conteudo: @Composable () -> Unit) {
+    Box(modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
+        conteudo()
+    }
 }
