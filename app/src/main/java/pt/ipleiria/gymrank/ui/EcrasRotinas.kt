@@ -37,6 +37,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -91,6 +93,7 @@ import pt.ipleiria.gymrank.data.RankExercicio
 import pt.ipleiria.gymrank.data.Resumo
 import pt.ipleiria.gymrank.data.Rotina
 import pt.ipleiria.gymrank.data.Serie
+import pt.ipleiria.gymrank.engine.Rank
 import pt.ipleiria.gymrank.engine.RankEngine
 import pt.ipleiria.gymrank.engine.RankPosition
 import pt.ipleiria.gymrank.engine.Sex
@@ -590,13 +593,18 @@ fun EcraRotinaDetalhe(
 fun EcraTreinoAtivo(
     rotina: Rotina,
     descansoSegundos: Int,
+    resumo: Resumo,
+    seriesAnteriores: List<Serie>,
     onSubmeter: (List<Serie>) -> Unit,
     onVoltar: () -> Unit,
 ) {
     var segundos by remember { mutableIntStateOf(0) }
     var descanso by remember { mutableIntStateOf(0) }
     val registos = remember { mutableStateListOf<Serie>() }
-    var aberto by remember { mutableStateOf<String?>(rotina.exercicios.firstOrNull()) }
+    var aberto by remember { mutableStateOf<Set<String>>(rotina.exercicios.toSet()) }
+    var resumoFinal by remember { mutableStateOf<List<EntradaResumo>?>(null) }
+    var aCancelar by remember { mutableStateOf(false) }
+    val recordes = remember(seriesAnteriores) { recordesPorExercicio(seriesAnteriores) }
 
     LaunchedEffect(Unit) {
         while (true) {
@@ -606,267 +614,423 @@ fun EcraTreinoAtivo(
         }
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        TextButton(onClick = onVoltar) { Text(Textos.t("‹  Workout", "‹  Routine"), color = Destaque) }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(rotina.nome, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Black, modifier = Modifier.weight(1f))
-            Text(String.format("%02d:%02d", segundos / 60, segundos % 60), color = Destaque, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-        }
-        Legenda("${registos.size} séries registadas")
-
-        if (descanso > 0) {
-            GymCard {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        TituloSeccao("Descanso")
-                        Text("${descanso}s", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Black)
-                        LinearProgressIndicator(
-                            progress = { (descanso.toFloat() / descansoSegundos.coerceAtLeast(1)).coerceIn(0f, 1f) },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(6.dp)
-                                .clip(RoundedCornerShape(3.dp)),
-                            color = Destaque,
-                            trackColor = Linha,
-                        )
-                    }
-                    TextButton(onClick = { descanso += 15 }) { Text("+15 s", color = Destaque, fontWeight = FontWeight.Bold) }
-                    TextButton(onClick = { descanso = 0 }) { Text(Textos.t("saltar", "skip"), color = Suave) }
-                }
-            }
-        }
-
-        rotina.exercicios.forEach { id ->
-            val entry = StandardsData.porId(id) ?: return@forEach
-            var peso by remember(id) { mutableDoubleStateOf(40.0) }
-            var reps by remember(id) { mutableIntStateOf(rotina.alvo(id).reps) }
-            GymCard {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(entry.nome, color = Color.White, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                    TextButton(onClick = { aberto = if (aberto == id) null else id }) {
-                        Text(if (aberto == id) "−" else "+", color = Destaque)
-                    }
-                }
-                if (aberto == id) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text("${"%.1f".format(peso)} kg", color = Color.White)
-                        TextButton(onClick = { peso = (peso - 2.5).coerceAtLeast(0.0) }) { Text("−", color = Destaque) }
-                        TextButton(onClick = { peso += 2.5 }) { Text("+", color = Destaque) }
-                        Spacer(Modifier.weight(1f))
-                        Text("$reps reps", color = Color.White)
-                        TextButton(onClick = { if (reps > 1) reps -= 1 }) { Text("−", color = Destaque) }
-                        TextButton(onClick = { if (reps < 30) reps += 1 }) { Text("+", color = Destaque) }
-                    }
-                    Button(
-                        onClick = {
-                            registos.add(Serie(id, peso, reps, System.currentTimeMillis()))
-                            descanso = descansoSegundos
-                        },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(42.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Cartao2),
-                    ) { Text(Textos.t("Registar série", "Log set"), color = Color.White) }
-                }
-            }
-        }
-
-        Button(
-            onClick = {
+    if (resumoFinal != null) {
+        ResumoTreino(
+            entradas = resumoFinal.orEmpty(),
+            resumo = resumo,
+            onContinuar = {
                 onSubmeter(registos.toList())
                 onVoltar()
             },
-            enabled = registos.isNotEmpty(),
+        )
+        return
+    }
+
+    Column(modifier = Modifier.fillMaxSize()) {
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(52.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Destaque),
-        ) { Text(Textos.t("Submeter treino", "Submit workout"), fontWeight = FontWeight.Bold) }
-    }
-}
-
-@Composable
-fun EcraPerfil(
-    perfil: Perfil,
-    series: List<Serie>,
-    onGuardar: (Perfil) -> Unit,
-) {
-    var peso by rememberSaveable { mutableStateOf("%.1f".format(perfil.pesoKg)) }
-    var idade by rememberSaveable { mutableStateOf(perfil.idade.toString()) }
-    var altura by rememberSaveable { mutableStateOf(perfil.alturaCm.toInt().toString()) }
-    var descanso by rememberSaveable { mutableIntStateOf(perfil.descansoSegundos) }
-    val contexto = androidx.compose.ui.platform.LocalContext.current
-    var feminino by rememberSaveable { mutableStateOf(perfil.sexo == Sex.FEMININO) }
-    var guardado by rememberSaveable { mutableStateOf(false) }
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        Text("Perfil", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Black)
-
-        GymCard {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Column(Modifier.weight(1f)) {
-                    TituloSeccao("Idade")
-                    OutlinedTextField(
-                        value = idade,
-                        onValueChange = { idade = it.filter { c -> c.isDigit() } },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-                Column(Modifier.weight(1f)) {
-                    TituloSeccao("Peso")
-                    OutlinedTextField(
-                        value = peso,
-                        onValueChange = { peso = it },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-                Column(Modifier.weight(1f)) {
-                    TituloSeccao("Altura")
-                    OutlinedTextField(
-                        value = altura,
-                        onValueChange = { altura = it.filter { c -> c.isDigit() } },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-            }
-            Row(
-                modifier = Modifier.padding(top = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                "⌄",
+                color = Color.White,
+                fontSize = 26.sp,
+                modifier = Modifier
+                    .clickable {
+                        if (registos.isEmpty()) onVoltar() else aCancelar = true
+                    }
+                    .padding(horizontal = 8.dp),
+            )
+            Text(
+                if (descanso > 0) "⏱ ${descanso}s" else "⏱",
+                color = if (descanso > 0) Destaque else Suave,
+                fontSize = 15.sp,
+                modifier = Modifier
+                    .clickable { if (descanso == 0) descanso = descansoSegundos }
+                    .padding(8.dp),
+            )
+            Text(
+                String.format("%02d:%02d:%02d", segundos / 3600, (segundos % 3600) / 60, segundos % 60),
+                color = Color.White,
+                fontSize = 26.sp,
+                fontWeight = FontWeight.Medium,
+                modifier = Modifier.weight(1f),
+                textAlign = TextAlign.Center,
+            )
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(CircleShape)
+                    .background(Destaque)
+                    .clickable {
+                        resumoFinal = calcularResumo(rotina, registos.toList(), resumo)
+                    },
+                contentAlignment = Alignment.Center,
             ) {
-                chip("Masculino", !feminino) { feminino = false }
-                chip("Feminino", feminino) { feminino = true }
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Column(Modifier.weight(1f)) {
-                    Legenda(Textos.t("Idioma", "Language"))
-                }
-                chip("PT", !Textos.ingles) {
-                    Textos.ingles = false
-                    contexto.getSharedPreferences("gymrank", android.content.Context.MODE_PRIVATE)
-                        .edit().putBoolean("ingles", false).apply()
-                }
-                chip("EN", Textos.ingles) {
-                    Textos.ingles = true
-                    contexto.getSharedPreferences("gymrank", android.content.Context.MODE_PRIVATE)
-                        .edit().putBoolean("ingles", true).apply()
-                }
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Column(Modifier.weight(1f)) {
-                    Legenda("Descanso entre exercícios")
-                    Legenda("tempo de pausa entre séries")
-                }
-                BotaoDescanso("−") { descanso = (descanso - 15).coerceAtLeast(15) }
-                Text("$descanso s", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center, modifier = Modifier.width(48.dp))
-                BotaoDescanso("+") { descanso = (descanso + 15).coerceAtMost(180) }
+                Text("✓", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
             }
         }
 
-        Button(
-            onClick = {
-                guardado = true
-                onGuardar(
-                    Perfil(
-                        idade = idade.toIntOrNull() ?: perfil.idade,
-                        pesoKg = peso.toDoubleOrNull() ?: perfil.pesoKg,
-                        alturaCm = altura.toDoubleOrNull() ?: perfil.alturaCm,
-                        sexo = if (feminino) Sex.FEMININO else Sex.MASCULINO,
-                        descansoSegundos = descanso,
-                    )
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            rotina.alvos.forEach { alvo ->
+                val entry = StandardsData.porId(alvo.id) ?: return@forEach
+                val expandido = aberto.contains(alvo.id)
+                val doExercicio = registos.filter { it.exercicioId == alvo.id }
+                val anterior = recordes[alvo.id]
+
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(16.dp)),
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(16.dp))
+                            .background(Cartao)
+                            .clickable {
+                                aberto = if (expandido) aberto - alvo.id else aberto + alvo.id
+                            }
+                            .padding(horizontal = 12.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        imagemDoExercicioMini(alvo.id)?.let { recurso ->
+                            Image(
+                                painter = painterResource(id = recurso),
+                                contentDescription = entry.nome,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier
+                                    .size(40.dp)
+                                    .clip(RoundedCornerShape(8.dp)),
+                            )
+                        }
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(entry.nome, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                            linhaDeRecorde(anterior, resumo.porId(alvo.id))
+                        }
+                        Text(if (expandido) "⌃" else "⌄", color = Suave, fontSize = 16.sp)
+                    }
+
+                    if (expandido) {
+                        Spacer(Modifier.height(10.dp))
+                        Row(Modifier.fillMaxWidth()) {
+                            listOf(
+                                Textos.t("SÉRIE", "SET"),
+                                Textos.t("ANTERIOR", "PREV"),
+                                "KG",
+                                "REPS",
+                            ).forEachIndexed { indice, titulo ->
+                                Text(
+                                    titulo,
+                                    color = Suave,
+                                    fontSize = 9.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    textAlign = TextAlign.Center,
+                                    modifier = Modifier.weight(if (indice == 0) 0.6f else 1f),
+                                )
+                            }
+                            Spacer(Modifier.width(38.dp))
+                        }
+                        val feitas = doExercicio.size
+                        for (numero in 1..alvo.series) {
+                            val feito = numero <= feitas
+                            LinhaSerieTreino(
+                                numero = numero,
+                                anterior = anterior?.first
+                                    ?.takeIf { numero == 1 }
+                                    ?.let { ("%.1f".format(it.pesoKg)).removeSuffix(".0") + " × " + it.reps },
+                                kg = doExercicio.getOrNull(numero - 1)?.let {
+                                    ("%.1f".format(it.pesoKg)).removeSuffix(".0")
+                                } ?: "",
+                                reps = doExercicio.getOrNull(numero - 1)?.reps?.toString() ?: alvo.repsDaSerie(numero - 1),
+                                feito = feito,
+                                onRegistar = { kg, reps ->
+                                    val peso = kg.toDoubleOrNull() ?: 0.0
+                                    if (peso > 0 && reps > 0) {
+                                        registos.add(
+                                            Serie(
+                                                exercicioId = alvo.id,
+                                                pesoKg = peso,
+                                                reps = reps,
+                                                data = System.currentTimeMillis(),
+                                                rotinaId = rotina.id,
+                                            ),
+                                        )
+                                        descanso = descansoSegundos
+                                    }
+                                },
+                            )
+                        }
+                        Text(
+                            "＋ " + Textos.t("ADICIONAR SÉRIE", "ADD SET"),
+                            color = Destaque,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(Cartao)
+                                .padding(vertical = 10.dp),
+                        )
+                    }
+                }
+            }
+            Spacer(Modifier.height(16.dp))
+        }
+    }
+    if (aCancelar) {
+        AlertDialog(
+            onDismissRequest = { aCancelar = false },
+            title = { Text(Textos.t("Cancelar o treino?", "Cancel this workout?"), color = Color.White) },
+            text = {
+                Text(
+                    Textos.t(
+                        "As séries que registaste neste treino perdem-se.",
+                        "The sets you logged in this workout will be lost.",
+                    ),
+                    color = Color(0xFFC9D0DE),
                 )
             },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(50.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Destaque),
-        ) { Text(Textos.t("Guardar alterações", "Save changes"), fontWeight = FontWeight.Bold) }
-
-        GymCard {
-            TituloSeccao("Dias de treino")
-            Calendario(
-                dias = Progresso.diasComTreino(series),
-                series = series,
-                nomeDo = { id -> StandardsData.porId(id)?.nome ?: id },
-                perfil = perfil,
-            )
-        }
-
-
-
-        if (guardado) {
-            Text(Textos.t("Perfil actualizado com sucesso.", "Profile updated."), color = Destaque, fontSize = 12.sp)
-        }
-
-        Text(
-            "Ilustrações: RepDB (repdb.dev) · Ranks: Strength Level (2026) · 1RM: Epley",
-            color = Suave.copy(alpha = 0.75f),
-            fontSize = 9.sp,
+            confirmButton = {
+                TextButton(onClick = { aCancelar = false; onVoltar() }) {
+                    Text(Textos.t("Cancelar treino", "Cancel workout"), color = Color(0xFFFF6B6B))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { aCancelar = false }) { Text(Textos.t("Continuar", "Keep going"), color = Destaque) }
+            },
         )
     }
 }
 
 @Composable
-private fun BotaoDescanso(simbolo: String, acao: () -> Unit) {
-    Text(
-        simbolo,
-        color = Destaque,
-        fontSize = 14.sp,
-        fontWeight = FontWeight.Black,
-        textAlign = TextAlign.Center,
+private fun LinhaSerieTreino(
+    numero: Int,
+    anterior: String?,
+    kg: String,
+    reps: String,
+    feito: Boolean,
+    onRegistar: (String, Int) -> Unit,
+) {
+    var peso by remember(kg) { mutableStateOf(kg) }
+    var repet by remember(reps) { mutableStateOf(reps) }
+
+    Row(
         modifier = Modifier
-            .size(28.dp)
-            .clip(CircleShape)
-            .background(Cartao2)
-            .border(1.dp, Linha, CircleShape)
-            .clickable { acao() }
-            .wrapContentSize(Alignment.Center),
-    )
+            .fillMaxWidth()
+            .padding(top = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            modifier = Modifier
+                .weight(0.6f)
+                .height(40.dp)
+                .clip(RoundedCornerShape(8.dp))
+                .background(if (feito) Color(0xFF14301F) else Color(0xFF1B2130)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text("$numero", color = if (feito) Color(0xFF4ADE80) else Color.White, fontSize = 14.sp)
+        }
+        Spacer(Modifier.width(6.dp))
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .height(40.dp)
+                .clip(RoundedCornerShape(8.dp))
+                .background(Color(0xFF1B2130)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(anterior ?: "—", color = Suave, fontSize = 13.sp)
+        }
+        Spacer(Modifier.width(6.dp))
+        CampoNumero(
+            valor = peso,
+            dica = "—",
+            modifier = Modifier.weight(1f),
+            onMudar = { peso = it },
+        )
+        Spacer(Modifier.width(6.dp))
+        CampoNumero(
+            valor = repet,
+            dica = "10",
+            modifier = Modifier.weight(1f),
+            onMudar = { repet = it },
+        )
+        Spacer(Modifier.width(6.dp))
+        Box(
+            modifier = Modifier
+                .size(32.dp)
+                .clip(CircleShape)
+                .background(if (feito) Color(0xFF2E7D4F) else Color(0xFF2A3345))
+                .clickable { onRegistar(peso, repet.toIntOrNull() ?: 0) },
+            contentAlignment = Alignment.Center,
+        ) {
+            Text("✓", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+        }
+    }
+}
+
+data class EntradaResumo(
+    val nome: String,
+    val exercicioId: String,
+    val lpGanho: Int,
+    val posicao: RankPosition,
+    val subiuRank: Boolean,
+)
+
+private fun calcularResumo(
+    rotina: Rotina,
+    registos: List<Serie>,
+    resumo: Resumo,
+): List<EntradaResumo> {
+    return rotina.alvos.mapNotNull { alvo ->
+        val entry = StandardsData.porId(alvo.id) ?: return@mapNotNull null
+        val meus = registos.filter { it.exercicioId == alvo.id }
+        if (meus.isEmpty()) return@mapNotNull null
+        val item = resumo.porId(alvo.id)
+        val limiares = item?.limiares
+        val melhor = meus.maxByOrNull { RankEngine.umRM(it.pesoKg, it.reps) }
+        val umRM = melhor?.let { RankEngine.umRM(it.pesoKg, it.reps) }
+        val novaPosicao = if (limiares != null && umRM != null) limiares.posicao(umRM) else item?.posicao
+        val progressoAntes = item?.progresso ?: 0.0
+        val progressoDepois = if (limiares != null && umRM != null && novaPosicao != null) {
+            limiares.progresso(umRM, novaPosicao)
+        } else progressoAntes
+        val ganho = ((progressoDepois - progressoAntes) * 100).toInt().coerceAtLeast(0)
+        EntradaResumo(
+            nome = entry.nome,
+            exercicioId = alvo.id,
+            lpGanho = ganho,
+            posicao = novaPosicao ?: item?.posicao ?: RankPosition(Rank.BRONZE, 1),
+            subiuRank = item != null && novaPosicao != null && novaPosicao.index > item.posicao.index,
+        )
+    }
 }
 
 @Composable
-private fun chip(texto: String, ativo: Boolean, acao: () -> Unit) {
-    Text(
-        texto,
-        color = if (ativo) Destaque else Suave,
-        fontSize = 12.sp,
-        fontWeight = if (ativo) FontWeight.Bold else FontWeight.Normal,
-        modifier = Modifier
-            .clip(RoundedCornerShape(10.dp))
-            .background(if (ativo) Destaque.copy(alpha = 0.18f) else Cartao2)
-            .clickable { acao() }
-            .padding(horizontal = 12.dp, vertical = 8.dp),
+private fun ResumoTreino(
+    entradas: List<EntradaResumo>,
+    resumo: Resumo,
+    onContinuar: () -> Unit,
+) {
+    val ganho = entradas.sumOf { it.lpGanho }
+    var alvo by remember { mutableFloatStateOf(0f) }
+    val progresso by animateFloatAsState(
+        targetValue = (ganho.coerceAtMost(99) / 99f),
+        animationSpec = tween(durationMillis = 700),
+        label = "barra",
     )
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Text(
+            Textos.t("Treino concluído", "Workout done"),
+            color = Color.White,
+            fontSize = 22.sp,
+            fontWeight = FontWeight.Black,
+        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            val geral = resumo.geral
+            if (geral != null) {
+                RankBadge(posicao = RankEngine.posicaoPorPontuacao(geral), compacto = false)
+            }
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    "+" + ganho + " LP",
+                    color = Color(0xFF4ADE80),
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Black,
+                )
+                Spacer(Modifier.height(6.dp))
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(10.dp)
+                        .clip(RoundedCornerShape(5.dp))
+                        .background(Linha),
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth(progresso.coerceIn(0f, 1f))
+                            .height(10.dp)
+                            .clip(RoundedCornerShape(5.dp))
+                            .background(Destaque),
+                    )
+                }
+            }
+        }
+
+        entradas.forEach { entrada ->
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(Cartao)
+                    .padding(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                imagemDoExercicioMini(entrada.exercicioId)?.let { recurso ->
+                    Image(
+                        painter = painterResource(id = recurso),
+                        contentDescription = entrada.nome,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .size(44.dp)
+                            .clip(RoundedCornerShape(8.dp)),
+                    )
+                }
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(entrada.nome, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        (if (entrada.subiuRank) "↑ " else "") + entrada.posicao.nome,
+                        color = if (entrada.subiuRank) Color(0xFF4ADE80) else Suave,
+                        fontSize = 12.sp,
+                    )
+                }
+                Text(
+                    "+" + entrada.lpGanho + " LP",
+                    color = Destaque,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
+        }
+
+        Button(
+            onClick = onContinuar,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(52.dp),
+            shape = RoundedCornerShape(26.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = Destaque),
+        ) {
+            Text(
+                Textos.t("CONTINUAR", "CONTINUE"),
+                color = Color(0xFF0B0E14),
+                fontWeight = FontWeight.Black,
+                letterSpacing = 1.sp,
+            )
+        }
+    }
 }
 
-fun novaRotina(): Rotina = Rotina(UUID.randomUUID().toString(), "Nova rotina")
 
 @Composable
 fun CorpoDoWorkout(musculos: Set<Muscle>, altura: Int = 210) {
@@ -1471,3 +1635,180 @@ private fun linhaDeRecorde(recorde: Pair<Serie, Double>?, item: RankExercicio?) 
         }
     }
 }
+
+@Composable
+fun EcraPerfil(
+    perfil: Perfil,
+    series: List<Serie>,
+    onGuardar: (Perfil) -> Unit,
+) {
+    var peso by rememberSaveable { mutableStateOf("%.1f".format(perfil.pesoKg)) }
+    var idade by rememberSaveable { mutableStateOf(perfil.idade.toString()) }
+    var altura by rememberSaveable { mutableStateOf(perfil.alturaCm.toInt().toString()) }
+    var descanso by rememberSaveable { mutableIntStateOf(perfil.descansoSegundos) }
+    val contexto = androidx.compose.ui.platform.LocalContext.current
+    var feminino by rememberSaveable { mutableStateOf(perfil.sexo == Sex.FEMININO) }
+    var guardado by rememberSaveable { mutableStateOf(false) }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Text("Perfil", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Black)
+
+        GymCard {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(Modifier.weight(1f)) {
+                    TituloSeccao("Idade")
+                    OutlinedTextField(
+                        value = idade,
+                        onValueChange = { idade = it.filter { c -> c.isDigit() } },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+                Column(Modifier.weight(1f)) {
+                    TituloSeccao("Peso")
+                    OutlinedTextField(
+                        value = peso,
+                        onValueChange = { peso = it },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+                Column(Modifier.weight(1f)) {
+                    TituloSeccao("Altura")
+                    OutlinedTextField(
+                        value = altura,
+                        onValueChange = { altura = it.filter { c -> c.isDigit() } },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            }
+            Row(
+                modifier = Modifier.padding(top = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                chip("Masculino", !feminino) { feminino = false }
+                chip("Feminino", feminino) { feminino = true }
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Legenda(Textos.t("Idioma", "Language"))
+                }
+                chip("PT", !Textos.ingles) {
+                    Textos.ingles = false
+                    contexto.getSharedPreferences("gymrank", android.content.Context.MODE_PRIVATE)
+                        .edit().putBoolean("ingles", false).apply()
+                }
+                chip("EN", Textos.ingles) {
+                    Textos.ingles = true
+                    contexto.getSharedPreferences("gymrank", android.content.Context.MODE_PRIVATE)
+                        .edit().putBoolean("ingles", true).apply()
+                }
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Legenda("Descanso entre exercícios")
+                    Legenda("tempo de pausa entre séries")
+                }
+                BotaoDescanso("−") { descanso = (descanso - 15).coerceAtLeast(15) }
+                Text("$descanso s", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center, modifier = Modifier.width(48.dp))
+                BotaoDescanso("+") { descanso = (descanso + 15).coerceAtMost(180) }
+            }
+        }
+
+        Button(
+            onClick = {
+                guardado = true
+                onGuardar(
+                    Perfil(
+                        idade = idade.toIntOrNull() ?: perfil.idade,
+                        pesoKg = peso.toDoubleOrNull() ?: perfil.pesoKg,
+                        alturaCm = altura.toDoubleOrNull() ?: perfil.alturaCm,
+                        sexo = if (feminino) Sex.FEMININO else Sex.MASCULINO,
+                        descansoSegundos = descanso,
+                    )
+                )
+            },
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(50.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = Destaque),
+        ) { Text(Textos.t("Guardar alterações", "Save changes"), fontWeight = FontWeight.Bold) }
+
+        GymCard {
+            TituloSeccao("Dias de treino")
+            Calendario(
+                dias = Progresso.diasComTreino(series),
+                series = series,
+                nomeDo = { id -> StandardsData.porId(id)?.nome ?: id },
+                perfil = perfil,
+            )
+        }
+
+
+
+        if (guardado) {
+            Text(Textos.t("Perfil actualizado com sucesso.", "Profile updated."), color = Destaque, fontSize = 12.sp)
+        }
+
+        Text(
+            "Ilustrações: RepDB (repdb.dev) · Ranks: Strength Level (2026) · 1RM: Epley",
+            color = Suave.copy(alpha = 0.75f),
+            fontSize = 9.sp,
+        )
+    }
+}
+
+@Composable
+private fun BotaoDescanso(simbolo: String, acao: () -> Unit) {
+    Text(
+        simbolo,
+        color = Destaque,
+        fontSize = 14.sp,
+        fontWeight = FontWeight.Black,
+        textAlign = TextAlign.Center,
+        modifier = Modifier
+            .size(28.dp)
+            .clip(CircleShape)
+            .background(Cartao2)
+            .border(1.dp, Linha, CircleShape)
+            .clickable { acao() }
+            .wrapContentSize(Alignment.Center),
+    )
+}
+
+@Composable
+private fun chip(texto: String, ativo: Boolean, acao: () -> Unit) {
+    Text(
+        texto,
+        color = if (ativo) Destaque else Suave,
+        fontSize = 12.sp,
+        fontWeight = if (ativo) FontWeight.Bold else FontWeight.Normal,
+        modifier = Modifier
+            .clip(RoundedCornerShape(10.dp))
+            .background(if (ativo) Destaque.copy(alpha = 0.18f) else Cartao2)
+            .clickable { acao() }
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+    )
+}
+
+fun novaRotina(): Rotina = Rotina(UUID.randomUUID().toString(), "Nova rotina")

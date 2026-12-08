@@ -196,6 +196,8 @@ fun GymRankApp() {
                         is Destino.Treino -> EcraTreinoAtivo(
                             rotina = d.rotina,
                             descansoSegundos = actual.descansoSegundos,
+                            resumo = resumo,
+                            seriesAnteriores = series,
                             onSubmeter = { novas ->
                                 repositorio.adicionarSeries(novas)
                                 series = repositorio.series()
