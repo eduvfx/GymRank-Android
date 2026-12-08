@@ -1077,7 +1077,6 @@ fun EcraWorkoutDetalhe(
                             Spacer(Modifier.size(12.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(entry.nome, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                                Legenda("${alvo.series} " + Textos.t("séries", "sets"))
                                 linhaDeRecorde(recordes[alvo.id], resumo.porId(alvo.id))
                             }
                         }
