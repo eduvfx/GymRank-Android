@@ -101,7 +101,7 @@ class Repositorio(contexto: Context) {
                     val rp = a.optJSONArray("repsSerie")
                     AlvoExercicio(
                         a.getString("id"),
-                        a.optInt("series", 3),
+                        a.optInt("series", 2),
                         a.optInt("reps", 8),
                         if (kg == null) emptyList() else (0 until kg.length()).map { kg.getString(it) },
                         if (rp == null) emptyList() else (0 until rp.length()).map { rp.getString(it) },

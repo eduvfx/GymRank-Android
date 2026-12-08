@@ -23,7 +23,7 @@ data class Serie(
 
 data class AlvoExercicio(
     val id: String,
-    val series: Int = 3,
+    val series: Int = 2,
     val reps: Int = 8,
     val kgPorSerie: List<String> = emptyList(),
     val repsPorSerie: List<String> = emptyList(),
