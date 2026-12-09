@@ -1,5 +1,9 @@
 package pt.ipleiria.gymrank.ui
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.foundation.layout.width
+
 import pt.ipleiria.gymrank.engine.PostoMundial
 import pt.ipleiria.gymrank.engine.Estimados
 import androidx.compose.foundation.Image
@@ -428,8 +432,14 @@ fun EcraExercicio(
     rotuloVolta: String = "",
     onVoltar: () -> Unit,
     onApagar: () -> Unit = {},
+    series: List<pt.ipleiria.gymrank.data.Serie> = emptyList(),
+    onEditarSerie: (pt.ipleiria.gymrank.data.Serie, pt.ipleiria.gymrank.data.Serie) -> Unit = { _, _ -> },
 ) {
     var confirmarApagar by remember { mutableStateOf(false) }
+    var aEditar by remember { mutableStateOf(false) }
+    val melhor = remember(series, id) {
+        series.filter { it.exercicioId == id }.maxByOrNull { RankEngine.umRM(it.pesoKg, it.reps) }
+    }
     val entry = StandardsData.porId(id) ?: return
     val item = resumo.porId(id)
     val limiares = item?.limiares ?: RankEngine.limiares(entry, resumo.perfil.sexo, resumo.perfil.pesoKg, resumo.perfil.idade)
@@ -444,6 +454,51 @@ fun EcraExercicio(
         TextButton(onClick = onVoltar) { Text("‹  " + rotuloVolta.ifEmpty { entry.parte.titulo }, color = Destaque) }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(entry.nome, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Black)
+        }
+
+        if (aEditar && melhor != null) {
+            var kg by remember { mutableStateOf(("%.1f".format(melhor.pesoKg)).removeSuffix(".0")) }
+            var reps by remember { mutableStateOf(melhor.reps.toString()) }
+            AlertDialog(
+                onDismissRequest = { aEditar = false },
+                containerColor = Cartao,
+                title = { Text(Textos.t("Editar o recorde", "Edit record"), color = Color.White) },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedTextField(
+                            value = kg,
+                            onValueChange = { kg = it },
+                            label = { Text("kg") },
+                            singleLine = true,
+                        )
+                        OutlinedTextField(
+                            value = reps,
+                            onValueChange = { reps = it },
+                            label = { Text("reps") },
+                            singleLine = true,
+                        )
+                        Text(
+                            Textos.t("O rank e o LP são recalculados com os valores novos.",
+                                     "Rank and LP are recalculated with the new values."),
+                            color = Suave,
+                            fontSize = 11.sp,
+                        )
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = {
+                        val peso = kg.replace(",", ".").toDoubleOrNull()
+                        val repet = reps.toIntOrNull()
+                        if (peso != null && repet != null && repet > 0) {
+                            onEditarSerie(melhor, melhor.copy(pesoKg = peso, reps = repet))
+                        }
+                        aEditar = false
+                    }) { Text(Textos.t("Guardar", "Save"), color = Destaque) }
+                },
+                dismissButton = {
+                    TextButton(onClick = { aEditar = false }) { Text(Textos.t("Cancelar", "Cancel"), color = Suave) }
+                },
+            )
         }
 
         if (confirmarApagar) {
@@ -472,6 +527,17 @@ fun EcraExercicio(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 TituloSeccao(entry.musculo.titulo)
                 Spacer(Modifier.weight(1f))
+                if (item != null && melhor != null) {
+                    Icon(
+                        imageVector = Icons.Outlined.Edit,
+                        contentDescription = Textos.t("Editar o recorde", "Edit record"),
+                        tint = Suave,
+                        modifier = Modifier
+                            .size(24.dp)
+                            .clickable { aEditar = true },
+                    )
+                    Spacer(Modifier.width(12.dp))
+                }
                 if (item != null) {
                     Image(
                         painter = painterResource(id = pt.ipleiria.gymrank.R.drawable.lixo),

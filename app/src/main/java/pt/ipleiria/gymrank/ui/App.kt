@@ -201,6 +201,11 @@ fun GymRankApp() {
                                 series = repositorio.series()
                                 destino = d.volta ?: Destino.Parte(parteDoExercicio(d.id))
                             },
+                            series = series,
+                            onEditarSerie = { antiga, nova ->
+                                repositorio.substituirSerie(antiga, nova)
+                                series = repositorio.series()
+                            },
                         )
                         else -> EcraPainel(
                             resumo = resumo,

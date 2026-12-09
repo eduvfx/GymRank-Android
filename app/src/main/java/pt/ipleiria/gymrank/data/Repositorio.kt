@@ -69,6 +69,12 @@ class Repositorio(contexto: Context) {
         guardarSeries(todas.map { comPontuacao(it) })
     }
 
+    fun substituirSerie(antiga: Serie, nova: Serie): List<Serie> {
+        val todas = series().map { if (it === antiga || (it.data == antiga.data && it.exercicioId == antiga.exercicioId)) comPontuacao(nova) else it }
+        guardarSeries(todas)
+        return todas
+    }
+
     fun recalcularTudo(): Int {
         val perfilActual = perfil() ?: return 0
         val todas = series()
