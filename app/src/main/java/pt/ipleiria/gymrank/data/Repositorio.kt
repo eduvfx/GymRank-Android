@@ -69,6 +69,23 @@ class Repositorio(contexto: Context) {
         guardarSeries(todas.map { comPontuacao(it) })
     }
 
+    fun recalcularTudo(): Int {
+        val perfilActual = perfil() ?: return 0
+        val todas = series()
+        val novas = todas.map { serie ->
+            val entry = pt.ipleiria.gymrank.engine.StandardsData.porId(serie.exercicioId)
+            if (entry == null) return@map serie
+            val lim = pt.ipleiria.gymrank.engine.RankEngine.limiares(entry, perfilActual.sexo, perfilActual.pesoKg, perfilActual.idade)
+            if (lim.isEmpty) return@map serie
+            val um = pt.ipleiria.gymrank.engine.RankEngine.umRM(serie.pesoKg + perfilActual.pesoKg * entry.fracao, serie.reps)
+            val pos = lim.posicao(um)
+            val nota = if (pos.isOlympia) 21 + lim.lpOlympia(um) / 99.0 else pos.index + lim.progresso(um, pos)
+            serie.copy(pontuacao = nota)
+        }
+        guardarSeries(novas)
+        return novas.size
+    }
+
     fun adicionarSerie(serie: Serie) {
         guardarSeries(series() + comPontuacao(serie))
     }
