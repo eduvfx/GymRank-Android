@@ -590,79 +590,9 @@ fun EcraRotinaDetalhe(
     }
 }
 
-@Composable
-private fun EscolherExercicioTreino(jaEscolhidos: Set<String>, onEscolher: (String) -> Unit) {
-    var procura by remember { mutableStateOf("") }
-    val todos = remember {
-        StandardsData.todos.filter { it.id !in jaEscolhidos }.sortedBy { it.nome }
-    }
-    val filtrados = remember(procura) {
-        if (procura.isBlank()) todos
-        else todos.filter { it.nome.contains(procura, ignoreCase = true) }
-    }
-    Column(Modifier.fillMaxSize().padding(16.dp)) {
-        Text(
-            Textos.t("Adicionar exercício", "Add exercise"),
-            color = Color.White,
-            fontSize = 18.sp,
-            fontWeight = FontWeight.Bold,
-        )
-        Spacer(Modifier.height(10.dp))
-        BasicTextField(
-            value = procura,
-            onValueChange = { procura = it },
-            singleLine = true,
-            textStyle = TextStyle(color = Color.White, fontSize = 14.sp),
-            cursorBrush = androidx.compose.ui.graphics.SolidColor(Destaque),
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(10.dp))
-                .background(Color(0xFF1B2130))
-                .padding(12.dp),
-            decorationBox = { interno ->
-                if (procura.isEmpty()) Text(Textos.t("Procurar", "Search"), color = Suave, fontSize = 14.sp)
-                interno()
-            },
-        )
-        Spacer(Modifier.height(10.dp))
-        androidx.compose.foundation.lazy.LazyColumn(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            items(filtrados.size) { indice ->
-                val entry = filtrados[indice]
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(Color(0xFF1B2130))
-                        .clickable { onEscolher(entry.id) }
-                        .padding(10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    imagemDoExercicioMini(entry.id)?.let { recurso ->
-                        Image(
-                            painter = painterResource(id = recurso),
-                            contentDescription = entry.nome,
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier.size(36.dp).clip(RoundedCornerShape(8.dp)),
-                        )
-                        Spacer(Modifier.width(10.dp))
-                    }
-                    Text(entry.nome, color = Color.White, fontSize = 14.sp)
-                }
-            }
-        }
-    }
-}
-
 private fun comNota(serie: Serie, perfil: Perfil): Serie {
     val entry = StandardsData.porId(serie.exercicioId) ?: return serie
-    val lim = RankEngine.limiares(entry, perfil.sexo, perfil.pesoKg, perfil.idade)
-    if (lim.isEmpty) return serie
-    val um = RankEngine.umRM(serie.pesoKg + perfil.pesoKg * entry.fracao, serie.reps)
-    val pos = lim.posicao(um)
-    val nota = if (pos.isOlympia) 21 + lim.lpOlympia(um) / 99.0 else pos.index + lim.progresso(um, pos)
+    val nota = RankEngine.nota(entry, perfil, serie.pesoKg, serie.reps) ?: return serie
     return serie.copy(pontuacao = nota)
 }
 
@@ -1597,51 +1527,6 @@ private fun androidx.compose.foundation.layout.RowScope.CaixaVazia() {
 }
 
 @Composable
-private fun Contador(
-    rotulo: String,
-    valor: Int,
-    minimo: Int,
-    maximo: Int,
-    onMudar: (Int) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Row(
-        modifier = modifier
-            .height(38.dp)
-            .clip(RoundedCornerShape(10.dp))
-            .background(Color(0xFF0F1420))
-            .border(1.dp, Color(0xFF2A3345), RoundedCornerShape(10.dp))
-            .padding(horizontal = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            rotulo,
-            color = Suave,
-            fontSize = 11.sp,
-            modifier = Modifier.weight(1f),
-        )
-        Text(
-            "−",
-            color = if (valor > minimo) Destaque else Suave,
-            fontSize = 16.sp,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier
-                .clickable { if (valor > minimo) onMudar(valor - 1) }
-                .padding(horizontal = 8.dp),
-        )
-        Text("$valor", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-        Text(
-            "+",
-            color = if (valor < maximo) Destaque else Suave,
-            fontSize = 16.sp,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier
-                .clickable { if (valor < maximo) onMudar(valor + 1) }
-                .padding(horizontal = 8.dp),
-        )
-    }
-}
-
 private fun drawableDoMusculoFino(musculo: Muscle): Int {
     return try {
         pt.ipleiria.gymrank.R.drawable::class.java
@@ -1868,12 +1753,6 @@ internal fun recordesPorExercicio(
         val melhor = lista.maxByOrNull { RankEngine.umRM(it.pesoKg, it.reps) }
         melhor?.let { it to RankEngine.umRM(it.pesoKg, it.reps) }
     }.filterValues { it != null }.mapValues { it.value!! }
-
-internal fun recordeDoExercicio(series: List<Serie>, exercicioId: String): Pair<Serie, Double>? {
-    val minhas = series.filter { it.exercicioId == exercicioId }
-    val melhor = minhas.maxByOrNull { RankEngine.umRM(it.pesoKg, it.reps) } ?: return null
-    return melhor to RankEngine.umRM(melhor.pesoKg, melhor.reps)
-}
 
 private fun mesmoDia(a: Long, b: Long): Boolean {
     val ca = java.util.Calendar.getInstance().apply { timeInMillis = a }

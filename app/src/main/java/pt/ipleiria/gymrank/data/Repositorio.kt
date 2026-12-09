@@ -82,23 +82,6 @@ class Repositorio(contexto: Context) {
         return todas
     }
 
-    fun recalcularTudo(): Int {
-        val perfilActual = perfil() ?: return 0
-        val todas = series()
-        val novas = todas.map { serie ->
-            val entry = pt.ipleiria.gymrank.engine.StandardsData.porId(serie.exercicioId)
-            if (entry == null) return@map serie
-            val lim = pt.ipleiria.gymrank.engine.RankEngine.limiares(entry, perfilActual.sexo, perfilActual.pesoKg, perfilActual.idade)
-            if (lim.isEmpty) return@map serie
-            val um = pt.ipleiria.gymrank.engine.RankEngine.umRM(serie.pesoKg + perfilActual.pesoKg * entry.fracao, serie.reps)
-            val pos = lim.posicao(um)
-            val nota = if (pos.isOlympia) 21 + lim.lpOlympia(um) / 99.0 else pos.index + lim.progresso(um, pos)
-            serie.copy(pontuacao = nota)
-        }
-        guardarSeries(novas)
-        return novas.size
-    }
-
     fun adicionarSerie(serie: Serie) {
         guardarSeries(series() + comPontuacao(serie))
     }
@@ -107,11 +90,7 @@ class Repositorio(contexto: Context) {
         if (serie.pontuacao != null) return serie
         val entry = pt.ipleiria.gymrank.engine.StandardsData.porId(serie.exercicioId) ?: return serie
         val p = perfil() ?: return serie
-        val lim = pt.ipleiria.gymrank.engine.RankEngine.limiares(entry, p.sexo, p.pesoKg, p.idade)
-        if (lim.isEmpty) return serie
-        val um = pt.ipleiria.gymrank.engine.RankEngine.umRM(serie.pesoKg + p.pesoKg * entry.fracao, serie.reps)
-        val pos = lim.posicao(um)
-        val nota = if (pos.isOlympia) 21 + lim.lpOlympia(um) / 99.0 else pos.index + lim.progresso(um, pos)
+        val nota = pt.ipleiria.gymrank.engine.RankEngine.nota(entry, p, serie.pesoKg, serie.reps) ?: return serie
         return serie.copy(pontuacao = nota)
     }
 

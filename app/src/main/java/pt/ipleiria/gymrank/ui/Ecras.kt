@@ -1162,21 +1162,6 @@ internal fun EcraSelecaoExercicio(
     }
 }
 
-@Composable
-internal fun chipFiltro(texto: String, ativo: Boolean, acao: () -> Unit) {
-    Text(
-        texto,
-        color = if (ativo) Color.White else Suave,
-        fontSize = 11.sp,
-        fontWeight = if (ativo) FontWeight.Bold else FontWeight.Normal,
-        modifier = Modifier
-            .clip(RoundedCornerShape(50))
-            .background(if (ativo) Destaque else Cartao)
-            .clickable { acao() }
-            .padding(horizontal = 10.dp, vertical = 6.dp),
-    )
-}
-
 fun kgCurto(v: Double): String = if (v % 1.0 == 0.0) v.toInt().toString() else "%.1f".format(v)
 
 internal fun imagemDoExercicioMini(id: String): Int? {

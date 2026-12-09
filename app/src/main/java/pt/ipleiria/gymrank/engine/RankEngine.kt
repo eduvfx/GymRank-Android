@@ -1,5 +1,7 @@
 package pt.ipleiria.gymrank.engine
 
+import pt.ipleiria.gymrank.data.Perfil
+
 import kotlin.math.floor
 import kotlin.math.roundToInt
 import kotlin.math.exp
@@ -105,8 +107,16 @@ object RankEngine {
         valor >= 1 -> "%.1f".format(valor)
         else -> "%.2f".format(valor)
     }
+
+    fun nota(entry: StandardEntry, perfil: Perfil, pesoKg: Double, reps: Int): Double? {
+        val lim = limiares(entry, perfil.sexo, perfil.pesoKg, perfil.idade)
+        if (lim.isEmpty) return null
+        val um = umRM(pesoKg + perfil.pesoKg * entry.fracao, reps)
+        val pos = lim.posicao(um)
+        return if (pos.isOlympia) 21 + lim.lpOlympia(um) / 99.0 else pos.index + lim.progresso(um, pos)
 }
 
+}
 object Estimados {
     val slugs = setOf(
         "incline-iso-lateral-press",
@@ -179,4 +189,6 @@ object PostoMundial {
         val razao = umRM / pesoKg
         return interpolar(tabela.second, razao).roundToInt() to interpolar(tabela.first, razao).roundToInt()
     }
+
+
 }
