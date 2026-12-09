@@ -266,7 +266,6 @@ fun GymRankApp() {
                                 encerrarSessao()
                             },
                             onVoltar = {
-                                encerrarSessao()
                                 destino = Destino.Nenhum
                             },
                         )
