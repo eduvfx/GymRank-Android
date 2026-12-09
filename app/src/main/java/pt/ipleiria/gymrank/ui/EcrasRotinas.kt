@@ -295,7 +295,7 @@ fun EcraRotinaDetalhe(
 ) {
     var nome by rememberSaveable(rotina.id) { mutableStateOf(rotina.nome) }
     val escolhidos = remember(rotina.id) { mutableStateListOf<AlvoExercicio>().apply { addAll(rotina.alvos) } }
-    val recordes = remember(series) { recordesPorExercicio(series) }
+    val recordes = remember(series, rotina.id) { recordesPorExercicio(series, rotina.exercicios.toSet()) }
 
     var aEscolher by remember { mutableStateOf(false) }
     var aReordenar by remember { mutableStateOf(false) }
@@ -591,6 +591,28 @@ fun EcraRotinaDetalhe(
 }
 
 @Composable
+private fun RelogioTreino(inicio: Long, fimDescanso: Long, modifier: Modifier = Modifier) {
+    var agora by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(fimDescanso) {
+        while (true) {
+            agora = System.currentTimeMillis()
+            delay(1000)
+        }
+    }
+    val descanso = maxOf(0, ((fimDescanso - agora) / 1000).toInt())
+    val segundos = maxOf(0, ((agora - inicio) / 1000).toInt())
+    val mostrado = if (descanso > 0) descanso else segundos
+    Text(
+        String.format("%02d:%02d", mostrado / 60, mostrado % 60),
+        color = if (descanso > 0) Destaque else Color.White,
+        fontSize = 26.sp,
+        fontWeight = FontWeight.Medium,
+        modifier = modifier,
+        textAlign = TextAlign.Center,
+    )
+}
+
+@Composable
 fun EcraTreinoAtivo(
     rotina: Rotina,
     inicio: Long = System.currentTimeMillis(),
@@ -605,23 +627,16 @@ fun EcraTreinoAtivo(
     onSubmeter: (List<Serie>) -> Unit,
     onVoltar: () -> Unit,
 ) {
-    var agora by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    val segundos = maxOf(0, ((agora - inicio) / 1000).toInt())
     var fimDescanso by remember { mutableLongStateOf(descansoFim) }
-    val descanso = maxOf(0, ((fimDescanso - agora) / 1000).toInt())
     LaunchedEffect(descansoFim) { if (descansoFim > 0L) fimDescanso = descansoFim }
     val registos = remember { mutableStateListOf<Serie>().apply { addAll(registosIniciais) } }
     var aberto by remember { mutableStateOf<Set<String>>(rotina.exercicios.toSet()) }
     var resumoFinal by remember { mutableStateOf<List<EntradaResumo>?>(null) }
     var aCancelar by remember { mutableStateOf(false) }
-    val recordes = remember(seriesAnteriores) { recordesPorExercicio(seriesAnteriores) }
-
-    LaunchedEffect(Unit) {
-        while (true) {
-            delay(1000)
-            agora = System.currentTimeMillis()
-        }
+    val recordes = remember(seriesAnteriores, rotina.id) {
+        recordesPorExercicio(seriesAnteriores, rotina.exercicios.toSet())
     }
+
 
     if (resumoFinal != null) {
         ResumoTreino(
@@ -651,15 +666,7 @@ fun EcraTreinoAtivo(
                     .clickable { onVoltar() },
             )
             Spacer(Modifier.width(10.dp))
-            Text(
-                String.format("%02d:%02d", if (descanso > 0) descanso / 60 else segundos / 60,
-                    if (descanso > 0) descanso % 60 else segundos % 60),
-                color = if (descanso > 0) Destaque else Color.White,
-                fontSize = 26.sp,
-                fontWeight = FontWeight.Medium,
-                modifier = Modifier.weight(1f),
-                textAlign = TextAlign.Center,
-            )
+            RelogioTreino(inicio = inicio, fimDescanso = fimDescanso, modifier = Modifier.weight(1f))
             Text(
                 "✓",
                 color = Destaque,
@@ -851,8 +858,9 @@ private fun LinhaSerieTreino(
     feito: Boolean,
     onRegistar: (String, Int) -> Unit,
 ) {
-    var peso by remember(kg) { mutableStateOf(kg) }
-    var repet by remember(reps) { mutableStateOf(reps) }
+    var peso by remember { mutableStateOf(kg) }
+    var repet by remember { mutableStateOf(reps) }
+    val focos = androidx.compose.ui.platform.LocalFocusManager.current
 
     Row(
         modifier = Modifier
@@ -905,7 +913,10 @@ private fun LinhaSerieTreino(
             fontSize = 22.sp,
             fontWeight = FontWeight.Bold,
             modifier = Modifier
-                .clickable { onRegistar(peso, repet.toIntOrNull() ?: 0) }
+                .clickable {
+                    focos.clearFocus()
+                    onRegistar(peso, repet.toIntOrNull() ?: 0)
+                }
                 .padding(horizontal = 6.dp, vertical = 2.dp),
         )
     }
@@ -1618,8 +1629,11 @@ internal fun anterioresDoExercicio(
     return doDia.takeLast(kotlin.math.max(1, total))
 }
 
-internal fun recordesPorExercicio(series: List<Serie>): Map<String, Pair<Serie, Double>> =
-    series.groupBy { it.exercicioId }.mapValues { (_, lista) ->
+internal fun recordesPorExercicio(
+    series: List<Serie>,
+    ids: Set<String>? = null,
+): Map<String, Pair<Serie, Double>> =
+    series.asSequence().filter { ids == null || it.exercicioId in ids }.groupBy { it.exercicioId }.mapValues { (_, lista) ->
         val melhor = lista.maxByOrNull { RankEngine.umRM(it.pesoKg, it.reps) }
         melhor?.let { it to RankEngine.umRM(it.pesoKg, it.reps) }
     }.filterValues { it != null }.mapValues { it.value!! }
