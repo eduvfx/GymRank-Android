@@ -242,6 +242,25 @@ fun GymRankApp() {
                             inicio = sessao?.inicio ?: System.currentTimeMillis(),
                             descansoFim = sessao?.descansoFim ?: 0L,
                             registosIniciais = sessao?.registos.orEmpty(),
+                            extras = sessao?.extras.orEmpty(),
+                            removidos = sessao?.removidos.orEmpty(),
+                            onAdicionarExercicio = { id ->
+                                sessao?.let { activa ->
+                                    val actualizada = activa.copy(extras = activa.extras + id)
+                                    sessoes.guardar(actualizada)
+                                    sessao = actualizada
+                                }
+                            },
+                            onRemoverExercicio = { id ->
+                                sessao?.let { activa ->
+                                    val actualizada = activa.copy(
+                                        removidos = activa.removidos + id,
+                                        registos = activa.registos.filterNot { it.exercicioId == id },
+                                    )
+                                    sessoes.guardar(actualizada)
+                                    sessao = actualizada
+                                }
+                            },
                             onRemoverSerie = { id, numero ->
                                 sessao?.let { activa ->
                                     val indice = activa.registos.indexOfLast { it.exercicioId == id && it.numero == numero }

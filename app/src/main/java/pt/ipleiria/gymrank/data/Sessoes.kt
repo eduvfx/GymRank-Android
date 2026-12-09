@@ -28,7 +28,14 @@ class Sessoes(context: Context) {
                         data = s.getLong("data"),
                         pontuacao = if (s.has("pontuacao")) s.getDouble("pontuacao") else null,
                         rotinaId = s.optString("rotina", ""),
+                        numero = s.optInt("numero", 1),
                     )
+                },
+                extras = (0 until (obj.optJSONArray("extras")?.length() ?: 0)).map {
+                    obj.optJSONArray("extras")!!.getString(it)
+                },
+                removidos = (0 until (obj.optJSONArray("removidos")?.length() ?: 0)).map {
+                    obj.optJSONArray("removidos")!!.getString(it)
                 },
             )
         } catch (erro: Exception) {
@@ -46,6 +53,7 @@ class Sessoes(context: Context) {
                     .put("reps", s.reps)
                     .put("data", s.data)
                     .put("rotina", s.rotinaId)
+                    .put("numero", s.numero)
                     .apply { if (s.pontuacao != null) put("pontuacao", s.pontuacao) },
             )
         }
@@ -56,6 +64,8 @@ class Sessoes(context: Context) {
             .put("descansoTotal", sessao.descansoTotal)
             .put("descansoFim", sessao.descansoFim)
             .put("registos", lista)
+            .put("extras", JSONArray(sessao.extras))
+            .put("removidos", JSONArray(sessao.removidos))
         prefs.edit().putString("activa", obj.toString()).apply()
     }
 

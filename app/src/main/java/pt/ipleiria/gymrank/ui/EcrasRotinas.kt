@@ -73,6 +73,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -591,6 +592,72 @@ fun EcraRotinaDetalhe(
 }
 
 @Composable
+private fun EscolherExercicioTreino(jaEscolhidos: Set<String>, onEscolher: (String) -> Unit) {
+    var procura by remember { mutableStateOf("") }
+    val todos = remember {
+        StandardsData.todos.filter { it.id !in jaEscolhidos }.sortedBy { it.nome }
+    }
+    val filtrados = remember(procura) {
+        if (procura.isBlank()) todos
+        else todos.filter { it.nome.contains(procura, ignoreCase = true) }
+    }
+    Column(Modifier.fillMaxSize().padding(16.dp)) {
+        Text(
+            Textos.t("Adicionar exercício", "Add exercise"),
+            color = Color.White,
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Bold,
+        )
+        Spacer(Modifier.height(10.dp))
+        BasicTextField(
+            value = procura,
+            onValueChange = { procura = it },
+            singleLine = true,
+            textStyle = TextStyle(color = Color.White, fontSize = 14.sp),
+            cursorBrush = androidx.compose.ui.graphics.SolidColor(Color.White),
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(10.dp))
+                .background(Color(0xFF1B2130))
+                .padding(12.dp),
+            decorationBox = { interno ->
+                if (procura.isEmpty()) Text(Textos.t("Procurar", "Search"), color = Suave, fontSize = 14.sp)
+                interno()
+            },
+        )
+        Spacer(Modifier.height(10.dp))
+        androidx.compose.foundation.lazy.LazyColumn(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            items(filtrados.size) { indice ->
+                val entry = filtrados[indice]
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(Color(0xFF1B2130))
+                        .clickable { onEscolher(entry.id) }
+                        .padding(10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    imagemDoExercicioMini(entry.id)?.let { recurso ->
+                        Image(
+                            painter = painterResource(id = recurso),
+                            contentDescription = entry.nome,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.size(36.dp).clip(RoundedCornerShape(8.dp)),
+                        )
+                        Spacer(Modifier.width(10.dp))
+                    }
+                    Text(entry.nome, color = Color.White, fontSize = 14.sp)
+                }
+            }
+        }
+    }
+}
+
+@Composable
 private fun RelogioTreino(inicio: Long, fimDescanso: Long, modifier: Modifier = Modifier) {
     var agora by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(fimDescanso) {
@@ -618,7 +685,11 @@ fun EcraTreinoAtivo(
     inicio: Long = System.currentTimeMillis(),
     descansoFim: Long = 0L,
     registosIniciais: List<Serie> = emptyList(),
+    extras: List<String> = emptyList(),
+    removidos: List<String> = emptyList(),
     onRemoverSerie: (String, Int) -> Unit = { _, _ -> },
+    onAdicionarExercicio: (String) -> Unit = {},
+    onRemoverExercicio: (String) -> Unit = {},
     descansoSegundos: Int,
     resumo: Resumo,
     seriesAnteriores: List<Serie>,
@@ -630,7 +701,13 @@ fun EcraTreinoAtivo(
     var fimDescanso by remember { mutableLongStateOf(descansoFim) }
     LaunchedEffect(descansoFim) { if (descansoFim > 0L) fimDescanso = descansoFim }
     val registos = remember { mutableStateListOf<Serie>().apply { addAll(registosIniciais) } }
-    var aberto by remember { mutableStateOf<Set<String>>(rotina.exercicios.toSet()) }
+    var aEscolherExercicio by remember { mutableStateOf(false) }
+    var seriesExtras by remember { mutableStateOf<Map<String, Int>>(emptyMap()) }
+    val alvos = remember(rotina, extras, removidos) {
+        rotina.alvos.filter { it.id !in removidos } +
+            extras.filter { id -> id !in rotina.exercicios && id !in removidos }
+                .mapNotNull { id -> StandardsData.porId(id)?.let { AlvoExercicio(id, 2, 10) } }
+    }
     var resumoFinal by remember { mutableStateOf<List<EntradaResumo>?>(null) }
     var aCancelar by remember { mutableStateOf(false) }
     val recordes = remember(seriesAnteriores, rotina.id) {
@@ -673,7 +750,7 @@ fun EcraTreinoAtivo(
                 fontSize = 22.sp,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier
-                    .clickable { resumoFinal = calcularResumo(rotina, registos.toList(), resumo) }
+                    .clickable { resumoFinal = calcularResumo(alvos.toList(), registos.toList(), resumo) }
                     .padding(start = 8.dp, end = 4.dp),
             )
         }
@@ -685,9 +762,9 @@ fun EcraTreinoAtivo(
                 .padding(horizontal = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            rotina.alvos.forEach { alvo ->
+            alvos.forEach { alvo ->
                 val entry = StandardsData.porId(alvo.id) ?: return@forEach
-                val expandido = aberto.contains(alvo.id)
+                val expandido = true
                 val doExercicio = registos.filter { it.exercicioId == alvo.id }
                 val anterior = recordes[alvo.id]
 
@@ -701,9 +778,7 @@ fun EcraTreinoAtivo(
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(16.dp))
                             .background(Cartao)
-                            .clickable {
-                                aberto = if (expandido) aberto - alvo.id else aberto + alvo.id
-                            }
+        
                             .padding(horizontal = 12.dp, vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
@@ -722,7 +797,14 @@ fun EcraTreinoAtivo(
                             Text(entry.nome, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
                             linhaDeRecorde(anterior, resumo.porId(alvo.id))
                         }
-                        Text(if (expandido) "⌃" else "⌄", color = Suave, fontSize = 16.sp)
+                        Icon(
+                            imageVector = Icons.Outlined.Delete,
+                            contentDescription = null,
+                            tint = Suave,
+                            modifier = Modifier
+                                .size(20.dp)
+                                .clickable { onRemoverExercicio(alvo.id) },
+                        )
                     }
 
                     if (expandido) {
@@ -768,7 +850,8 @@ fun EcraTreinoAtivo(
                             )
                             Spacer(Modifier.width(38.dp))
                         }
-                        for (numero in 1..alvo.series) {
+                        val totalSeries = alvo.series + (seriesExtras[alvo.id] ?: 0)
+                        for (numero in 1..totalSeries) {
                             val registada = doExercicio.firstOrNull { it.numero == numero }
                             val feito = registada != null
                             LinhaSerieTreino(
@@ -815,13 +898,48 @@ fun EcraTreinoAtivo(
                                 .padding(top = 10.dp)
                                 .clip(RoundedCornerShape(10.dp))
                                 .background(Cartao)
-                                .clickable { aberto = aberto + alvo.id }
+                                .clickable {
+                                    seriesExtras = seriesExtras + (alvo.id to ((seriesExtras[alvo.id] ?: 0) + 1))
+                                }
                                 .padding(vertical = 10.dp),
                         )
                     }
                 }
             }
+            Spacer(Modifier.height(8.dp))
+            Text(
+                "＋ " + Textos.t("Adicionar exercício", "Add exercise"),
+                color = Destaque,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(Cartao)
+                    .clickable { aEscolherExercicio = true }
+                    .padding(vertical = 14.dp),
+            )
             Spacer(Modifier.height(16.dp))
+        }
+    }
+    if (aEscolherExercicio) {
+        Dialog(onDismissRequest = { aEscolherExercicio = false }) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(460.dp)
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(Cartao2),
+            ) {
+                EscolherExercicioTreino(
+                    jaEscolhidos = alvos.map { it.id }.toSet(),
+                    onEscolher = { id ->
+                        onAdicionarExercicio(id)
+                        aEscolherExercicio = false
+                    },
+                )
+            }
         }
     }
     if (aCancelar) {
@@ -931,11 +1049,11 @@ data class EntradaResumo(
 )
 
 private fun calcularResumo(
-    rotina: Rotina,
+    alvos: List<AlvoExercicio>,
     registos: List<Serie>,
     resumo: Resumo,
 ): List<EntradaResumo> {
-    return rotina.alvos.mapNotNull { alvo ->
+    return alvos.mapNotNull { alvo ->
         val entry = StandardsData.porId(alvo.id) ?: return@mapNotNull null
         val meus = registos.filter { it.exercicioId == alvo.id }
         if (meus.isEmpty()) return@mapNotNull null
