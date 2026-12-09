@@ -19,6 +19,7 @@ data class Serie(
     val data: Long,
     val pontuacao: Double? = null,
     val rotinaId: String = "",
+    val numero: Int = 1,
 )
 
 data class AlvoExercicio(

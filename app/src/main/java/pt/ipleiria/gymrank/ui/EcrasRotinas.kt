@@ -596,7 +596,7 @@ fun EcraTreinoAtivo(
     inicio: Long = System.currentTimeMillis(),
     descansoFim: Long = 0L,
     registosIniciais: List<Serie> = emptyList(),
-    onRemoverSerie: (String) -> Unit = {},
+    onRemoverSerie: (String, Int) -> Unit = { _, _ -> },
     descansoSegundos: Int,
     resumo: Resumo,
     seriesAnteriores: List<Serie>,
@@ -761,25 +761,25 @@ fun EcraTreinoAtivo(
                             )
                             Spacer(Modifier.width(38.dp))
                         }
-                        val feitas = doExercicio.size
                         for (numero in 1..alvo.series) {
-                            val feito = numero <= feitas
+                            val registada = doExercicio.firstOrNull { it.numero == numero }
+                            val feito = registada != null
                             LinhaSerieTreino(
                                 numero = numero,
                                 anterior = anterior?.first
                                     ?.takeIf { numero == 1 }
                                     ?.let { ("%.1f".format(it.pesoKg)).removeSuffix(".0") + " × " + it.reps },
-                                kg = doExercicio.getOrNull(numero - 1)?.let {
+                                kg = registada?.let {
                                     ("%.1f".format(it.pesoKg)).removeSuffix(".0")
                                 } ?: "",
-                                reps = doExercicio.getOrNull(numero - 1)?.reps?.toString() ?: alvo.repsDaSerie(numero - 1),
+                                reps = registada?.reps?.toString() ?: alvo.repsDaSerie(numero - 1),
                                 feito = feito,
                                 onRegistar = { kg, reps ->
                                     val peso = kg.toDoubleOrNull() ?: 0.0
                                     if (feito) {
-                                        val indice = registos.indexOfLast { it.exercicioId == alvo.id }
+                                        val indice = registos.indexOfLast { it.exercicioId == alvo.id && it.numero == numero }
                                         if (indice >= 0) registos.removeAt(indice)
-                                        onRemoverSerie(alvo.id)
+                                        onRemoverSerie(alvo.id, numero)
                                     } else if (peso > 0 && reps > 0) {
                                         val nova = Serie(
                                             exercicioId = alvo.id,
@@ -787,6 +787,7 @@ fun EcraTreinoAtivo(
                                             reps = reps,
                                             data = System.currentTimeMillis(),
                                             rotinaId = rotina.id,
+                                            numero = numero,
                                         )
                                         registos.add(nova)
                                         onSerie(nova)

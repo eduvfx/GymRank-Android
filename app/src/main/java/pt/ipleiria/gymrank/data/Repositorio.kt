@@ -42,6 +42,7 @@ class Repositorio(contexto: Context) {
                 reps = obj.getInt("reps"),
                 data = obj.getLong("data"),
                 pontuacao = if (obj.has("pontuacao")) obj.getDouble("pontuacao") else null,
+                numero = if (obj.has("numero")) obj.getInt("numero") else 1,
             )
         }
     }
@@ -55,6 +56,7 @@ class Repositorio(contexto: Context) {
                     .put("peso", s.pesoKg)
                     .put("reps", s.reps)
                     .put("data", s.data)
+                    .put("numero", s.numero)
                     .apply { if (s.pontuacao != null) put("pontuacao", s.pontuacao) }
             )
         }
