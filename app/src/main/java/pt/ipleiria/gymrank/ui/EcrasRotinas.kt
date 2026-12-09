@@ -702,6 +702,7 @@ fun EcraTreinoAtivo(
     LaunchedEffect(descansoFim) { if (descansoFim > 0L) fimDescanso = descansoFim }
     val registos = remember { mutableStateListOf<Serie>().apply { addAll(registosIniciais) } }
     var aEscolherExercicio by remember { mutableStateOf(false) }
+    var aRemoverExercicio by remember { mutableStateOf<String?>(null) }
     var seriesExtras by remember { mutableStateOf<Map<String, Int>>(emptyMap()) }
     val alvos = remember(rotina, extras, removidos) {
         rotina.alvos.filter { it.id !in removidos } +
@@ -800,10 +801,10 @@ fun EcraTreinoAtivo(
                         Icon(
                             imageVector = Icons.Outlined.Delete,
                             contentDescription = null,
-                            tint = Suave,
+                            tint = Color(0xFFFF6B6B),
                             modifier = Modifier
                                 .size(20.dp)
-                                .clickable { onRemoverExercicio(alvo.id) },
+                                .clickable { aRemoverExercicio = alvo.id },
                         )
                     }
 
@@ -924,23 +925,48 @@ fun EcraTreinoAtivo(
         }
     }
     if (aEscolherExercicio) {
-        Dialog(onDismissRequest = { aEscolherExercicio = false }) {
+        Dialog(
+            onDismissRequest = { aEscolherExercicio = false },
+            properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
+        ) {
             Box(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .height(460.dp)
-                    .clip(RoundedCornerShape(18.dp))
-                    .background(Cartao2),
+                    .fillMaxSize()
+                    .background(Fundo),
             ) {
-                EscolherExercicioTreino(
-                    jaEscolhidos = alvos.map { it.id }.toSet(),
+                EcraSelecaoExercicio(
+                    catalogo = StandardsData.todos.filter { it.id !in alvos.map { alvo -> alvo.id } },
+                    escolhido = "",
                     onEscolher = { id ->
                         onAdicionarExercicio(id)
                         aEscolherExercicio = false
                     },
+                    onVoltar = { aEscolherExercicio = false },
                 )
             }
         }
+    }
+    aRemoverExercicio?.let { id ->
+        AlertDialog(
+            onDismissRequest = { aRemoverExercicio = null },
+            containerColor = Cartao,
+            title = { Text(Textos.t("Apagar exercício?", "Remove exercise?"), color = Color.White) },
+            text = {
+                Text(
+                    Textos.t("Sai deste treino e as séries dele são apagadas.", "It leaves this workout and its sets are deleted."),
+                    color = Suave,
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    onRemoverExercicio(id)
+                    aRemoverExercicio = null
+                }) { Text(Textos.t("Apagar", "Delete"), color = Color(0xFFFF6B6B)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { aRemoverExercicio = null }) { Text(Textos.t("Voltar", "Back"), color = Destaque) }
+            },
+        )
     }
     if (aCancelar) {
         AlertDialog(
@@ -1046,6 +1072,7 @@ data class EntradaResumo(
     val lpGanho: Int,
     val posicao: RankPosition,
     val subiuRank: Boolean,
+    val progresso: Float = 0f,
 )
 
 private fun calcularResumo(
@@ -1066,13 +1093,46 @@ private fun calcularResumo(
         val progressoDepois = if (limiares != null && umRM != null && novaPosicao != null) {
             limiares.progresso(umRM, novaPosicao)
         } else progressoAntes
-        val ganho = ((progressoDepois - progressoAntes) * 100).toInt().coerceAtLeast(0)
+        val pontosAntes = item?.posicao?.let { it.index + item.progresso } ?: 0.0
+        val pontosDepois = when {
+            novaPosicao == null -> pontosAntes
+            novaPosicao.isOlympia -> 21.0
+            else -> novaPosicao.index + progressoDepois
+        }
+        val diferenca = pontosDepois - pontosAntes
+        val ganho = Math.round(diferenca * 100).toInt().coerceAtLeast(0)
+        val fraccao = if (novaPosicao?.isOlympia == true) 1f else (pontosDepois % 1.0).toFloat()
         EntradaResumo(
             nome = entry.nome,
             exercicioId = alvo.id,
             lpGanho = ganho,
             posicao = novaPosicao ?: item?.posicao ?: RankPosition(Rank.BRONZE, 1),
             subiuRank = item != null && novaPosicao != null && novaPosicao.index > item.posicao.index,
+            progresso = if (diferenca > 0) fraccao else 0f,
+        )
+    }
+}
+
+@Composable
+private fun BarraAnimada(progresso: Float, cor: Color) {
+    val valor by animateFloatAsState(
+        targetValue = progresso.coerceIn(0f, 1f),
+        animationSpec = tween(durationMillis = 800, easing = androidx.compose.animation.core.FastOutSlowInEasing),
+        label = "barraExercicio",
+    )
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(6.dp)
+            .clip(RoundedCornerShape(3.dp))
+            .background(Linha),
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth(valor)
+                .height(6.dp)
+                .clip(RoundedCornerShape(3.dp))
+                .background(cor),
         )
     }
 }
@@ -1084,11 +1144,11 @@ private fun ResumoTreino(
     onContinuar: () -> Unit,
 ) {
     val ganho = entradas.sumOf { it.lpGanho }
-    var alvo by remember { mutableFloatStateOf(0f) }
+    val alvo = ((ganho % 100).coerceAtLeast(if (ganho > 0) 1 else 0)) / 100f
     val progresso by animateFloatAsState(
-        targetValue = (ganho.coerceAtMost(99) / 99f),
-        animationSpec = tween(durationMillis = 700),
-        label = "barra",
+        targetValue = alvo.coerceIn(0f, 1f),
+        animationSpec = tween(durationMillis = 900, easing = androidx.compose.animation.core.FastOutSlowInEasing),
+        label = "barraGlobal",
     )
 
     Column(
@@ -1112,7 +1172,7 @@ private fun ResumoTreino(
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(
-                    "+" + ganho + " LP",
+                    (if (ganho >= 100) "+" + (ganho / 100) + " ↑ · " + ganho + " LP" else "+" + ganho + " LP"),
                     color = Color(0xFF4ADE80),
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Black,
@@ -1158,18 +1218,20 @@ private fun ResumoTreino(
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text(entrada.nome, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                    Text(
-                        (if (entrada.subiuRank) "↑ " else "") + entrada.posicao.nome,
-                        color = if (entrada.subiuRank) Color(0xFF4ADE80) else Suave,
-                        fontSize = 12.sp,
-                    )
+                    Spacer(Modifier.height(4.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        RankBadge(posicao = entrada.posicao, compacto = true)
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            "+" + entrada.lpGanho + " LP",
+                            color = entrada.posicao.cor,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
+                    Spacer(Modifier.height(6.dp))
+                    BarraAnimada(progresso = entrada.progresso, cor = entrada.posicao.cor)
                 }
-                Text(
-                    "+" + entrada.lpGanho + " LP",
-                    color = Destaque,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold,
-                )
             }
         }
 
