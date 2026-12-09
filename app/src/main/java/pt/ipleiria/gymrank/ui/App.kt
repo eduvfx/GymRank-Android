@@ -104,7 +104,7 @@ fun GymRankApp() {
         return
     }
 
-    val resumo = Resumo.calcular(actual, series)
+    val resumo = remember(actual, series) { Resumo.calcular(actual, series) }
 
     LaunchedEffect(pt.ipleiria.gymrank.Estado.abrirTreino, sessao) {
         if (pt.ipleiria.gymrank.Estado.abrirTreino) {
@@ -239,6 +239,8 @@ fun GymRankApp() {
                         )
                         is Destino.Treino -> EcraTreinoAtivo(
                             rotina = d.rotina,
+                            inicio = sessao?.inicio ?: System.currentTimeMillis(),
+                            registosIniciais = sessao?.registos.orEmpty(),
                             descansoSegundos = actual.descansoSegundos,
                             resumo = resumo,
                             seriesAnteriores = series,

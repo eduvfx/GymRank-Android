@@ -25,6 +25,7 @@ import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.zIndex
+import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.SwapVert
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.foundation.text.BasicTextField
@@ -592,6 +593,8 @@ fun EcraRotinaDetalhe(
 @Composable
 fun EcraTreinoAtivo(
     rotina: Rotina,
+    inicio: Long = System.currentTimeMillis(),
+    registosIniciais: List<Serie> = emptyList(),
     descansoSegundos: Int,
     resumo: Resumo,
     seriesAnteriores: List<Serie>,
@@ -600,9 +603,10 @@ fun EcraTreinoAtivo(
     onSubmeter: (List<Serie>) -> Unit,
     onVoltar: () -> Unit,
 ) {
-    var segundos by remember { mutableIntStateOf(0) }
+    var agora by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    val segundos = maxOf(0, ((agora - inicio) / 1000).toInt())
     var descanso by remember { mutableIntStateOf(0) }
-    val registos = remember { mutableStateListOf<Serie>() }
+    val registos = remember { mutableStateListOf<Serie>().apply { addAll(registosIniciais) } }
     var aberto by remember { mutableStateOf<Set<String>>(rotina.exercicios.toSet()) }
     var resumoFinal by remember { mutableStateOf<List<EntradaResumo>?>(null) }
     var aCancelar by remember { mutableStateOf(false) }
@@ -611,7 +615,7 @@ fun EcraTreinoAtivo(
     LaunchedEffect(Unit) {
         while (true) {
             delay(1000)
-            segundos += 1
+            agora = System.currentTimeMillis()
             if (descanso > 0) descanso -= 1
         }
     }
@@ -635,42 +639,33 @@ fun EcraTreinoAtivo(
                 .padding(horizontal = 12.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(
-                "⌄",
-                color = Color.White,
-                fontSize = 26.sp,
+            Icon(
+                imageVector = Icons.Filled.KeyboardArrowDown,
+                contentDescription = null,
+                tint = Color.White,
                 modifier = Modifier
-                    .clickable { onVoltar() }
-                    .padding(horizontal = 8.dp),
+                    .size(26.dp)
+                    .clickable { onVoltar() },
             )
+            Spacer(Modifier.width(10.dp))
             Text(
-                if (descanso > 0) "⏱ ${descanso}s" else "⏱",
-                color = if (descanso > 0) Destaque else Suave,
-                fontSize = 15.sp,
-                modifier = Modifier
-                    .clickable { if (descanso == 0) descanso = descansoSegundos }
-                    .padding(8.dp),
-            )
-            Text(
-                String.format("%02d:%02d:%02d", segundos / 3600, (segundos % 3600) / 60, segundos % 60),
-                color = Color.White,
+                String.format("%02d:%02d", if (descanso > 0) descanso / 60 else segundos / 60,
+                    if (descanso > 0) descanso % 60 else segundos % 60),
+                color = if (descanso > 0) Destaque else Color.White,
                 fontSize = 26.sp,
                 fontWeight = FontWeight.Medium,
                 modifier = Modifier.weight(1f),
                 textAlign = TextAlign.Center,
             )
-            Box(
+            Text(
+                "✓",
+                color = Destaque,
+                fontSize = 22.sp,
+                fontWeight = FontWeight.Bold,
                 modifier = Modifier
-                    .size(40.dp)
-                    .clip(CircleShape)
-                    .background(Destaque)
-                    .clickable {
-                        resumoFinal = calcularResumo(rotina, registos.toList(), resumo)
-                    },
-                contentAlignment = Alignment.Center,
-            ) {
-                Text("✓", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-            }
+                    .clickable { resumoFinal = calcularResumo(rotina, registos.toList(), resumo) }
+                    .padding(start = 8.dp, end = 4.dp),
+            )
         }
 
         Column(
@@ -732,7 +727,7 @@ fun EcraTreinoAtivo(
                                 fontSize = 9.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 textAlign = TextAlign.Center,
-                                modifier = Modifier.width(34.dp),
+                                modifier = Modifier.weight(0.6f),
                             )
                             Spacer(Modifier.width(6.dp))
                             Text(
@@ -741,8 +736,9 @@ fun EcraTreinoAtivo(
                                 fontSize = 9.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 textAlign = TextAlign.Center,
-                                modifier = Modifier.weight(1.1f),
+                                modifier = Modifier.weight(1f),
                             )
+                            Spacer(Modifier.width(6.dp))
                             Text(
                                 "KG",
                                 color = Suave,
@@ -751,7 +747,7 @@ fun EcraTreinoAtivo(
                                 textAlign = TextAlign.Center,
                                 modifier = Modifier.weight(1f),
                             )
-                            Spacer(Modifier.width(8.dp))
+                            Spacer(Modifier.width(6.dp))
                             Text(
                                 "REPS",
                                 color = Suave,
@@ -811,8 +807,10 @@ fun EcraTreinoAtivo(
                             textAlign = TextAlign.Center,
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .padding(top = 10.dp)
                                 .clip(RoundedCornerShape(10.dp))
                                 .background(Cartao)
+                                .clickable { aberto = aberto + alvo.id }
                                 .padding(vertical = 10.dp),
                         )
                     }
@@ -861,7 +859,10 @@ private fun LinhaSerieTreino(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(top = 6.dp),
+            .padding(top = 6.dp)
+            .clip(RoundedCornerShape(10.dp))
+            .background(if (feito) Color(0xFF14301F) else Color.Transparent)
+            .padding(horizontal = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
@@ -869,7 +870,7 @@ private fun LinhaSerieTreino(
                 .weight(0.6f)
                 .height(40.dp)
                 .clip(RoundedCornerShape(8.dp))
-                .background(if (feito) Color(0xFF14301F) else Color(0xFF1B2130)),
+                .background(if (feito) Color(0xFF1D4A2C) else Color(0xFF1B2130)),
             contentAlignment = Alignment.Center,
         ) {
             Text("$numero", color = if (feito) Color(0xFF4ADE80) else Color.White, fontSize = 14.sp)
@@ -1580,6 +1581,7 @@ private fun CampoNumero(
         },
         singleLine = true,
         textStyle = TextStyle(color = Color.White, fontSize = 13.sp, textAlign = TextAlign.Center),
+        cursorBrush = androidx.compose.ui.graphics.SolidColor(Color.White),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
         modifier = modifier.onFocusChanged { estado ->
             if (estado.isFocused && campo.selection != TextRange(campo.text.length, campo.text.length)) {

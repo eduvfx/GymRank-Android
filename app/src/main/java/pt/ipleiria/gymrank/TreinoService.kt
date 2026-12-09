@@ -26,7 +26,9 @@ class TreinoService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         criarCanal()
-        startForeground(ID, notificacao("Treino em curso"))
+        val inicial = notificacao("Treino em curso")
+        inicial.flags = inicial.flags or Notification.FLAG_NO_CLEAR or Notification.FLAG_ONGOING_EVENT
+        startForeground(ID, inicial)
         ciclo?.cancel()
         ciclo = escopo.launch {
             while (true) {
@@ -70,9 +72,11 @@ class TreinoService : Service() {
             .setContentText(texto)
             .setSmallIcon(android.R.drawable.ic_menu_recent_history)
             .setOngoing(true)
+            .setAutoCancel(false)
             .setOnlyAlertOnce(true)
             .setContentIntent(abrir)
             .build()
+            .also { it.flags = it.flags or Notification.FLAG_NO_CLEAR or Notification.FLAG_ONGOING_EVENT }
     }
 
     private fun criarCanal() {
