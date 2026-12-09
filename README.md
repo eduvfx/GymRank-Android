@@ -36,16 +36,6 @@ Funciona sem rede: catálogo e tabelas vão dentro da app.
 - LP de 0 a 99 dentro de cada divisão; no Olympia cresce sem limite.
 - Rank geral: média dos músculos com registo.
 
-## Construir
-
-Requisitos: JDK 21 (o JBR do Android Studio serve) e SDK Android instalado.
-
-```bash
-JAVA_HOME="C:/Program Files/Android/Android Studio/jbr" ./gradlew :app:assembleDebug
-```
-
-O APK fica em `app/build/outputs/apk/debug/app-debug.apk`.
-
 ## Estrutura
 
 ```
@@ -93,7 +83,6 @@ próprio catálogo.
 - Ilustrações dos exercícios: RepDB (repdb.dev) e imagens públicas do Strength Level.
 - Ícones de músculos e partes do corpo: pack *Muscles*, de Siwat V, via Flaticon, com cores alteradas
   para a paleta da aplicação.
-- Paleta: `#0B0E14` de fundo, `#161B26` de cartão, `#4C8DFF` de destaque.
 
 ## Limitações conhecidas
 
