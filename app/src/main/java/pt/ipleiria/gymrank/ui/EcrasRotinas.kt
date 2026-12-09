@@ -723,10 +723,7 @@ fun EcraTreinoAtivo(
             entradas = resumoFinal.orEmpty(),
             resumo = resumo,
             ganhoGeral = ganhoGeralFinal,
-            onContinuar = {
-                onSubmeter(registos.toList())
-                onVoltar()
-            },
+            onContinuar = onVoltar,
         )
         return
     }
@@ -754,7 +751,15 @@ fun EcraTreinoAtivo(
                 fontSize = 22.sp,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier
-                    .clickable { resumoFinal = calcularResumo(alvos.toList(), registos.toList(), resumo) }
+                    .clickable {
+                        resumoFinal = calcularResumo(alvos.toList(), registos.toList(), resumo)
+                        ganhoGeralFinal = perfil?.let { p ->
+                            val depois = pt.ipleiria.gymrank.data.Resumo.calcular(p, seriesAnteriores + registos.toList()).geral
+                            val antes = resumo.geral
+                            if (depois != null && antes != null) Math.round((depois - antes) * 100).toInt() else 0
+                        } ?: 0
+                        onSubmeter(registos.toList())
+                    }
                     .padding(start = 8.dp, end = 4.dp),
             )
         }
