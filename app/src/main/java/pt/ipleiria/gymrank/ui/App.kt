@@ -239,6 +239,7 @@ fun GymRankApp() {
                         )
                         is Destino.Treino -> EcraTreinoAtivo(
                             rotina = d.rotina,
+                            perfil = actual,
                             inicio = sessao?.inicio ?: System.currentTimeMillis(),
                             descansoFim = sessao?.descansoFim ?: 0L,
                             registosIniciais = sessao?.registos.orEmpty(),

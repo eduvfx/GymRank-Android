@@ -682,6 +682,7 @@ private fun RelogioTreino(inicio: Long, fimDescanso: Long, modifier: Modifier = 
 @Composable
 fun EcraTreinoAtivo(
     rotina: Rotina,
+    perfil: Perfil? = null,
     inicio: Long = System.currentTimeMillis(),
     descansoFim: Long = 0L,
     registosIniciais: List<Serie> = emptyList(),
@@ -710,6 +711,7 @@ fun EcraTreinoAtivo(
                 .mapNotNull { id -> StandardsData.porId(id)?.let { AlvoExercicio(id, 2, 10) } }
     }
     var resumoFinal by remember { mutableStateOf<List<EntradaResumo>?>(null) }
+    var ganhoGeralFinal by remember { mutableIntStateOf(0) }
     var aCancelar by remember { mutableStateOf(false) }
     val recordes = remember(seriesAnteriores, rotina.id) {
         recordesPorExercicio(seriesAnteriores, rotina.exercicios.toSet())
@@ -720,6 +722,7 @@ fun EcraTreinoAtivo(
         ResumoTreino(
             entradas = resumoFinal.orEmpty(),
             resumo = resumo,
+            ganhoGeral = ganhoGeralFinal,
             onContinuar = {
                 onSubmeter(registos.toList())
                 onVoltar()
@@ -1147,9 +1150,10 @@ private fun BarraAnimada(progresso: Float, cor: Color) {
 private fun ResumoTreino(
     entradas: List<EntradaResumo>,
     resumo: Resumo,
+    ganhoGeral: Int,
     onContinuar: () -> Unit,
 ) {
-    val ganho = entradas.sumOf { it.lpGanho }
+    val ganho = ganhoGeral
     var alvoGlobal by remember { mutableFloatStateOf(0f) }
     LaunchedEffect(ganho) {
         delay(80)
@@ -1176,10 +1180,15 @@ private fun ResumoTreino(
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
             val geral = resumo.geral
-            val corGeral = geral?.let { RankEngine.posicaoPorPontuacao(it) }?.let { it.cor } ?: Suave
+            val posicaoGeral = geral?.let { RankEngine.posicaoPorPontuacao(it) }
+            val corGeral = posicaoGeral?.cor ?: Suave
+            if (posicaoGeral != null) {
+                RankBadge(posicao = posicaoGeral, compacto = false)
+                Spacer(Modifier.width(12.dp))
+            }
             Column(Modifier.weight(1f)) {
                 Text(
-                    (if (ganho >= 100) "+" + (ganho / 100) + " ↑ · " + ganho + " LP" else "+" + ganho + " LP"),
+                    "+" + ganho + " LP",
                     color = corGeral,
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Black,
