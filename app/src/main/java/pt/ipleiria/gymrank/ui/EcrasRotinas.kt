@@ -1172,10 +1172,11 @@ private fun ResumoTreino(
     onContinuar: () -> Unit,
 ) {
     val ganho = ganhoGeral
+    val lpAtual = resumo.lpGeral ?: 0
     var alvoGlobal by remember { mutableFloatStateOf(0f) }
-    LaunchedEffect(ganho) {
+    LaunchedEffect(lpAtual) {
         delay(80)
-        alvoGlobal = (((ganho % 100).coerceAtLeast(if (ganho > 0) 1 else 0)) / 100f).coerceIn(0f, 1f)
+        alvoGlobal = (lpAtual / 99f).coerceIn(0f, 1f)
     }
     val progresso by animateFloatAsState(
         targetValue = alvoGlobal,
