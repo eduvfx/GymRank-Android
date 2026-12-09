@@ -640,9 +640,7 @@ fun EcraTreinoAtivo(
                 color = Color.White,
                 fontSize = 26.sp,
                 modifier = Modifier
-                    .clickable {
-                        if (registos.isEmpty()) onVoltar() else aCancelar = true
-                    }
+                    .clickable { onVoltar() }
                     .padding(horizontal = 8.dp),
             )
             Text(
@@ -902,16 +900,15 @@ private fun LinhaSerieTreino(
             onMudar = { repet = it },
         )
         Spacer(Modifier.width(6.dp))
-        Box(
+        Text(
+            "✓",
+            color = if (feito) Destaque else Suave,
+            fontSize = 22.sp,
+            fontWeight = FontWeight.Bold,
             modifier = Modifier
-                .size(32.dp)
-                .clip(CircleShape)
-                .background(if (feito) Color(0xFF2E7D4F) else Color(0xFF2A3345))
-                .clickable { onRegistar(peso, repet.toIntOrNull() ?: 0) },
-            contentAlignment = Alignment.Center,
-        ) {
-            Text("✓", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-        }
+                .clickable { onRegistar(peso, repet.toIntOrNull() ?: 0) }
+                .padding(horizontal = 6.dp, vertical = 2.dp),
+        )
     }
 }
 
@@ -1654,7 +1651,7 @@ private fun linhaDeRecorde(recorde: Pair<Serie, Double>?, item: RankExercicio?) 
     val posicao = item?.posicao
     val rank = item?.lp?.let { lp -> posicao?.nome + " · " + lp + " LP" }
     val estilo = when {
-        posicao == null -> TextStyle(color = Color(0xFFF0B429))
+        posicao == null -> TextStyle(color = Suave)
         posicao.isOlympia -> TextStyle(
             brush = Brush.linearGradient(
                 listOf(Color(0xFFB2A0FF), Color(0xFF6C8FE6), Color(0xFFF2F4F8)),
@@ -1907,15 +1904,7 @@ fun BarraSessao(
             fontSize = 13.sp,
             fontWeight = FontWeight.Bold,
         )
-        if (descanso > 0) {
-            Spacer(Modifier.width(8.dp))
-            Text(
-                "⏱ %ds".format(descanso),
-                color = Color(0xFFF0B429),
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Bold,
-            )
-        }
+
         Spacer(Modifier.weight(1f))
         Box(
             modifier = Modifier
