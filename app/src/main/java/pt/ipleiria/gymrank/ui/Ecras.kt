@@ -844,9 +844,10 @@ fun EcraCalculadora(
             }
         }
 
-        if (series.isNotEmpty()) {
+        val daPagina = series.filter { it.rotinaId.isEmpty() }.sortedByDescending { it.data }
+        if (daPagina.isNotEmpty()) {
             TituloSeccao("Histórico dos cálculos")
-            series.sortedByDescending { it.data }.take(20).forEach { registo ->
+            daPagina.take(20).forEach { registo ->
                 val entry = StandardsData.porId(registo.exercicioId)
                 if (entry != null) {
                     Row(
