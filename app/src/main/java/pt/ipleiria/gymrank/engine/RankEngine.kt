@@ -117,6 +117,7 @@ object Estimados {
         "low-cable-crossover",
         "hack-squat-calf-raise",
         "neutral-grip-lat-pulldown",
+        "iso-lateral-row",
     )
 
     fun contem(slug: String) = slug in slugs
