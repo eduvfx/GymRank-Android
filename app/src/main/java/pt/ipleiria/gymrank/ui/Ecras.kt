@@ -569,8 +569,11 @@ fun EcraExercicio(
                 }
             }
             if (item != null) {
-                val paraDez = Math.round(item.melhorUmRM / (1 + 10.0 / 30) / 2.5) * 2.5
-                Legenda("${kgCurto(paraDez)} kg × 10")
+                val meuMelhor = melhor ?: series.filter { it.exercicioId == id }
+                    .maxByOrNull { RankEngine.umRM(it.pesoKg, it.reps) }
+                if (meuMelhor != null) {
+                    Legenda("${kgCurto(meuMelhor.pesoKg)} kg × ${meuMelhor.reps} reps")
+                }
                 val posto = if (item.posicao.isOlympia && PostoMundial.tem(entry.id))
                     PostoMundial.posto(entry.id, item.melhorUmRM, resumo.perfil.pesoKg) else null
                 Legenda(
