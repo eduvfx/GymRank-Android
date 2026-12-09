@@ -1116,8 +1116,13 @@ private fun calcularResumo(
 
 @Composable
 private fun BarraAnimada(progresso: Float, cor: Color) {
+    var alvo by remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(progresso) {
+        delay(120)
+        alvo = progresso.coerceIn(0f, 1f)
+    }
     val valor by animateFloatAsState(
-        targetValue = progresso.coerceIn(0f, 1f),
+        targetValue = alvo,
         animationSpec = tween(durationMillis = 800, easing = androidx.compose.animation.core.FastOutSlowInEasing),
         label = "barraExercicio",
     )
@@ -1145,9 +1150,13 @@ private fun ResumoTreino(
     onContinuar: () -> Unit,
 ) {
     val ganho = entradas.sumOf { it.lpGanho }
-    val alvo = ((ganho % 100).coerceAtLeast(if (ganho > 0) 1 else 0)) / 100f
+    var alvoGlobal by remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(ganho) {
+        delay(80)
+        alvoGlobal = (((ganho % 100).coerceAtLeast(if (ganho > 0) 1 else 0)) / 100f).coerceIn(0f, 1f)
+    }
     val progresso by animateFloatAsState(
-        targetValue = alvo.coerceIn(0f, 1f),
+        targetValue = alvoGlobal,
         animationSpec = tween(durationMillis = 900, easing = androidx.compose.animation.core.FastOutSlowInEasing),
         label = "barraGlobal",
     )
