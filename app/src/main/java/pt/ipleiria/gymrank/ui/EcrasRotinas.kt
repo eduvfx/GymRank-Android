@@ -657,6 +657,16 @@ private fun EscolherExercicioTreino(jaEscolhidos: Set<String>, onEscolher: (Stri
     }
 }
 
+private fun comNota(serie: Serie, perfil: Perfil): Serie {
+    val entry = StandardsData.porId(serie.exercicioId) ?: return serie
+    val lim = RankEngine.limiares(entry, perfil.sexo, perfil.pesoKg, perfil.idade)
+    if (lim.isEmpty) return serie
+    val um = RankEngine.umRM(serie.pesoKg + perfil.pesoKg * entry.fracao, serie.reps)
+    val pos = lim.posicao(um)
+    val nota = if (pos.isOlympia) 21 + lim.lpOlympia(um) / 99.0 else pos.index + lim.progresso(um, pos)
+    return serie.copy(pontuacao = nota)
+}
+
 @Composable
 private fun RelogioTreino(inicio: Long, fimDescanso: Long, modifier: Modifier = Modifier) {
     var agora by remember { mutableLongStateOf(System.currentTimeMillis()) }
@@ -754,9 +764,12 @@ fun EcraTreinoAtivo(
                     .clickable {
                         resumoFinal = calcularResumo(alvos.toList(), registos.toList(), resumo)
                         ganhoGeralFinal = perfil?.let { p ->
-                            val depois = pt.ipleiria.gymrank.data.Resumo.calcular(p, seriesAnteriores + registos.toList()).geral
-                            val antes = resumo.geral
-                            if (depois != null && antes != null) Math.round((depois - antes) * 100).toInt() else 0
+                            val antes = pt.ipleiria.gymrank.data.Resumo.calcular(p, seriesAnteriores.map { comNota(it, p) }).geral
+                            val depois = pt.ipleiria.gymrank.data.Resumo.calcular(
+                                p,
+                                (seriesAnteriores + registos.toList()).map { comNota(it, p) },
+                            ).geral
+                            if (depois != null && antes != null) Math.max(0, Math.round((depois - antes) * 100).toInt()) else 0
                         } ?: 0
                         onSubmeter(registos.toList())
                     }
