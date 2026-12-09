@@ -31,7 +31,7 @@ object StandardsData {
         StandardEntry("incline-bench-press", "Incline Bench Press", BodyPart.CHEST, Muscle.UPPER_CHEST, 0.0, 0.235, doubleArrayOf(43.0, 63.0, 86.0, 114.0, 144.0), doubleArrayOf(15.0, 27.0, 43.0, 63.0, 85.0)),
         StandardEntry("incline-dumbbell-bench-press", "Incline Dumbbell Bench Press", BodyPart.CHEST, Muscle.UPPER_CHEST, 0.0, 0.235, doubleArrayOf(19.0, 27.0, 38.0, 50.0, 64.0), doubleArrayOf(8.0, 13.0, 20.0, 28.0, 38.0)),
         StandardEntry("incline-dumbbell-fly", "Incline Dumbbell Fly", BodyPart.CHEST, Muscle.UPPER_CHEST, 0.0, 0.235, doubleArrayOf(9.0, 16.0, 25.0, 37.0, 50.0), doubleArrayOf(4.0, 8.0, 13.0, 19.0, 27.0)),
-        StandardEntry("incline-iso-lateral-press", "Incline Iso-Lateral Press", BodyPart.CHEST, Muscle.UPPER_CHEST, 0.0, 0.235, doubleArrayOf(38.0, 54.0, 76.0, 100.0, 128.0), doubleArrayOf(16.0, 26.0, 40.0, 56.0, 76.0)),
+        StandardEntry("incline-iso-lateral-press", "Incline Iso-Lateral Press", BodyPart.CHEST, Muscle.UPPER_CHEST, 0.0, 0.235, doubleArrayOf(29.2, 48.2, 74.0, 104.1, 138.5), doubleArrayOf(9.5, 18.9, 31.8, 49.0, 67.9)),
         StandardEntry("low-cable-crossover", "Low Cable Crossover", BodyPart.CHEST, Muscle.UPPER_CHEST, 0.0, 0.225, doubleArrayOf(4.3, 11.0, 21.3, 34.8, 51.2), doubleArrayOf(2.4, 6.1, 11.6, 18.9, 27.4)),
         StandardEntry("pec-deck", "Pec Deck", BodyPart.CHEST, Muscle.LOWER_CHEST, 0.0, 0.225, doubleArrayOf(37.0, 58.0, 85.0, 118.0, 154.0), doubleArrayOf(13.0, 24.0, 40.0, 59.0, 80.0)),
         StandardEntry("reverse-grip-bench-press", "Reverse Grip Bench Press", BodyPart.CHEST, Muscle.LOWER_CHEST, 0.0, 0.222, doubleArrayOf(39.0, 65.0, 98.0, 138.0, 182.0), doubleArrayOf(10.0, 28.0, 56.0, 93.0, 138.0)),
