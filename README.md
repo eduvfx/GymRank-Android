@@ -6,8 +6,6 @@ motor de ranks que coloca cada marca numa escada de 22 níveis.
 Projeto individual de **Desenvolvimento para Dispositivos Móveis** — MEI, ESTG/IPLeiria, 2026/2027.
 Autor: Eduardo Gomes — 2026165029.
 
-Versão iOS equivalente: https://github.com/eduvfx/GymRank
-
 ---
 
 ## O que é
@@ -48,14 +46,6 @@ JAVA_HOME="C:/Program Files/Android/Android Studio/jbr" ./gradlew :app:assembleD
 
 O APK fica em `app/build/outputs/apk/debug/app-debug.apk`.
 
-Testes:
-
-```bash
-JAVA_HOME="C:/Program Files/Android/Android Studio/jbr" ./gradlew :app:testDebugUnitTest
-```
-
-São **26 testes**: motor de ranks, sessão de treino, progresso e repositório.
-
 ## Estrutura
 
 ```
@@ -95,8 +85,8 @@ app/src/main/java/pt/ipleiria/gymrank/
   (cable wrist curl, hack squat calf raise, low cable crossover, neutral grip lat pulldown, single leg
   extension e curls, incline iso-lateral press).
 
-Os exercícios derivados estão marcados no campo `fonte` de `Tools/standards.json`, com a relação
-aplicada (por exemplo `hack squat calf raise = sled press calf raise × 1,10`).
+Os exercícios derivados usam a tabela do exercício equivalente, com a relação aplicada registada no
+próprio catálogo.
 
 ## Créditos
 
