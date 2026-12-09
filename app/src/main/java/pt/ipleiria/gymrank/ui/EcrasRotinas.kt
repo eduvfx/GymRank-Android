@@ -1889,7 +1889,6 @@ fun EcraPerfil(
     perfil: Perfil,
     series: List<Serie>,
     onGuardar: (Perfil) -> Unit,
-    onRecalcular: () -> Int = { 0 },
 ) {
     var peso by rememberSaveable { mutableStateOf("%.1f".format(perfil.pesoKg)) }
     var idade by rememberSaveable { mutableStateOf(perfil.idade.toString()) }
@@ -2002,22 +2001,6 @@ fun EcraPerfil(
                 .height(50.dp),
             colors = ButtonDefaults.buttonColors(containerColor = Destaque),
         ) { Text(Textos.t("Guardar alterações", "Save changes"), fontWeight = FontWeight.Bold) }
-
-        var recalculadas by remember { mutableIntStateOf(0) }
-        Text(
-            if (recalculadas > 0) Textos.t("Recalculadas", "Recalculated") + " $recalculadas"
-            else Textos.t("Recalcular pontuações", "Recalculate scores"),
-            color = Destaque,
-            fontSize = 14.sp,
-            fontWeight = FontWeight.Bold,
-            textAlign = TextAlign.Center,
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(13.dp))
-                .background(Color(0x2A4C8DFF))
-                .clickable { recalculadas = onRecalcular() }
-                .padding(vertical = 12.dp),
-        )
 
         GymCard {
             TituloSeccao("Dias de treino")

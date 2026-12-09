@@ -361,11 +361,6 @@ fun GymRankApp() {
                                 repositorio.guardarPerfil(novo)
                                 perfil = novo
                             },
-                            onRecalcular = {
-                                val quantas = repositorio.recalcularTudo()
-                                series = repositorio.series()
-                                quantas
-                            },
                         )
                     }
                 }
