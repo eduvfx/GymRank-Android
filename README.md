@@ -1,7 +1,7 @@
 # GymRank (Android)
 
-Versão Android do GymRank, a aplicação de registo de treinos com ranks. Kotlin + Jetpack Compose,
-com o mesmo motor de ranks e o mesmo catálogo de **263 exercícios** da versão iOS.
+Aplicação Android de registo de treinos com ranks. Kotlin + Jetpack Compose, 263 exercícios e um
+motor de ranks que coloca cada marca numa escada de 22 níveis.
 
 Projeto individual de **Desenvolvimento para Dispositivos Móveis** — MEI, ESTG/IPLeiria, 2026/2027.
 Autor: Eduardo Gomes — 2026165029.
@@ -9,6 +9,14 @@ Autor: Eduardo Gomes — 2026165029.
 Versão iOS equivalente: https://github.com/eduvfx/GymRank
 
 ---
+
+## O que é
+
+O GymRank responde a uma pergunta simples: quão forte sou eu neste exercício? Em vez de mostrar só
+quilogramas, coloca cada marca numa escada de Bronze 3 a Olympia, construída a partir das tabelas de
+força do Strength Level e ajustada ao peso corporal, ao sexo e à idade.
+
+Funciona sem rede: catálogo e tabelas vão dentro da app.
 
 ## Funcionalidades
 
@@ -32,6 +40,8 @@ Versão iOS equivalente: https://github.com/eduvfx/GymRank
 
 ## Construir
 
+Requisitos: JDK 21 (o JBR do Android Studio serve) e SDK Android instalado.
+
 ```bash
 JAVA_HOME="C:/Program Files/Android/Android Studio/jbr" ./gradlew :app:assembleDebug
 ```
@@ -44,20 +54,60 @@ Testes:
 JAVA_HOME="C:/Program Files/Android/Android Studio/jbr" ./gradlew :app:testDebugUnitTest
 ```
 
-São 26 testes: motor de ranks, sessão, progresso e repositório.
-
-## Dados
-
-Tabelas de força do Strength Level, distribuição de supino do OpenPowerlifting e comparações entre
-variantes de exercício do Liftoff. Os exercícios derivados estão marcados no campo `fonte` de
-`Tools/standards.json` do repositório iOS.
+São **26 testes**: motor de ranks, sessão de treino, progresso e repositório.
 
 ## Estrutura
 
 ```
 app/src/main/java/pt/ipleiria/gymrank/
-├── engine/     RankEngine, StandardsData, Popularidade, PostoMundial
-├── data/       modelos, repositório (JSON em SharedPreferences), resumo
-├── ui/         ecrãs Compose, temas e ícones
-└── TreinoService.kt   serviço de primeiro plano com a notificação do treino
+├── App.kt                      navegação e estado
+├── MainActivity.kt             entrada da app
+├── TreinoService.kt            serviço em primeiro plano com a notificação do treino
+├── engine/
+│   ├── RankEngine.kt           escada, limiares, LP, percentis, Epley
+│   ├── StandardsData.kt        catálogo gerado (263 entradas, offline)
+│   ├── Popularidade.kt         ordem da lista de exercícios
+│   └── PostoMundial.kt         percentis de supino (OpenPowerlifting)
+├── data/
+│   ├── Modelos.kt              perfil, rotina, série, sessão
+│   ├── Repositorio.kt          persistência em JSON
+│   ├── Resumo.kt               agregação por exercício, músculo, parte e geral
+│   └── Sessao.kt               sessão activa
+└── ui/
+    ├── EcrasWorkouts.kt        lista de workouts, detalhe, página do workout, reorder
+    ├── EcraTreinoAtivo.kt      treino em tempo real, resumo e barra da sessão
+    ├── Comuns.kt               corpo, campos numéricos, tabelas e diálogo de cancelamento
+    ├── Ecras.kt                onboarding, painel, ranks e seletor de exercícios
+    ├── EcraCalculadora.kt      calculadora e histórico
+    ├── EcraExercicio.kt        ficha do exercício e página de músculo
+    ├── EcraPerfil.kt           perfil
+    ├── ProgressoViews.kt       gráficos, calendário e galeria
+    ├── EcrasFiltro.kt          filtro por músculo
+    ├── EcrasGaleria.kt         galeria de recordes
+    └── Theme.kt                cores, tipografia e badges de rank
 ```
+
+## Dados
+
+- **Strength Level** — tabelas de força por exercício, sexo e peso corporal.
+- **OpenPowerlifting** — distribuição real de marcas de supino, âncora do topo da escala.
+- **Liftoff** — comparação entre variantes do mesmo exercício, para os que não têm tabela própria
+  (cable wrist curl, hack squat calf raise, low cable crossover, neutral grip lat pulldown, single leg
+  extension e curls, incline iso-lateral press).
+
+Os exercícios derivados estão marcados no campo `fonte` de `Tools/standards.json`, com a relação
+aplicada (por exemplo `hack squat calf raise = sled press calf raise × 1,10`).
+
+## Créditos
+
+- Ilustrações dos exercícios: RepDB (repdb.dev) e imagens públicas do Strength Level.
+- Ícones de músculos e partes do corpo: pack *Muscles*, de Siwat V, via Flaticon, com cores alteradas
+  para a paleta da aplicação.
+- Paleta: `#0B0E14` de fundo, `#161B26` de cartão, `#4C8DFF` de destaque.
+
+## Limitações conhecidas
+
+- 23 exercícios não têm fotografia na fonte e mostram um marcador no lugar da imagem.
+- Os exercícios derivados usam a tabela do exercício equivalente; a relação está documentada em `fonte`.
+- As notificações de serviço em primeiro plano podem ser deslizadas em algumas versões de Android;
+  a app volta a mostrá-la no segundo seguinte.
