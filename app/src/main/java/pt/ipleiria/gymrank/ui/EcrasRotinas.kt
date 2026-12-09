@@ -1095,6 +1095,7 @@ data class EntradaResumo(
     val posicao: RankPosition,
     val subiuRank: Boolean,
     val progresso: Float = 0f,
+    val lpTotal: Int = 0,
 )
 
 private fun calcularResumo(
@@ -1131,6 +1132,7 @@ private fun calcularResumo(
             posicao = novaPosicao ?: item?.posicao ?: RankPosition(Rank.BRONZE, 1),
             subiuRank = item != null && novaPosicao != null && novaPosicao.index > item.posicao.index,
             progresso = if (diferenca > 0) fraccao else 0f,
+            lpTotal = item?.lp ?: 0,
         )
     }
 }
@@ -1206,12 +1208,22 @@ private fun ResumoTreino(
                 Spacer(Modifier.width(12.dp))
             }
             Column(Modifier.weight(1f)) {
-                Text(
-                    "+" + ganho + " LP",
-                    color = corGeral,
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Black,
-                )
+                Row(verticalAlignment = Alignment.Bottom) {
+                    Text(
+                        (resumo.lpGeral ?: 0).toString() + " LP",
+                        color = corGeral,
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Black,
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        "+" + ganho,
+                        color = Suave,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(bottom = 2.dp),
+                    )
+                }
                 Spacer(Modifier.height(6.dp))
                 Box(
                     modifier = Modifier
@@ -1258,10 +1270,17 @@ private fun ResumoTreino(
                         RankBadge(posicao = entrada.posicao, compacto = true)
                         Spacer(Modifier.width(8.dp))
                         Text(
-                            "+" + entrada.lpGanho + " LP",
+                            entrada.lpTotal.toString() + " LP",
                             color = entrada.posicao.cor,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            "+" + entrada.lpGanho,
+                            color = Suave,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.SemiBold,
                         )
                     }
                     Spacer(Modifier.height(6.dp))
