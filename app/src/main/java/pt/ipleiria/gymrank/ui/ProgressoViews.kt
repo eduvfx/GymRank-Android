@@ -150,7 +150,8 @@ fun GraficoEvolucao(pontos: List<EvolucaoDia>) {
         Text(Textos.t("Regista treinos em dias diferentes para veres a evolução.", "Log workouts on different days to see the trend."), color = Suave, fontSize = 11.sp)
         return
     }
-    var periodo by rememberSaveable { mutableStateOf("1M") }
+    val prefs = androidx.compose.ui.platform.LocalContext.current.getSharedPreferences("gymrank", android.content.Context.MODE_PRIVATE)
+    var periodo by remember { mutableStateOf(prefs.getString("trend", "1M") ?: "1M") }
     var escolhido by remember { mutableStateOf<EvolucaoDia?>(null) }
     val agora = System.currentTimeMillis()
     val corte = when (periodo) {
@@ -178,7 +179,10 @@ fun GraficoEvolucao(pontos: List<EvolucaoDia>) {
                     modifier = Modifier
                         .clip(RoundedCornerShape(8.dp))
                         .background(if (activo) Destaque.copy(alpha = 0.22f) else Cartao2)
-                        .clickable { periodo = chave }
+                        .clickable {
+                            periodo = chave
+                            prefs.edit().putString("trend", chave).apply()
+                        }
                         .padding(horizontal = 8.dp, vertical = 4.dp),
                 )
             }

@@ -847,7 +847,7 @@ fun EcraCalculadora(
                             .filter { it.exercicioId == entry.id }
                             .maxOfOrNull { RankEngine.umRM(it.pesoKg + acrescimo, it.reps) }
                         if (melhorExistente != null && melhorExistente >= umRM - 0.05) {
-                            mensagem = "Já tens um registo igual ou melhor (${"%.1f".format(melhorExistente)} kg de 1RM). Não substituí nada."
+                            mensagem = Textos.t("Já tens um registo igual ou melhor. Não substituí nada.", "You already have an equal or better record. Nothing was replaced.")
                         } else {
                             guardar(Serie(entry.id, peso, reps, System.currentTimeMillis()))
                             mensagem = "Rank guardado. Já conta para o histórico e para o rank desta parte do corpo."
@@ -880,7 +880,7 @@ fun EcraCalculadora(
                         Legenda("Faltam ${"%.1f".format(falta)} kg para ${seguinte.nome}.")
                     }
                 }
-                Legenda("1RM = peso × (1 + repetições/30).")
+                Legenda(Textos.t("O rank tem em conta o peso e as repetições.", "Rank takes weight and reps into account."))
             }
         }
 
@@ -995,12 +995,6 @@ fun EcraHistorico(resumo: Resumo, series: List<Serie>) {
                         val posicao = resumo.porId(serie.exercicioId)?.posicao
                         if (posicao != null) {
                             RankBadge(posicao, compacto = true)
-                        } else {
-                            Text(
-                                "1RM ${"%.1f".format(RankEngine.umRM(serie.pesoKg, serie.reps))} kg",
-                                color = Suave,
-                                fontSize = 11.sp,
-                            )
                         }
                     }
                 }

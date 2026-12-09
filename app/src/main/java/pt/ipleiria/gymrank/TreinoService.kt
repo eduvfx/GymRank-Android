@@ -20,6 +20,7 @@ import pt.ipleiria.gymrank.data.Sessoes
 class TreinoService : Service() {
 
     private val escopo = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private var descansoAnterior = 0
     private var ciclo: Job? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -45,6 +46,8 @@ class TreinoService : Service() {
                 }
                 (getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager)
                     .notify(ID, notificacao(texto))
+                if (descanso == 0 && descansoAnterior > 0) tocarSom()
+                descansoAnterior = descanso
                 delay(1000)
             }
         }
@@ -70,13 +73,24 @@ class TreinoService : Service() {
         return construtor
             .setContentTitle("GymRank")
             .setContentText(texto)
-            .setSmallIcon(android.R.drawable.ic_menu_recent_history)
+            .setSmallIcon(R.drawable.ic_stat_treino)
+            .setLargeIcon(android.graphics.BitmapFactory.decodeResource(resources, R.drawable.icone_frente))
+            .setVisibility(Notification.VISIBILITY_PUBLIC)
+            .setCategory(Notification.CATEGORY_STOPWATCH)
             .setOngoing(true)
             .setAutoCancel(false)
             .setOnlyAlertOnce(true)
             .setContentIntent(abrir)
             .build()
             .also { it.flags = it.flags or Notification.FLAG_NO_CLEAR or Notification.FLAG_ONGOING_EVENT }
+    }
+
+    private fun tocarSom() {
+        try {
+            android.media.ToneGenerator(android.media.AudioManager.STREAM_NOTIFICATION, 70)
+                .startTone(android.media.ToneGenerator.TONE_PROP_BEEP2, 400)
+        } catch (erro: Exception) {
+        }
     }
 
     private fun criarCanal() {

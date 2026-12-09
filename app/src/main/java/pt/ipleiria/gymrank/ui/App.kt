@@ -125,7 +125,10 @@ fun GymRankApp() {
                 BarraSessao(
                     sessao = aberta,
                     onAbrir = {
-                        rotinas.firstOrNull { it.id == aberta.rotinaId }?.let { destino = Destino.Treino(it) }
+                        rotinas.firstOrNull { it.id == aberta.rotinaId }?.let {
+                            separador = 0
+                            destino = Destino.Treino(it)
+                        }
                     },
                     onTerminar = { encerrarSessao() },
                 )

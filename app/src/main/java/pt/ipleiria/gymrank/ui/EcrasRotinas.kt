@@ -728,6 +728,19 @@ fun EcraTreinoAtivo(
     }
 
 
+    if (aEscolherExercicio) {
+        EcraSelecaoExercicio(
+            catalogo = StandardsData.todos.filter { entrada -> alvos.none { it.id == entrada.id } },
+            escolhido = "",
+            onEscolher = { id ->
+                onAdicionarExercicio(id)
+                aEscolherExercicio = false
+            },
+            onVoltar = { aEscolherExercicio = false },
+        )
+        return
+    }
+
     if (resumoFinal != null) {
         ResumoTreino(
             entradas = resumoFinal.orEmpty(),
@@ -946,28 +959,7 @@ fun EcraTreinoAtivo(
             Spacer(Modifier.height(16.dp))
         }
     }
-    if (aEscolherExercicio) {
-        Dialog(
-            onDismissRequest = { aEscolherExercicio = false },
-            properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(Fundo),
-            ) {
-                EcraSelecaoExercicio(
-                    catalogo = StandardsData.todos.filter { it.id !in alvos.map { alvo -> alvo.id } },
-                    escolhido = "",
-                    onEscolher = { id ->
-                        onAdicionarExercicio(id)
-                        aEscolherExercicio = false
-                    },
-                    onVoltar = { aEscolherExercicio = false },
-                )
-            }
-        }
-    }
+
     aRemoverExercicio?.let { id ->
         AlertDialog(
             onDismissRequest = { aRemoverExercicio = null },
@@ -1075,7 +1067,7 @@ private fun LinhaSerieTreino(
         Spacer(Modifier.width(6.dp))
         Text(
             "✓",
-            color = if (feito) Destaque else Suave,
+            color = if (feito) Color(0xFF4ADE80) else Suave,
             fontSize = 22.sp,
             fontWeight = FontWeight.Bold,
             modifier = Modifier
@@ -1819,11 +1811,12 @@ private fun CampoNumero(
     BasicTextField(
         value = campo,
         onValueChange = { novo ->
-            campo = novo
-            onMudar(novo.text)
+            val limpo = novo.copy(text = novo.text.replace(',', '.'))
+            campo = limpo
+            onMudar(limpo.text)
         },
         singleLine = true,
-        textStyle = TextStyle(color = Color.White, fontSize = 13.sp, textAlign = TextAlign.Center),
+        textStyle = TextStyle(color = Color.White, fontSize = 15.sp, textAlign = TextAlign.Center),
         cursorBrush = androidx.compose.ui.graphics.SolidColor(Destaque),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
         modifier = modifier.onFocusChanged { estado ->
@@ -2073,7 +2066,7 @@ fun EcraPerfil(
         }
 
         Text(
-            "Ilustrações: RepDB (repdb.dev) · Ranks: Strength Level (2026) · 1RM: Epley",
+            "Ilustrações: RepDB (repdb.dev) · Ranks: Strength Level (2026)",
             color = Suave.copy(alpha = 0.75f),
             fontSize = 9.sp,
         )
