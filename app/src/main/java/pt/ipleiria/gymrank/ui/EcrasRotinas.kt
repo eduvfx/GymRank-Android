@@ -904,6 +904,7 @@ fun EcraTreinoAtivo(
                                 }
                                 .padding(vertical = 10.dp),
                         )
+                        Spacer(Modifier.height(10.dp))
                     }
                 }
             }
