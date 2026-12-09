@@ -468,15 +468,17 @@ fun EcraExercicio(
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedTextField(
                             value = kg,
-                            onValueChange = { kg = it },
+                            onValueChange = { kg = it.replace(',', '.') },
                             label = { Text("kg") },
                             singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         )
                         OutlinedTextField(
                             value = reps,
-                            onValueChange = { reps = it },
+                            onValueChange = { reps = it.filter { c -> c.isDigit() }.take(3) },
                             label = { Text("reps") },
                             singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         )
                         Text(
                             Textos.t("O rank e o LP são recalculados com os valores novos.",
