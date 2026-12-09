@@ -1651,7 +1651,7 @@ private fun linhaDeRecorde(recorde: Pair<Serie, Double>?, item: RankExercicio?) 
     val posicao = item?.posicao
     val rank = item?.lp?.let { lp -> posicao?.nome + " · " + lp + " LP" }
     val estilo = when {
-        posicao == null -> TextStyle(color = Suave)
+        posicao == null -> TextStyle(color = Color(0xFFF0B429))
         posicao.isOlympia -> TextStyle(
             brush = Brush.linearGradient(
                 listOf(Color(0xFFB2A0FF), Color(0xFF6C8FE6), Color(0xFFF2F4F8)),
@@ -1904,6 +1904,15 @@ fun BarraSessao(
             fontSize = 13.sp,
             fontWeight = FontWeight.Bold,
         )
+        if (descanso > 0) {
+            Spacer(Modifier.width(8.dp))
+            Text(
+                "⏱ %ds".format(descanso),
+                color = Color(0xFFF0B429),
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Bold,
+            )
+        }
 
         Spacer(Modifier.weight(1f))
         Box(
