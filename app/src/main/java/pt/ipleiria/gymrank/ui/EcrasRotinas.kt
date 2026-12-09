@@ -594,7 +594,9 @@ fun EcraRotinaDetalhe(
 fun EcraTreinoAtivo(
     rotina: Rotina,
     inicio: Long = System.currentTimeMillis(),
+    descansoFim: Long = 0L,
     registosIniciais: List<Serie> = emptyList(),
+    onRemoverSerie: (String) -> Unit = {},
     descansoSegundos: Int,
     resumo: Resumo,
     seriesAnteriores: List<Serie>,
@@ -605,7 +607,9 @@ fun EcraTreinoAtivo(
 ) {
     var agora by remember { mutableLongStateOf(System.currentTimeMillis()) }
     val segundos = maxOf(0, ((agora - inicio) / 1000).toInt())
-    var descanso by remember { mutableIntStateOf(0) }
+    var fimDescanso by remember { mutableLongStateOf(descansoFim) }
+    val descanso = maxOf(0, ((fimDescanso - agora) / 1000).toInt())
+    LaunchedEffect(descansoFim) { if (descansoFim > 0L) fimDescanso = descansoFim }
     val registos = remember { mutableStateListOf<Serie>().apply { addAll(registosIniciais) } }
     var aberto by remember { mutableStateOf<Set<String>>(rotina.exercicios.toSet()) }
     var resumoFinal by remember { mutableStateOf<List<EntradaResumo>?>(null) }
@@ -616,7 +620,6 @@ fun EcraTreinoAtivo(
         while (true) {
             delay(1000)
             agora = System.currentTimeMillis()
-            if (descanso > 0) descanso -= 1
         }
     }
 
@@ -773,28 +776,22 @@ fun EcraTreinoAtivo(
                                 feito = feito,
                                 onRegistar = { kg, reps ->
                                     val peso = kg.toDoubleOrNull() ?: 0.0
-                                    if (peso > 0 && reps > 0) {
-                                        registos.add(
-                                            Serie(
-                                                exercicioId = alvo.id,
-                                                pesoKg = peso,
-                                                reps = reps,
-                                                data = System.currentTimeMillis(),
-                                                rotinaId = rotina.id,
-                                            ),
+                                    if (feito) {
+                                        val indice = registos.indexOfLast { it.exercicioId == alvo.id }
+                                        if (indice >= 0) registos.removeAt(indice)
+                                        onRemoverSerie(alvo.id)
+                                    } else if (peso > 0 && reps > 0) {
+                                        val nova = Serie(
+                                            exercicioId = alvo.id,
+                                            pesoKg = peso,
+                                            reps = reps,
+                                            data = System.currentTimeMillis(),
+                                            rotinaId = rotina.id,
                                         )
-                                        onSerie(
-                                            Serie(
-                                                exercicioId = alvo.id,
-                                                pesoKg = peso,
-                                                reps = reps,
-                                                data = System.currentTimeMillis(),
-                                                rotinaId = rotina.id,
-                                            ),
-                                        )
-                                        descanso = descansoSegundos
-                                        onDescanso(System.currentTimeMillis() + descansoSegundos * 1000L)
-                                        onDescanso(System.currentTimeMillis() + descansoSegundos * 1000L)
+                                        registos.add(nova)
+                                        onSerie(nova)
+                                        fimDescanso = System.currentTimeMillis() + descansoSegundos * 1000L
+                                        onDescanso(fimDescanso)
                                     }
                                 },
                             )
@@ -862,7 +859,7 @@ private fun LinhaSerieTreino(
             .padding(top = 6.dp)
             .clip(RoundedCornerShape(10.dp))
             .background(if (feito) Color(0xFF14301F) else Color.Transparent)
-            .padding(horizontal = 2.dp),
+            .padding(horizontal = 2.dp, vertical = 3.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(

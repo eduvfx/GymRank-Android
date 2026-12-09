@@ -240,7 +240,20 @@ fun GymRankApp() {
                         is Destino.Treino -> EcraTreinoAtivo(
                             rotina = d.rotina,
                             inicio = sessao?.inicio ?: System.currentTimeMillis(),
+                            descansoFim = sessao?.descansoFim ?: 0L,
                             registosIniciais = sessao?.registos.orEmpty(),
+                            onRemoverSerie = { id ->
+                                sessao?.let { activa ->
+                                    val indice = activa.registos.indexOfLast { it.exercicioId == id }
+                                    if (indice >= 0) {
+                                        val actualizada = activa.copy(
+                                            registos = activa.registos.filterIndexed { i, _ -> i != indice },
+                                        )
+                                        sessoes.guardar(actualizada)
+                                        sessao = actualizada
+                                    }
+                                }
+                            },
                             descansoSegundos = actual.descansoSegundos,
                             resumo = resumo,
                             seriesAnteriores = series,
