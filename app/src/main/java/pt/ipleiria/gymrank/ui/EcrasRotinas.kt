@@ -104,7 +104,6 @@ import pt.ipleiria.gymrank.engine.Popularidade
 import pt.ipleiria.gymrank.engine.StandardsData
 import java.util.UUID
 
-
 @Composable
 fun EcraRotinas(
     rotinas: List<Rotina>,
@@ -727,7 +726,6 @@ fun EcraTreinoAtivo(
         recordesPorExercicio(seriesAnteriores, rotina.exercicios.toSet())
     }
 
-
     if (aEscolherExercicio) {
         EcraSelecaoExercicio(
             catalogo = StandardsData.todos.filter { entrada -> alvos.none { it.id == entrada.id } },
@@ -813,7 +811,7 @@ fun EcraTreinoAtivo(
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(16.dp))
                             .background(Cartao)
-        
+
                             .padding(horizontal = 12.dp, vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
@@ -1305,7 +1303,6 @@ private fun ResumoTreino(
         }
     }
 }
-
 
 @Composable
 fun CorpoDoWorkout(musculos: Set<Muscle>, altura: Int = 210) {
@@ -2065,8 +2062,6 @@ fun EcraPerfil(
                 perfil = perfil,
             )
         }
-
-
 
         if (guardado) {
             Text(Textos.t("Perfil actualizado com sucesso.", "Profile updated."), color = Destaque, fontSize = 12.sp)

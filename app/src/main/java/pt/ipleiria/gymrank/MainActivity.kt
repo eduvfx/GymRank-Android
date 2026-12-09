@@ -42,4 +42,3 @@ class MainActivity : ComponentActivity() {
 object Estado {
     var abrirTreino: Boolean = false
 }
-

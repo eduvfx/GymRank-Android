@@ -45,7 +45,6 @@ enum class BodyPart(val slug: String, private val pt: String) {
     }
 }
 
-
 enum class Muscle(val grupo: BodyPart, private val pt: String) {
     UPPER_CHEST(BodyPart.CHEST, "Peito superior"),
     LOWER_CHEST(BodyPart.CHEST, "Peito inferior"),

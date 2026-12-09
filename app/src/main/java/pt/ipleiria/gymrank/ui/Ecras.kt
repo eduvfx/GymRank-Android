@@ -1055,7 +1055,6 @@ fun EcraRanks(onVoltar: () -> Unit = {}) {
     }
 }
 
-
 @Composable
 internal fun EcraSelecaoExercicio(
     catalogo: List<StandardEntry>,
