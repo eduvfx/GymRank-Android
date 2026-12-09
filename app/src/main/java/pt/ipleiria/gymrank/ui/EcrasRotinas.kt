@@ -498,9 +498,8 @@ fun EcraRotinaDetalhe(
                             Box(
                                 modifier = Modifier
                                     .weight(1.1f)
-                                    .height(36.dp)
-                                    .padding(end = 6.dp),
-                                contentAlignment = Alignment.CenterStart,
+                                    .height(36.dp),
+                                contentAlignment = Alignment.Center,
                             ) {
                                 Text(
                                     if (anterior == null) "—"
@@ -725,22 +724,44 @@ fun EcraTreinoAtivo(
 
                     if (expandido) {
                         Spacer(Modifier.height(10.dp))
-                        Row(Modifier.fillMaxWidth()) {
-                            listOf(
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
                                 Textos.t("SÉRIE", "SET"),
+                                color = Suave,
+                                fontSize = 9.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.width(34.dp),
+                            )
+                            Spacer(Modifier.width(6.dp))
+                            Text(
                                 Textos.t("ANTERIOR", "PREV"),
+                                color = Suave,
+                                fontSize = 9.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.weight(1.1f),
+                            )
+                            Text(
                                 "KG",
+                                color = Suave,
+                                fontSize = 9.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.weight(1f),
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text(
                                 "REPS",
-                            ).forEachIndexed { indice, titulo ->
-                                Text(
-                                    titulo,
-                                    color = Suave,
-                                    fontSize = 9.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    textAlign = TextAlign.Center,
-                                    modifier = Modifier.weight(if (indice == 0) 0.6f else 1f),
-                                )
-                            }
+                                color = Suave,
+                                fontSize = 9.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.weight(1f),
+                            )
                             Spacer(Modifier.width(38.dp))
                         }
                         val feitas = doExercicio.size
@@ -1204,22 +1225,44 @@ fun EcraWorkoutDetalhe(
                             }
                         }
                         Spacer(Modifier.height(10.dp))
-                        Row(Modifier.fillMaxWidth()) {
-                            listOf(
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
                                 Textos.t("SÉRIE", "SET"),
+                                color = Suave,
+                                fontSize = 9.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.weight(1f),
+                            )
+                            Text(
                                 Textos.t("ANTERIOR", "PREV"),
+                                color = Suave,
+                                fontSize = 9.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.weight(1f),
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text(
                                 "KG",
+                                color = Suave,
+                                fontSize = 9.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.weight(1.1f),
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text(
                                 "REPS",
-                            ).forEachIndexed { indice, titulo ->
-                                Text(
-                                    titulo,
-                                    color = Suave,
-                                    fontSize = 9.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    textAlign = TextAlign.Center,
-                                    modifier = Modifier.weight(if (indice < 2) 1f else 1.1f),
-                                )
-                            }
+                                color = Suave,
+                                fontSize = 9.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.weight(1.1f),
+                            )
                         }
                         for (indice in 0 until alvo.series) {
                             Row(
