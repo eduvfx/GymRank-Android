@@ -614,7 +614,7 @@ private fun EscolherExercicioTreino(jaEscolhidos: Set<String>, onEscolher: (Stri
             onValueChange = { procura = it },
             singleLine = true,
             textStyle = TextStyle(color = Color.White, fontSize = 14.sp),
-            cursorBrush = androidx.compose.ui.graphics.SolidColor(Color.White),
+            cursorBrush = androidx.compose.ui.graphics.SolidColor(Destaque),
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(10.dp))
@@ -1824,7 +1824,7 @@ private fun CampoNumero(
         },
         singleLine = true,
         textStyle = TextStyle(color = Color.White, fontSize = 13.sp, textAlign = TextAlign.Center),
-        cursorBrush = androidx.compose.ui.graphics.SolidColor(Color.White),
+        cursorBrush = androidx.compose.ui.graphics.SolidColor(Destaque),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
         modifier = modifier.onFocusChanged { estado ->
             if (estado.isFocused && campo.selection != TextRange(campo.text.length, campo.text.length)) {
