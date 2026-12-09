@@ -1088,6 +1088,7 @@ data class EntradaResumo(
     val subiuRank: Boolean,
     val progresso: Float = 0f,
     val lpTotal: Int = 0,
+    val novo: Boolean = false,
 )
 
 private fun calcularResumo(
@@ -1101,6 +1102,7 @@ private fun calcularResumo(
         if (meus.isEmpty()) return@mapNotNull null
         val item = resumo.porId(alvo.id)
         val limiares = item?.limiares
+            ?: RankEngine.limiares(entry, resumo.perfil.sexo, resumo.perfil.pesoKg, resumo.perfil.idade)
         val melhor = meus.maxByOrNull { RankEngine.umRM(it.pesoKg, it.reps) }
         val umRM = melhor?.let { RankEngine.umRM(it.pesoKg, it.reps) }
         val novaPosicao = if (limiares != null && umRM != null) limiares.posicao(umRM) else item?.posicao
@@ -1124,7 +1126,10 @@ private fun calcularResumo(
             posicao = novaPosicao ?: item?.posicao ?: RankPosition(Rank.BRONZE, 1),
             subiuRank = item != null && novaPosicao != null && novaPosicao.index > item.posicao.index,
             progresso = if (diferenca > 0) fraccao else 0f,
-            lpTotal = item?.lp ?: 0,
+            lpTotal = if (limiares.isEmpty || umRM == null) 0
+            else if (novaPosicao?.isOlympia == true) limiares.lpOlympia(umRM)
+            else Math.round(progressoDepois * 99).toInt(),
+            novo = item == null,
         )
     }
 }
@@ -1267,13 +1272,15 @@ private fun ResumoTreino(
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
                         )
-                        Spacer(Modifier.width(6.dp))
-                        Text(
-                            "+" + entrada.lpGanho,
-                            color = Suave,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.SemiBold,
-                        )
+                        if (!entrada.novo) {
+                            Spacer(Modifier.width(6.dp))
+                            Text(
+                                "+" + entrada.lpGanho,
+                                color = Suave,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                        }
                     }
                     Spacer(Modifier.height(6.dp))
                     BarraAnimada(progresso = entrada.progresso, cor = entrada.posicao.cor)

@@ -70,10 +70,13 @@ class Repositorio(contexto: Context) {
     }
 
     fun substituirSerie(antiga: Serie, nova: Serie): List<Serie> {
-        val todas = series().map {
-            if (it === antiga || (it.data == antiga.data && it.exercicioId == antiga.exercicioId)) {
-                comPontuacao(nova.copy(pontuacao = null))
-            } else it
+        val todas = series().map { serie ->
+            val mesmaMarca = serie.exercicioId == antiga.exercicioId &&
+                Math.abs(serie.pesoKg - antiga.pesoKg) < 0.001 && serie.reps == antiga.reps
+            val mesmaEntrada = serie.data == antiga.data && serie.exercicioId == antiga.exercicioId
+            if (mesmaMarca || mesmaEntrada) {
+                comPontuacao(nova.copy(pontuacao = null, data = serie.data))
+            } else serie
         }
         guardarSeries(todas)
         return todas

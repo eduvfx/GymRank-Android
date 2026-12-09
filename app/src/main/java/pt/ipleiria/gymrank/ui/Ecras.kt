@@ -385,7 +385,8 @@ fun EcraParte(
             }
         }
         itens.forEach { item ->
-            val ultima = series.filter { it.exercicioId == item.exercicio.id }.maxByOrNull { it.data }
+            val ultima = series.filter { it.exercicioId == item.exercicio.id }
+                .maxByOrNull { RankEngine.umRM(it.pesoKg, it.reps) }
             Row(
                 modifier = Modifier
                     .fillMaxWidth()

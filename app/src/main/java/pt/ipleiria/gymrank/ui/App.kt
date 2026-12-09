@@ -357,6 +357,11 @@ fun GymRankApp() {
                             resumo = resumo,
                             id = d.id,
                             onVoltar = { destino = Destino.Nenhum },
+                            series = series,
+                            onEditarSerie = { antiga, nova ->
+                                repositorio.substituirSerie(antiga, nova)
+                                series = repositorio.series()
+                            },
                         )
                         else -> EcraCatalogo(resumo) { id -> destino = Destino.Exercicio(id) }
                     }
