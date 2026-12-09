@@ -125,7 +125,7 @@ object StandardsData {
         StandardEntry("behind-back-wrist-curl", "Behind Back Wrist Curl", BodyPart.ARMS, Muscle.FOREARM, 0.0, 1.0, doubleArrayOf(8.6, 14.4, 23.0, 32.4, 41.8), doubleArrayOf(4.8, 8.2, 13.6, 20.4, 27.2)),
         StandardEntry("cable-curl", "Cable Curl", BodyPart.ARMS, Muscle.BICEPS, 0.0, 0.202, doubleArrayOf(17.0, 31.0, 49.0, 71.0, 97.0), doubleArrayOf(8.0, 15.0, 25.0, 38.0, 53.0)),
         StandardEntry("cable-hammer-curl", "Cable Hammer Curl", BodyPart.ARMS, Muscle.FOREARM, 0.0, 0.234, doubleArrayOf(14.0, 25.0, 41.0, 61.0, 84.0), doubleArrayOf(9.0, 16.0, 26.0, 38.0, 51.0)),
-        StandardEntry("cable-wrist-curl", "Cable Wrist Curl", BodyPart.ARMS, Muscle.FOREARM, 0.0, 0.234, doubleArrayOf(5.4, 17.1, 36.9, 63.9, 98.1), doubleArrayOf(0.9, 8.1, 21.6, 41.4, 66.6)),
+        StandardEntry("cable-wrist-curl", "Cable Wrist Curl", BodyPart.ARMS, Muscle.FOREARM, 0.0, 0.234, doubleArrayOf(6.8, 21.4, 46.2, 80.0, 122.9), doubleArrayOf(1.1, 10.1, 27.1, 51.9, 83.4)),
         StandardEntry("cheat-curl", "Cheat Curl", BodyPart.ARMS, Muscle.BICEPS, 0.0, 0.202, doubleArrayOf(27.0, 44.0, 67.0, 94.0, 124.0), doubleArrayOf(13.0, 27.0, 48.0, 74.0, 105.0)),
         StandardEntry("close-grip-bench-press", "Close Grip Bench Press", BodyPart.ARMS, Muscle.TRICEPS, 0.0, 0.222, doubleArrayOf(49.0, 69.0, 93.0, 122.0, 152.0), doubleArrayOf(21.0, 34.0, 50.0, 70.0, 92.0)),
         StandardEntry("close-grip-dumbbell-bench-press", "Close Grip Dumbbell Bench Press", BodyPart.ARMS, Muscle.TRICEPS, 0.0, 0.222, doubleArrayOf(11.0, 19.0, 31.0, 46.0, 62.0), doubleArrayOf(7.0, 12.0, 18.0, 25.0, 33.0)),
