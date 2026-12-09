@@ -771,3 +771,67 @@ internal fun linhaDeRecorde(recorde: Pair<Serie, Double>?, item: RankExercicio?)
         }
     }
 }
+
+@Composable
+fun BarraSessao(
+    sessao: pt.ipleiria.gymrank.data.SessaoAtiva,
+    onAbrir: () -> Unit,
+    onTerminar: () -> Unit,
+) {
+    var agora by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    var aCancelar by remember { mutableStateOf(false) }
+    LaunchedEffect(sessao.descansoFim) {
+        while (true) {
+            agora = System.currentTimeMillis()
+            delay(1000)
+        }
+    }
+    val decorrido = sessao.decorrido(agora)
+    val descanso = sessao.descansoRestante(agora)
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(Cartao2)
+            .clickable { onAbrir() }
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            Textos.t("Sessão em curso", "Current session"),
+            color = Color.White,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.SemiBold,
+        )
+        Spacer(Modifier.width(10.dp))
+        Text(
+            "%02d:%02d".format(decorrido / 60, decorrido % 60),
+            color = Destaque,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.Bold,
+        )
+        if (descanso > 0) {
+            Spacer(Modifier.width(8.dp))
+            Text(
+                "⏱ %ds".format(descanso),
+                color = Color(0xFFF0B429),
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Bold,
+            )
+        }
+
+        Spacer(Modifier.weight(1f))
+        Box(
+            modifier = Modifier
+                .size(30.dp)
+                .clip(CircleShape)
+                .background(Color(0x22FF6B6B))
+                .clickable { aCancelar = true },
+            contentAlignment = Alignment.Center,
+        ) {
+            Text("✕", color = Color(0xFFFF6B6B), fontSize = 15.sp, fontWeight = FontWeight.Bold)
+        }
+    }
+
+    DialogoCancelarTreino(aCancelar, { aCancelar = false }, { aCancelar = false; onTerminar() })
+}
