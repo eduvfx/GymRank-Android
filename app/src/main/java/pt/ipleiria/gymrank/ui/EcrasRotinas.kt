@@ -1874,6 +1874,7 @@ fun BarraSessao(
     onTerminar: () -> Unit,
 ) {
     var agora by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    var aCancelar by remember { mutableStateOf(false) }
     LaunchedEffect(sessao.descansoFim) {
         while (true) {
             agora = System.currentTimeMillis()
@@ -1919,11 +1920,33 @@ fun BarraSessao(
             modifier = Modifier
                 .size(30.dp)
                 .clip(CircleShape)
-                .background(Destaque)
-                .clickable { onTerminar() },
+                .background(Color(0x22FF6B6B))
+                .clickable { aCancelar = true },
             contentAlignment = Alignment.Center,
         ) {
-            Text("✓", color = Color(0xFF0B0E14), fontSize = 16.sp, fontWeight = FontWeight.Black)
+            Text("✕", color = Color(0xFFFF6B6B), fontSize = 15.sp, fontWeight = FontWeight.Bold)
         }
+    }
+
+    if (aCancelar) {
+        AlertDialog(
+            onDismissRequest = { aCancelar = false },
+            containerColor = Cartao,
+            title = { Text(Textos.t("Cancelar o treino?", "Cancel this workout?"), color = Color.White) },
+            text = {
+                Text(
+                    Textos.t("Perdes o que está registado nesta sessão.", "You lose everything recorded in this session."),
+                    color = Suave,
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = { aCancelar = false; onTerminar() }) {
+                    Text(Textos.t("Cancelar treino", "Cancel workout"), color = Color(0xFFFF6B6B))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { aCancelar = false }) { Text(Textos.t("Voltar", "Back"), color = Destaque) }
+            },
+        )
     }
 }
