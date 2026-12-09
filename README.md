@@ -97,7 +97,7 @@ próprio catálogo.
 
 ## Limitações conhecidas
 
-- 23 exercícios não têm fotografia na fonte e mostram um marcador no lugar da imagem.
-- Os exercícios derivados usam a tabela do exercício equivalente; a relação está documentada em `fonte`.
+- 20 exercícios não têm fotografia na fonte e mostram um marcador no lugar da imagem.
+- Os exercícios derivados usam a tabela do exercício equivalente, com a relação registada no catálogo.
 - As notificações de serviço em primeiro plano podem ser deslizadas em algumas versões de Android;
   a app volta a mostrá-la no segundo seguinte.
