@@ -1176,14 +1176,11 @@ private fun ResumoTreino(
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
             val geral = resumo.geral
-            if (geral != null) {
-                RankBadge(posicao = RankEngine.posicaoPorPontuacao(geral), compacto = false)
-            }
-            Spacer(Modifier.width(12.dp))
+            val corGeral = geral?.let { RankEngine.posicaoPorPontuacao(it) }?.let { it.cor } ?: Suave
             Column(Modifier.weight(1f)) {
                 Text(
                     (if (ganho >= 100) "+" + (ganho / 100) + " ↑ · " + ganho + " LP" else "+" + ganho + " LP"),
-                    color = Color(0xFF4ADE80),
+                    color = corGeral,
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Black,
                 )
@@ -1200,7 +1197,7 @@ private fun ResumoTreino(
                             .fillMaxWidth(progresso.coerceIn(0f, 1f))
                             .height(10.dp)
                             .clip(RoundedCornerShape(5.dp))
-                            .background(Destaque),
+                            .background(corGeral),
                     )
                 }
             }
