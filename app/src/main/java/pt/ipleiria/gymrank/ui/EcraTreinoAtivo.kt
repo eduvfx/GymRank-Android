@@ -1,0 +1,773 @@
+package pt.ipleiria.gymrank.ui
+
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material3.Icon
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.DropdownMenu
+import android.graphics.Bitmap
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.zIndex
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.outlined.SwapVert
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableDoubleStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.foundation.layout.offset
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
+import pt.ipleiria.gymrank.data.AlvoExercicio
+import pt.ipleiria.gymrank.data.Perfil
+import pt.ipleiria.gymrank.data.Progresso
+import pt.ipleiria.gymrank.engine.Muscle
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.ui.graphics.ColorFilter
+import pt.ipleiria.gymrank.data.RankExercicio
+import pt.ipleiria.gymrank.data.Resumo
+import pt.ipleiria.gymrank.data.Rotina
+import pt.ipleiria.gymrank.data.Serie
+import pt.ipleiria.gymrank.engine.Rank
+import pt.ipleiria.gymrank.engine.RankEngine
+import pt.ipleiria.gymrank.engine.RankPosition
+import pt.ipleiria.gymrank.engine.Sex
+import pt.ipleiria.gymrank.engine.Popularidade
+import pt.ipleiria.gymrank.engine.StandardsData
+import java.util.UUID
+
+private fun comNota(serie: Serie, perfil: Perfil): Serie {
+    val entry = StandardsData.porId(serie.exercicioId) ?: return serie
+    val nota = RankEngine.nota(entry, perfil, serie.pesoKg, serie.reps) ?: return serie
+    return serie.copy(pontuacao = nota)
+}
+
+@Composable
+private fun RelogioTreino(inicio: Long, fimDescanso: Long, modifier: Modifier = Modifier) {
+    var agora by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(fimDescanso) {
+        while (true) {
+            agora = System.currentTimeMillis()
+            delay(1000)
+        }
+    }
+    val descanso = maxOf(0, ((fimDescanso - agora) / 1000).toInt())
+    val segundos = maxOf(0, ((agora - inicio) / 1000).toInt())
+    val mostrado = if (descanso > 0) descanso else segundos
+    Text(
+        String.format("%02d:%02d", mostrado / 60, mostrado % 60),
+        color = if (descanso > 0) Destaque else Color.White,
+        fontSize = 26.sp,
+        fontWeight = FontWeight.Medium,
+        modifier = modifier,
+        textAlign = TextAlign.Center,
+    )
+}
+
+@Composable
+fun EcraTreinoAtivo(
+    rotina: Rotina,
+    perfil: Perfil? = null,
+    inicio: Long = System.currentTimeMillis(),
+    descansoFim: Long = 0L,
+    registosIniciais: List<Serie> = emptyList(),
+    extras: List<String> = emptyList(),
+    removidos: List<String> = emptyList(),
+    onRemoverSerie: (String, Int) -> Unit = { _, _ -> },
+    onAdicionarExercicio: (String) -> Unit = {},
+    onRemoverExercicio: (String) -> Unit = {},
+    descansoSegundos: Int,
+    resumo: Resumo,
+    seriesAnteriores: List<Serie>,
+    onSerie: (Serie) -> Unit = {},
+    onDescanso: (Long) -> Unit = {},
+    onSubmeter: (List<Serie>) -> Unit,
+    onVoltar: () -> Unit,
+) {
+    var fimDescanso by remember { mutableLongStateOf(descansoFim) }
+    LaunchedEffect(descansoFim) { if (descansoFim > 0L) fimDescanso = descansoFim }
+    val registos = remember { mutableStateListOf<Serie>().apply { addAll(registosIniciais) } }
+    var aEscolherExercicio by remember { mutableStateOf(false) }
+    var aRemoverExercicio by remember { mutableStateOf<String?>(null) }
+    var seriesExtras by remember { mutableStateOf<Map<String, Int>>(emptyMap()) }
+    val alvos = remember(rotina, extras, removidos) {
+        rotina.alvos.filter { it.id !in removidos } +
+            extras.filter { id -> id !in rotina.exercicios && id !in removidos }
+                .mapNotNull { id -> StandardsData.porId(id)?.let { AlvoExercicio(id, 2, 10) } }
+    }
+    var resumoFinal by remember { mutableStateOf<List<EntradaResumo>?>(null) }
+    var ganhoGeralFinal by remember { mutableIntStateOf(0) }
+    var aCancelar by remember { mutableStateOf(false) }
+    val recordes = remember(seriesAnteriores, rotina.id) {
+        recordesPorExercicio(seriesAnteriores, rotina.exercicios.toSet())
+    }
+
+    if (aEscolherExercicio) {
+        EcraSelecaoExercicio(
+            catalogo = StandardsData.todos.filter { entrada -> alvos.none { it.id == entrada.id } },
+            escolhido = "",
+            onEscolher = { id ->
+                onAdicionarExercicio(id)
+                aEscolherExercicio = false
+            },
+            onVoltar = { aEscolherExercicio = false },
+        )
+        return
+    }
+
+    if (resumoFinal != null) {
+        ResumoTreino(
+            entradas = resumoFinal.orEmpty(),
+            resumo = resumo,
+            ganhoGeral = ganhoGeralFinal,
+            onContinuar = onVoltar,
+        )
+        return
+    }
+
+    Column(modifier = Modifier.fillMaxSize()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                imageVector = Icons.Filled.KeyboardArrowDown,
+                contentDescription = null,
+                tint = Color.White,
+                modifier = Modifier
+                    .size(26.dp)
+                    .clickable { onVoltar() },
+            )
+            Spacer(Modifier.width(10.dp))
+            RelogioTreino(inicio = inicio, fimDescanso = fimDescanso, modifier = Modifier.weight(1f))
+            Text(
+                "✓",
+                color = Destaque,
+                fontSize = 22.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier
+                    .clickable {
+                        resumoFinal = calcularResumo(alvos.toList(), registos.toList(), resumo)
+                        ganhoGeralFinal = perfil?.let { p ->
+                            val antes = pt.ipleiria.gymrank.data.Resumo.calcular(p, seriesAnteriores.map { comNota(it, p) }).geral
+                            val depois = pt.ipleiria.gymrank.data.Resumo.calcular(
+                                p,
+                                (seriesAnteriores + registos.toList()).map { comNota(it, p) },
+                            ).geral
+                            if (depois != null && antes != null) Math.max(0, Math.round((depois - antes) * 100).toInt()) else 0
+                        } ?: 0
+                        onSubmeter(registos.toList())
+                    }
+                    .padding(start = 8.dp, end = 4.dp),
+            )
+        }
+
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            alvos.forEach { alvo ->
+                val entry = StandardsData.porId(alvo.id) ?: return@forEach
+                val expandido = true
+                val doExercicio = registos.filter { it.exercicioId == alvo.id }
+                val anterior = recordes[alvo.id]
+
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(16.dp)),
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(16.dp))
+                            .background(Cartao)
+
+                            .padding(horizontal = 12.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        imagemDoExercicioMini(alvo.id)?.let { recurso ->
+                            Image(
+                                painter = painterResource(id = recurso),
+                                contentDescription = entry.nome,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier
+                                    .size(40.dp)
+                                    .clip(RoundedCornerShape(8.dp)),
+                            )
+                        }
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(entry.nome, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                            linhaDeRecorde(anterior, resumo.porId(alvo.id))
+                        }
+                        Icon(
+                            imageVector = Icons.Outlined.Delete,
+                            contentDescription = null,
+                            tint = Color(0xFFFF6B6B),
+                            modifier = Modifier
+                                .size(20.dp)
+                                .clickable { aRemoverExercicio = alvo.id },
+                        )
+                    }
+
+                    if (expandido) {
+                        Spacer(Modifier.height(10.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                Textos.t("SÉRIE", "SET"),
+                                color = Suave,
+                                fontSize = 9.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.weight(0.6f),
+                            )
+                            Spacer(Modifier.width(6.dp))
+                            Text(
+                                Textos.t("ANTERIOR", "PREV"),
+                                color = Suave,
+                                fontSize = 9.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.weight(1f),
+                            )
+                            Spacer(Modifier.width(6.dp))
+                            Text(
+                                "KG",
+                                color = Suave,
+                                fontSize = 9.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.weight(1f),
+                            )
+                            Spacer(Modifier.width(6.dp))
+                            Text(
+                                "REPS",
+                                color = Suave,
+                                fontSize = 9.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.weight(1f),
+                            )
+                            Spacer(Modifier.width(38.dp))
+                        }
+                        val totalSeries = alvo.series + (seriesExtras[alvo.id] ?: 0)
+                        for (numero in 1..totalSeries) {
+                            val registada = doExercicio.firstOrNull { it.numero == numero }
+                            val feito = registada != null
+                            LinhaSerieTreino(
+                                numero = numero,
+                                anterior = anterior?.first
+                                    ?.takeIf { numero == 1 }
+                                    ?.let { ("%.1f".format(it.pesoKg)).removeSuffix(".0") + " × " + it.reps },
+                                kg = registada?.let {
+                                    ("%.1f".format(it.pesoKg)).removeSuffix(".0")
+                                } ?: "",
+                                reps = registada?.reps?.toString() ?: alvo.repsDaSerie(numero - 1),
+                                feito = feito,
+                                onRegistar = { kg, reps ->
+                                    val peso = kg.toDoubleOrNull() ?: 0.0
+                                    if (feito) {
+                                        val indice = registos.indexOfLast { it.exercicioId == alvo.id && it.numero == numero }
+                                        if (indice >= 0) registos.removeAt(indice)
+                                        onRemoverSerie(alvo.id, numero)
+                                    } else if (peso > 0 && reps > 0) {
+                                        val nova = Serie(
+                                            exercicioId = alvo.id,
+                                            pesoKg = peso,
+                                            reps = reps,
+                                            data = System.currentTimeMillis(),
+                                            rotinaId = rotina.id,
+                                            numero = numero,
+                                        )
+                                        registos.add(nova)
+                                        onSerie(nova)
+                                        fimDescanso = System.currentTimeMillis() + descansoSegundos * 1000L
+                                        onDescanso(fimDescanso)
+                                    }
+                                },
+                            )
+                        }
+                        Text(
+                            "＋ " + Textos.t("ADICIONAR SÉRIE", "ADD SET"),
+                            color = Destaque,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 10.dp)
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(Cartao)
+                                .clickable {
+                                    seriesExtras = seriesExtras + (alvo.id to ((seriesExtras[alvo.id] ?: 0) + 1))
+                                }
+                                .padding(vertical = 10.dp),
+                        )
+                        Spacer(Modifier.height(10.dp))
+                    }
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            Text(
+                "＋ " + Textos.t("Adicionar exercício", "Add exercise"),
+                color = Destaque,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(Cartao)
+                    .clickable { aEscolherExercicio = true }
+                    .padding(vertical = 14.dp),
+            )
+            Spacer(Modifier.height(16.dp))
+        }
+    }
+
+    aRemoverExercicio?.let { id ->
+        AlertDialog(
+            onDismissRequest = { aRemoverExercicio = null },
+            containerColor = Cartao,
+            title = { Text(Textos.t("Apagar exercício?", "Remove exercise?"), color = Color.White) },
+            text = {
+                Text(
+                    Textos.t("Sai deste treino e as séries dele são apagadas.", "It leaves this workout and its sets are deleted."),
+                    color = Suave,
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    onRemoverExercicio(id)
+                    aRemoverExercicio = null
+                }) { Text(Textos.t("Apagar", "Delete"), color = Color(0xFFFF6B6B)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { aRemoverExercicio = null }) { Text(Textos.t("Voltar", "Back"), color = Destaque) }
+            },
+        )
+    }
+    DialogoCancelarTreino(aCancelar, { aCancelar = false }, { aCancelar = false; onVoltar() })
+}
+
+@Composable
+private fun LinhaSerieTreino(
+    numero: Int,
+    anterior: String?,
+    kg: String,
+    reps: String,
+    feito: Boolean,
+    onRegistar: (String, Int) -> Unit,
+) {
+    var peso by remember { mutableStateOf(kg) }
+    var repet by remember { mutableStateOf(reps) }
+    val focos = androidx.compose.ui.platform.LocalFocusManager.current
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 6.dp)
+            .clip(RoundedCornerShape(10.dp))
+            .background(if (feito) Color(0xFF14301F) else Color.Transparent)
+            .padding(horizontal = 2.dp, vertical = 3.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            modifier = Modifier
+                .weight(0.6f)
+                .height(40.dp)
+                .clip(RoundedCornerShape(8.dp))
+                .background(if (feito) Color(0xFF1D4A2C) else Color(0xFF1B2130)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text("$numero", color = if (feito) Color(0xFF4ADE80) else Color.White, fontSize = 14.sp)
+        }
+        Spacer(Modifier.width(6.dp))
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .height(40.dp)
+                .clip(RoundedCornerShape(8.dp))
+                .background(Color(0xFF1B2130)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(anterior ?: "—", color = Suave, fontSize = 13.sp)
+        }
+        Spacer(Modifier.width(6.dp))
+        CampoNumero(
+            valor = peso,
+            dica = "—",
+            modifier = Modifier.weight(1f),
+            onMudar = { peso = it },
+        )
+        Spacer(Modifier.width(6.dp))
+        CampoNumero(
+            valor = repet,
+            dica = "10",
+            modifier = Modifier.weight(1f),
+            onMudar = { repet = it },
+        )
+        Spacer(Modifier.width(6.dp))
+        Text(
+            "✓",
+            color = if (feito) Color(0xFF4ADE80) else Suave,
+            fontSize = 22.sp,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier
+                .clickable {
+                    focos.clearFocus()
+                    onRegistar(peso, repet.toIntOrNull() ?: 0)
+                }
+                .padding(horizontal = 6.dp, vertical = 2.dp),
+        )
+    }
+}
+
+data class EntradaResumo(
+    val nome: String,
+    val exercicioId: String,
+    val lpGanho: Int,
+    val posicao: RankPosition,
+    val subiuRank: Boolean,
+    val progresso: Float = 0f,
+    val lpTotal: Int = 0,
+    val novo: Boolean = false,
+)
+
+private fun calcularResumo(
+    alvos: List<AlvoExercicio>,
+    registos: List<Serie>,
+    resumo: Resumo,
+): List<EntradaResumo> {
+    return alvos.mapNotNull { alvo ->
+        val entry = StandardsData.porId(alvo.id) ?: return@mapNotNull null
+        val meus = registos.filter { it.exercicioId == alvo.id }
+        if (meus.isEmpty()) return@mapNotNull null
+        val item = resumo.porId(alvo.id)
+        val limiares = item?.limiares
+            ?: RankEngine.limiares(entry, resumo.perfil.sexo, resumo.perfil.pesoKg, resumo.perfil.idade)
+        val melhor = meus.maxByOrNull { RankEngine.umRM(it.pesoKg, it.reps) }
+        val umRM = melhor?.let { RankEngine.umRM(it.pesoKg, it.reps) }
+        val novaPosicao = if (limiares != null && umRM != null) limiares.posicao(umRM) else item?.posicao
+        val progressoAntes = item?.progresso ?: 0.0
+        val progressoDepois = if (limiares != null && umRM != null && novaPosicao != null) {
+            limiares.progresso(umRM, novaPosicao)
+        } else progressoAntes
+        val pontosAntes = item?.posicao?.let { it.index + item.progresso } ?: 0.0
+        val pontosDepois = when {
+            novaPosicao == null -> pontosAntes
+            novaPosicao.isOlympia -> 21.0
+            else -> novaPosicao.index + progressoDepois
+        }
+        val diferenca = pontosDepois - pontosAntes
+        val ganho = Math.round(diferenca * 100).toInt().coerceAtLeast(0)
+        val fraccao = if (novaPosicao?.isOlympia == true) 1f else (pontosDepois % 1.0).toFloat()
+        EntradaResumo(
+            nome = entry.nome,
+            exercicioId = alvo.id,
+            lpGanho = ganho,
+            posicao = novaPosicao ?: item?.posicao ?: RankPosition(Rank.BRONZE, 1),
+            subiuRank = item != null && novaPosicao != null && novaPosicao.index > item.posicao.index,
+            progresso = if (diferenca > 0) fraccao else 0f,
+            lpTotal = if (limiares.isEmpty || umRM == null) 0
+            else if (novaPosicao?.isOlympia == true) limiares.lpOlympia(umRM)
+            else Math.round(progressoDepois * 99).toInt(),
+            novo = item == null,
+        )
+    }
+}
+
+@Composable
+private fun BarraAnimada(progresso: Float, cor: Color) {
+    var alvo by remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(progresso) {
+        delay(120)
+        alvo = progresso.coerceIn(0f, 1f)
+    }
+    val valor by animateFloatAsState(
+        targetValue = alvo,
+        animationSpec = tween(durationMillis = 800, easing = androidx.compose.animation.core.FastOutSlowInEasing),
+        label = "barraExercicio",
+    )
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(6.dp)
+            .clip(RoundedCornerShape(3.dp))
+            .background(Linha),
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth(valor)
+                .height(6.dp)
+                .clip(RoundedCornerShape(3.dp))
+                .background(cor),
+        )
+    }
+}
+
+@Composable
+private fun ResumoTreino(
+    entradas: List<EntradaResumo>,
+    resumo: Resumo,
+    ganhoGeral: Int,
+    onContinuar: () -> Unit,
+) {
+    val ganho = ganhoGeral
+    val lpAtual = resumo.lpGeral ?: 0
+    var alvoGlobal by remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(lpAtual) {
+        delay(80)
+        alvoGlobal = (lpAtual / 99f).coerceIn(0f, 1f)
+    }
+    val progresso by animateFloatAsState(
+        targetValue = alvoGlobal,
+        animationSpec = tween(durationMillis = 900, easing = androidx.compose.animation.core.FastOutSlowInEasing),
+        label = "barraGlobal",
+    )
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Text(
+            Textos.t("Treino concluído", "Workout done"),
+            color = Color.White,
+            fontSize = 22.sp,
+            fontWeight = FontWeight.Black,
+        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            val geral = resumo.geral
+            val posicaoGeral = geral?.let { RankEngine.posicaoPorPontuacao(it) }
+            val corGeral = posicaoGeral?.cor ?: Suave
+            if (posicaoGeral != null) {
+                RankBadge(posicao = posicaoGeral, compacto = false)
+                Spacer(Modifier.width(12.dp))
+            }
+            Column(Modifier.weight(1f)) {
+                Row(verticalAlignment = Alignment.Bottom) {
+                    Text(
+                        (resumo.lpGeral ?: 0).toString() + " LP",
+                        color = corGeral,
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Black,
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        "+" + ganho,
+                        color = Suave,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(bottom = 2.dp),
+                    )
+                }
+                Spacer(Modifier.height(6.dp))
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(10.dp)
+                        .clip(RoundedCornerShape(5.dp))
+                        .background(Linha),
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth(progresso.coerceIn(0f, 1f))
+                            .height(10.dp)
+                            .clip(RoundedCornerShape(5.dp))
+                            .background(corGeral),
+                    )
+                }
+            }
+        }
+
+        entradas.forEach { entrada ->
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(Cartao)
+                    .padding(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                imagemDoExercicioMini(entrada.exercicioId)?.let { recurso ->
+                    Image(
+                        painter = painterResource(id = recurso),
+                        contentDescription = entrada.nome,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .size(44.dp)
+                            .clip(RoundedCornerShape(8.dp)),
+                    )
+                }
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(entrada.nome, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                    Spacer(Modifier.height(4.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        RankBadge(posicao = entrada.posicao, compacto = true)
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            entrada.lpTotal.toString() + " LP",
+                            color = entrada.posicao.cor,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        if (!entrada.novo) {
+                            Spacer(Modifier.width(6.dp))
+                            Text(
+                                "+" + entrada.lpGanho,
+                                color = Suave,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(6.dp))
+                    BarraAnimada(progresso = entrada.progresso, cor = entrada.posicao.cor)
+                }
+            }
+        }
+
+        Button(
+            onClick = onContinuar,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(52.dp),
+            shape = RoundedCornerShape(26.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = Destaque),
+        ) {
+            Text(
+                Textos.t("CONTINUAR", "CONTINUE"),
+                color = Color(0xFF0B0E14),
+                fontWeight = FontWeight.Black,
+                letterSpacing = 1.sp,
+            )
+        }
+    }
+}
+
+@Composable
+internal fun linhaDeRecorde(recorde: Pair<Serie, Double>?, item: RankExercicio?) {
+    if (recorde == null) return
+    val (serie, umRM) = recorde
+    val posicao = item?.posicao
+    val rank = item?.lp?.let { lp -> posicao?.nome + " · " + lp + " LP" }
+    val estilo = when {
+        posicao == null -> TextStyle(color = Color(0xFFF0B429))
+        posicao.isOlympia -> TextStyle(
+            brush = Brush.linearGradient(
+                listOf(Color(0xFFB2A0FF), Color(0xFF6C8FE6), Color(0xFFF2F4F8)),
+            ),
+        )
+        else -> TextStyle(color = posicao.cor)
+    }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        if (posicao != null) {
+            Image(
+                painter = painterResource(id = posicao.rank.icone),
+                contentDescription = null,
+                modifier = Modifier
+                    .size(12.dp)
+                    .padding(end = 4.dp),
+                colorFilter = ColorFilter.tint(
+                    if (posicao.isOlympia) Color(0xFFB2A0FF) else posicao.cor,
+                ),
+            )
+        }
+        Text(
+            ("%.1f".format(serie.pesoKg)).removeSuffix(".0") + " × " + serie.reps +
+                "  ·  " + ("%.1f".format(umRM)).removeSuffix(".0") + " kg",
+            style = estilo,
+            fontSize = 10.sp,
+            fontWeight = FontWeight.SemiBold,
+        )
+        if (rank != null) {
+            Text(
+                "   " + rank,
+                style = estilo,
+                fontSize = 10.sp,
+                fontWeight = FontWeight.SemiBold,
+            )
+        }
+    }
+}
