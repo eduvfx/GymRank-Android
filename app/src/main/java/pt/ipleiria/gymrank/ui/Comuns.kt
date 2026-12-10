@@ -183,8 +183,8 @@ internal fun CampoNumero(
         cursorBrush = androidx.compose.ui.graphics.SolidColor(Destaque),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
         modifier = modifier.onFocusChanged { estado ->
-            if (estado.isFocused && campo.selection != TextRange(campo.text.length, campo.text.length)) {
-                campo = campo.copy(selection = TextRange(campo.text.length, campo.text.length))
+            if (estado.isFocused && campo.text.isNotEmpty()) {
+                campo = campo.copy(selection = TextRange(0, campo.text.length))
             }
         },
         decorationBox = { interno ->

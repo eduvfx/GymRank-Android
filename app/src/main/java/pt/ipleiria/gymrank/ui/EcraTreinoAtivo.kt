@@ -563,7 +563,7 @@ private fun BarraAnimada(progresso: Float, cor: Color) {
     }
     val valor by animateFloatAsState(
         targetValue = alvo,
-        animationSpec = tween(durationMillis = 800, easing = androidx.compose.animation.core.FastOutSlowInEasing),
+        animationSpec = tween(durationMillis = 1500, easing = androidx.compose.animation.core.FastOutSlowInEasing),
         label = "barraExercicio",
     )
     Box(
@@ -599,7 +599,7 @@ private fun ResumoTreino(
     }
     val progresso by animateFloatAsState(
         targetValue = alvoGlobal,
-        animationSpec = tween(durationMillis = 900, easing = androidx.compose.animation.core.FastOutSlowInEasing),
+        animationSpec = tween(durationMillis = 1700, easing = androidx.compose.animation.core.FastOutSlowInEasing),
         label = "barraGlobal",
     )
 
@@ -692,7 +692,7 @@ private fun ResumoTreino(
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
                         )
-                        if (!entrada.novo) {
+                        if (!entrada.novo && entrada.lpGanho > 0) {
                             Spacer(Modifier.width(6.dp))
                             Text(
                                 "+" + entrada.lpGanho,

@@ -171,7 +171,7 @@ fun EcraRotinas(
             GymCard { Legenda(Textos.t("Ainda não tens workouts. Cria um com os exercícios que costumas fazer.", "No workouts yet. Create one with the exercises you usually do.")) }
         }
 
-        rotinas.forEach { rotina ->
+        rotinas.sortedBy { it.nome.lowercase() }.forEach { rotina ->
             var menu by remember { mutableStateOf(false) }
             Column(
                 modifier = Modifier
