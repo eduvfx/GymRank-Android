@@ -295,7 +295,12 @@ fun EcraCalculadora(
             GymCard {
                 TituloSeccao("Rank calculado")
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("${"%.1f".format(umRM)} kg", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Black)
+                    Text(
+                        "${kgCurto(peso)} kg × $reps",
+                        color = Color.White,
+                        fontSize = 24.sp,
+                        fontWeight = FontWeight.Black,
+                    )
                     Spacer(Modifier.weight(1f))
                     RankBadge(posicao)
                 }

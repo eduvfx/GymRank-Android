@@ -755,8 +755,7 @@ internal fun linhaDeRecorde(recorde: Pair<Serie, Double>?, item: RankExercicio?)
             )
         }
         Text(
-            ("%.1f".format(serie.pesoKg)).removeSuffix(".0") + " × " + serie.reps +
-                "  ·  " + ("%.1f".format(umRM)).removeSuffix(".0") + " kg",
+            ("%.1f".format(serie.pesoKg)).removeSuffix(".0") + " × " + serie.reps,
             style = estilo,
             fontSize = 10.sp,
             fontWeight = FontWeight.SemiBold,
