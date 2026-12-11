@@ -143,6 +143,7 @@ fun EcraTreinoAtivo(
     removidos: List<String> = emptyList(),
     onRemoverSerie: (String, Int) -> Unit = { _, _ -> },
     onAdicionarExercicio: (String) -> Unit = {},
+    onPedirExercicio: () -> Unit = {},
     onRemoverExercicio: (String) -> Unit = {},
     descansoSegundos: Int,
     resumo: Resumo,
@@ -155,7 +156,6 @@ fun EcraTreinoAtivo(
     var fimDescanso by remember { mutableLongStateOf(descansoFim) }
     LaunchedEffect(descansoFim) { if (descansoFim > 0L) fimDescanso = descansoFim }
     val registos = remember { mutableStateListOf<Serie>().apply { addAll(registosIniciais) } }
-    var aEscolherExercicio by remember { mutableStateOf(false) }
     var aRemoverExercicio by remember { mutableStateOf<String?>(null) }
     var seriesExtras by remember { mutableStateOf<Map<String, Int>>(emptyMap()) }
     val alvos = remember(rotina, extras, removidos) {
@@ -168,19 +168,6 @@ fun EcraTreinoAtivo(
     var aCancelar by remember { mutableStateOf(false) }
     val recordes = remember(seriesAnteriores, rotina.id) {
         recordesPorExercicio(seriesAnteriores, rotina.exercicios.toSet())
-    }
-
-    if (aEscolherExercicio) {
-        EcraSelecaoExercicio(
-            catalogo = StandardsData.todos.filter { entrada -> alvos.none { it.id == entrada.id } },
-            escolhido = "",
-            onEscolher = { id ->
-                onAdicionarExercicio(id)
-                aEscolherExercicio = false
-            },
-            onVoltar = { aEscolherExercicio = false },
-        )
-        return
     }
 
     if (resumoFinal != null) {
@@ -395,7 +382,7 @@ fun EcraTreinoAtivo(
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(12.dp))
                     .background(Cartao)
-                    .clickable { aEscolherExercicio = true }
+                    .clickable { onPedirExercicio() }
                     .padding(vertical = 14.dp),
             )
             Spacer(Modifier.height(16.dp))

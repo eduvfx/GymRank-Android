@@ -20,6 +20,7 @@ import pt.ipleiria.gymrank.data.Sessoes
 class TreinoService : Service() {
 
     private val escopo = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private var activo = true
     private var descansoAnterior = 0
     private var ciclo: Job? = null
 
@@ -34,7 +35,7 @@ class TreinoService : Service() {
         ciclo = escopo.launch {
             while (true) {
                 val sessao = Sessoes(this@TreinoService).actual()
-                if (sessao == null) {
+                if (sessao == null || !activo) {
                     parar()
                     return@launch
                 }
@@ -108,6 +109,9 @@ class TreinoService : Service() {
 
     override fun onDestroy() {
         ciclo?.cancel()
+        activo = false
+        stopForeground(STOP_FOREGROUND_REMOVE)
+        (getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).cancel(ID)
         super.onDestroy()
     }
 
@@ -126,8 +130,8 @@ class TreinoService : Service() {
         }
 
         fun parar(contexto: Context) {
-            contexto.stopService(Intent(contexto, TreinoService::class.java))
             (contexto.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).cancel(ID)
+            contexto.stopService(Intent(contexto, TreinoService::class.java))
         }
     }
 }

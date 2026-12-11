@@ -50,6 +50,7 @@ private sealed class Destino {
     data class RotinaDetalhe(val rotina: Rotina, val volta: Destino? = null) : Destino()
     data class VerRotina(val rotina: Rotina) : Destino()
     data class Treino(val rotina: Rotina) : Destino()
+    data class EscolherExercicioTreino(val rotina: Rotina) : Destino()
     data object Ranks : Destino()
     data object Galeria : Destino()
 }
@@ -245,6 +246,23 @@ fun GymRankApp() {
                             onVoltar = { destino = d.volta ?: Destino.Nenhum },
                             onExercicio = { id -> destino = Destino.Exercicio(id, d) },
                         )
+                        is Destino.EscolherExercicioTreino -> EcraSelecaoExercicio(
+                            catalogo = pt.ipleiria.gymrank.engine.StandardsData.todos.filter { entry ->
+                                entry.id !in d.rotina.exercicios &&
+                                    entry.id !in sessao?.extras.orEmpty() &&
+                                    entry.id !in sessao?.removidos.orEmpty()
+                            },
+                            escolhido = "",
+                            onEscolher = { id ->
+                                sessao?.let { activa ->
+                                    val actualizada = activa.copy(extras = activa.extras + id)
+                                    sessoes.guardar(actualizada)
+                                    sessao = actualizada
+                                }
+                                destino = Destino.Treino(d.rotina)
+                            },
+                            onVoltar = { destino = Destino.Treino(d.rotina) },
+                        )
                         is Destino.Treino -> EcraTreinoAtivo(
                             rotina = d.rotina,
                             perfil = actual,
@@ -260,6 +278,7 @@ fun GymRankApp() {
                                     sessao = actualizada
                                 }
                             },
+                            onPedirExercicio = { destino = Destino.EscolherExercicioTreino(d.rotina) },
                             onRemoverExercicio = { id ->
                                 sessao?.let { activa ->
                                     val actualizada = activa.copy(
