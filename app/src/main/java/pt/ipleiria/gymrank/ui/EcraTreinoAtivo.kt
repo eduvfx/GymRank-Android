@@ -231,6 +231,7 @@ fun EcraTreinoAtivo(
                 val expandido = true
                 val doExercicio = registos.filter { it.exercicioId == alvo.id }
                 val anterior = recordes[alvo.id]
+                val anteriores = anterioresDoExercicio(seriesAnteriores, alvo.id, rotina.id, alvo.series)
 
                 Column(
                     modifier = Modifier
@@ -320,9 +321,8 @@ fun EcraTreinoAtivo(
                             val feito = registada != null
                             LinhaSerieTreino(
                                 numero = numero,
-                                anterior = anterior?.first
-                                    ?.takeIf { numero == 1 }
-                                    ?.let { ("%.1f".format(it.pesoKg)).removeSuffix(".0") + " × " + it.reps },
+                                anterior = anteriores.getOrNull(numero - 1)
+                                    ?.let { kgCurto(it.pesoKg) + " × " + it.reps },
                                 kg = registada?.let {
                                     ("%.1f".format(it.pesoKg)).removeSuffix(".0")
                                 } ?: "",
