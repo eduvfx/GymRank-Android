@@ -376,6 +376,11 @@ fun GymRankApp() {
                             resumo = resumo,
                             id = d.id,
                             onVoltar = { destino = Destino.Nenhum },
+                            onApagar = {
+                                repositorio.apagarSeriesDoExercicio(d.id)
+                                series = repositorio.series()
+                                destino = Destino.Nenhum
+                            },
                             series = series,
                             onEditarSerie = { antiga, nova ->
                                 repositorio.substituirSerie(antiga, nova)
