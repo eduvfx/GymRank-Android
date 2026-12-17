@@ -512,30 +512,28 @@ private fun calcularResumo(
             ?: RankEngine.limiares(entry, resumo.perfil.sexo, resumo.perfil.pesoKg, resumo.perfil.idade)
         val melhor = meus.maxByOrNull { RankEngine.umRM(it.pesoKg, it.reps) }
         val umRM = melhor?.let { RankEngine.umRM(it.pesoKg, it.reps) }
-        val novaPosicao = if (limiares != null && umRM != null) limiares.posicao(umRM) else item?.posicao
-        val progressoAntes = item?.progresso ?: 0.0
-        val progressoDepois = if (limiares != null && umRM != null && novaPosicao != null) {
-            limiares.progresso(umRM, novaPosicao)
-        } else progressoAntes
-        val pontosAntes = item?.posicao?.let { it.index + item.progresso } ?: 0.0
-        val pontosDepois = when {
-            novaPosicao == null -> pontosAntes
-            novaPosicao.isOlympia -> 21.0
-            else -> novaPosicao.index + progressoDepois
-        }
-        val diferenca = pontosDepois - pontosAntes
+        val pontosAntes = item?.pontuacao ?: 0.0
+        val posHoje = if (umRM != null) limiares.posicao(umRM) else null
+        val pontosHoje = if (umRM != null && posHoje != null) {
+            if (posHoje.isOlympia) 21.0 + limiares.lpOlympia(umRM) / 99.0
+            else posHoje.index + limiares.progresso(umRM, posHoje)
+        } else null
+        val pontosFinais = maxOf(pontosAntes, pontosHoje ?: pontosAntes)
+        val diferenca = pontosFinais - pontosAntes
         val ganho = Math.round(diferenca * 100).toInt().coerceAtLeast(0)
-        val fraccao = if (novaPosicao?.isOlympia == true) 1f else (pontosDepois % 1.0).toFloat()
+        val posicaoFinal = RankEngine.posicaoPorPontuacao(pontosFinais)
+        val lpTotal = if (pontosFinais >= 21) Math.round((pontosFinais - 21) * 99).toInt()
+        else Math.round((pontosFinais % 1.0) * 99).toInt()
+        val fraccao = if (posicaoFinal.isOlympia) 1f
+        else (pontosFinais % 1.0).toFloat()
         EntradaResumo(
             nome = entry.nome,
             exercicioId = alvo.id,
             lpGanho = ganho,
-            posicao = novaPosicao ?: item?.posicao ?: RankPosition(Rank.BRONZE, 1),
-            subiuRank = item != null && novaPosicao != null && novaPosicao.index > item.posicao.index,
-            progresso = if (diferenca > 0) fraccao else 0f,
-            lpTotal = if (limiares.isEmpty || umRM == null) 0
-            else if (novaPosicao?.isOlympia == true) limiares.lpOlympia(umRM)
-            else Math.round(progressoDepois * 99).toInt(),
+            posicao = posicaoFinal,
+            subiuRank = item != null && posicaoFinal.index > item.posicao.index,
+            progresso = fraccao,
+            lpTotal = lpTotal,
             novo = item == null,
         )
     }
