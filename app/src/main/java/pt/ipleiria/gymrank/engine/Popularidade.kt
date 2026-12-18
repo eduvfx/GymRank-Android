@@ -69,7 +69,7 @@ object Popularidade {
         "dumbbell-side-bend", "machine-seated-crunch", "cable-upright-row", "dumbbell-upright-row",
         "cable-wrist-curl", "dumbbell-wrist-curl", "cable-external-rotation", "cable-reverse-fly",
         "dumbbell-face-pull", "machine-reverse-fly", "rear-delt-fly", "barbell-pullover",
-        "bent-arm-barbell-pullover",
+        "bent-arm-barbell-pullover", "machine-hammer-curl",
     )
 
     private val posicao = ordem.withIndex().associate { it.value to it.index }

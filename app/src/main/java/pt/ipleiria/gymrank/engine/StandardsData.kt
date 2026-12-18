@@ -150,6 +150,7 @@ object StandardsData {
         StandardEntry("lying-dumbbell-tricep-extension", "Lying Dumbbell Tricep Extension", BodyPart.ARMS, Muscle.TRICEPS, 0.0, 1.199, doubleArrayOf(6.0, 11.0, 20.0, 30.0, 42.0), doubleArrayOf(3.0, 7.0, 12.0, 19.0, 27.0)),
         StandardEntry("lying-tricep-extension", "Lying Tricep Extension", BodyPart.ARMS, Muscle.TRICEPS, 0.0, 1.199, doubleArrayOf(15.0, 27.0, 43.0, 63.0, 86.0), doubleArrayOf(7.0, 13.0, 21.0, 31.0, 42.0)),
         StandardEntry("machine-bicep-curl", "Machine Bicep Curl", BodyPart.ARMS, Muscle.BICEPS, 0.0, 0.202, doubleArrayOf(22.0, 37.0, 55.0, 78.0, 103.0), doubleArrayOf(9.0, 17.0, 27.0, 40.0, 55.0)),
+        StandardEntry("machine-hammer-curl", "Machine Hammer Curl", BodyPart.ARMS, Muscle.FOREARM, 0.0, 0.202, doubleArrayOf(28.3, 42.7, 60.2, 80.5, 105.5), doubleArrayOf(11.3, 19.4, 27.0, 40.0, 50.6)),
         StandardEntry("machine-tricep-extension", "Machine Tricep Extension", BodyPart.ARMS, Muscle.TRICEPS, 0.0, 1.199, doubleArrayOf(29.0, 47.0, 71.0, 101.0, 134.0), doubleArrayOf(15.0, 26.0, 41.0, 60.0, 81.0)),
         StandardEntry("one-arm-cable-bicep-curl", "One Arm Cable Bicep Curl", BodyPart.ARMS, Muscle.BICEPS, 0.0, 0.202, doubleArrayOf(6.0, 14.0, 25.0, 40.0, 57.0), doubleArrayOf(3.0, 7.0, 14.0, 23.0, 33.0)),
         StandardEntry("one-arm-dumbbell-preacher-curl", "One Arm Dumbbell Preacher Curl", BodyPart.ARMS, Muscle.BICEPS, 0.0, 0.202, doubleArrayOf(8.0, 13.0, 20.0, 29.0, 38.0), doubleArrayOf(4.0, 7.0, 12.0, 17.0, 24.0)),
