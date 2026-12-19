@@ -70,7 +70,7 @@ object Popularidade {
         "cable-wrist-curl", "dumbbell-wrist-curl", "cable-external-rotation", "cable-reverse-fly",
         "dumbbell-face-pull", "machine-reverse-fly", "rear-delt-fly", "barbell-pullover",
         "bent-arm-barbell-pullover", "machine-hammer-curl", "neutral-grip-machine-row",
-        "cable-forearm-supination", "cable-forearm-pronation",
+        "cable-forearm-supination", "cable-forearm-pronation", "dumbbell-incline-y-raise",
     )
 
     private val posicao = ordem.withIndex().associate { it.value to it.index }
