@@ -95,7 +95,7 @@ object StandardsData {
         StandardEntry("clean-and-press", "Clean and Press", BodyPart.SHOULDERS, Muscle.FRONT_DELT, 0.0, 0.224, doubleArrayOf(33.0, 51.0, 74.0, 101.0, 131.0), doubleArrayOf(15.0, 26.0, 40.0, 57.0, 76.0)),
         StandardEntry("dumbbell-clean-and-press", "Dumbbell Clean And Press", BodyPart.SHOULDERS, Muscle.FRONT_DELT, 0.0, 0.224, doubleArrayOf(9.0, 18.0, 31.0, 46.0, 65.0), doubleArrayOf(7.0, 11.0, 18.0, 25.0, 34.0)),
         StandardEntry("dumbbell-face-pull", "Dumbbell Face Pull", BodyPart.SHOULDERS, Muscle.REAR_DELT, 0.0, 0.219, doubleArrayOf(4.0, 11.0, 21.0, 36.0, 53.0), doubleArrayOf(3.0, 7.0, 13.0, 21.0, 31.0)),
-        StandardEntry("dumbbell-incline-y-raise", "Dumbbell Incline Y Raise", BodyPart.SHOULDERS, Muscle.REAR_DELT, 0.0, 0.219, doubleArrayOf(1.0, 7.0, 17.0, 31.0, 49.0), doubleArrayOf(2.0, 5.0, 10.0, 17.0, 26.0)),
+        StandardEntry("dumbbell-incline-y-raise", "Dumbbell Incline Y Raise", BodyPart.BACK, Muscle.TRAPS, 0.0, 0.917, doubleArrayOf(1.0, 7.0, 17.0, 31.0, 49.0), doubleArrayOf(2.0, 5.0, 10.0, 17.0, 26.0)),
         StandardEntry("dumbbell-lateral-raise", "Dumbbell Lateral Raise", BodyPart.SHOULDERS, Muscle.SIDE_DELT, 0.0, 0.219, doubleArrayOf(4.0, 9.0, 16.0, 24.0, 34.0), doubleArrayOf(2.0, 5.0, 9.0, 13.0, 19.0)),
         StandardEntry("dumbbell-push-press", "Dumbbell Push Press", BodyPart.SHOULDERS, Muscle.FRONT_DELT, 0.0, 0.224, doubleArrayOf(11.0, 20.0, 32.0, 47.0, 64.0), doubleArrayOf(7.0, 12.0, 17.0, 23.0, 30.0)),
         StandardEntry("dumbbell-shoulder-press", "Dumbbell Shoulder Press", BodyPart.SHOULDERS, Muscle.FRONT_DELT, 0.0, 0.237, doubleArrayOf(13.0, 21.0, 30.0, 42.0, 55.0), doubleArrayOf(7.0, 12.0, 17.0, 23.0, 31.0)),
