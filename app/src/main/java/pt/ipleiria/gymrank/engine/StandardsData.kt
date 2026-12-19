@@ -125,6 +125,7 @@ object StandardsData {
         StandardEntry("bayesian-curl", "Bayesian Curl", BodyPart.ARMS, Muscle.BICEPS, 0.0, 1.0, doubleArrayOf(5.0, 8.6, 14.4, 21.6, 30.2), doubleArrayOf(2.7, 4.8, 8.8, 13.6, 19.0)),
         StandardEntry("behind-back-wrist-curl", "Behind Back Wrist Curl", BodyPart.ARMS, Muscle.FOREARM, 0.0, 1.0, doubleArrayOf(8.6, 14.4, 23.0, 32.4, 41.8), doubleArrayOf(4.8, 8.2, 13.6, 20.4, 27.2)),
         StandardEntry("cable-curl", "Cable Curl", BodyPart.ARMS, Muscle.BICEPS, 0.0, 0.202, doubleArrayOf(17.0, 31.0, 49.0, 71.0, 97.0), doubleArrayOf(8.0, 15.0, 25.0, 38.0, 53.0)),
+        StandardEntry("cable-forearm-supination", "Cable Forearm Supination", BodyPart.ARMS, Muscle.FOREARM, 0.0, 0.234, doubleArrayOf(4.1, 13.0, 28.0, 48.6, 74.6), doubleArrayOf(0.5, 4.8, 12.7, 24.4, 39.3)),
         StandardEntry("cable-hammer-curl", "Cable Hammer Curl", BodyPart.ARMS, Muscle.FOREARM, 0.0, 0.234, doubleArrayOf(14.0, 25.0, 41.0, 61.0, 84.0), doubleArrayOf(9.0, 16.0, 26.0, 38.0, 51.0)),
         StandardEntry("cable-reverse-wrist-curl", "Cable Reverse Wrist Curl", BodyPart.ARMS, Muscle.FOREARM, 0.0, 0.234, doubleArrayOf(2.3, 15.8, 41.8, 80.2, 128.8), doubleArrayOf(1.1, 9.0, 24.9, 47.5, 75.7)),
         StandardEntry("cable-wrist-curl", "Cable Wrist Curl", BodyPart.ARMS, Muscle.FOREARM, 0.0, 0.234, doubleArrayOf(6.8, 21.4, 46.2, 80.0, 122.9), doubleArrayOf(1.1, 10.1, 27.1, 51.9, 83.4)),
