@@ -246,6 +246,22 @@ fun GymRankApp() {
                             onVoltar = { destino = d.volta ?: Destino.Nenhum },
                             onExercicio = { id -> destino = Destino.Exercicio(id, d) },
                         )
+                        is Destino.Exercicio -> EcraExercicio(
+                            rotuloVolta = "",
+                            resumo = resumo,
+                            id = d.id,
+                            onVoltar = { destino = d.volta ?: Destino.Nenhum },
+                            onApagar = {
+                                repositorio.apagarSeriesDoExercicio(d.id)
+                                series = repositorio.series()
+                                destino = d.volta ?: Destino.Nenhum
+                            },
+                            series = series,
+                            onEditarSerie = { antiga, nova ->
+                                repositorio.substituirSerie(antiga, nova)
+                                series = repositorio.series()
+                            },
+                        )
                         is Destino.EscolherExercicioTreino -> EcraSelecaoExercicio(
                             catalogo = pt.ipleiria.gymrank.engine.StandardsData.todos.filter { entry ->
                                 entry.id !in d.rotina.exercicios &&
