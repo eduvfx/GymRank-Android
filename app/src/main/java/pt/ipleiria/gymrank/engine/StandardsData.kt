@@ -55,6 +55,7 @@ object StandardsData {
         StandardEntry("chin-ups", "Chin Up", BodyPart.BACK, Muscle.LATS, 1.0, 0.6, doubleArrayOf(1.0, 14.0, 32.0, 52.0, 73.0), doubleArrayOf(1.0, 1.0, 9.0, 21.0, 33.0)),
         StandardEntry("clean-high-pull", "Clean High Pull", BodyPart.BACK, Muscle.TRAPS, 0.0, 0.917, doubleArrayOf(34.0, 56.0, 86.0, 122.0, 162.0), doubleArrayOf(16.0, 28.0, 46.0, 67.0, 91.0)),
         StandardEntry("close-grip-lat-pulldown", "Close Grip Lat Pulldown", BodyPart.BACK, Muscle.LATS, 0.0, 0.696, doubleArrayOf(49.0, 67.0, 89.0, 114.0, 140.0), doubleArrayOf(27.0, 38.0, 52.0, 68.0, 85.0)),
+        StandardEntry("close-grip-machine-row", "Close Grip Machine Row", BodyPart.BACK, Muscle.UPPER_BACK, 0.0, 0.994, doubleArrayOf(43.2, 70.5, 105.3, 148.4, 195.8), doubleArrayOf(22.1, 36.8, 55.8, 78.9, 105.3)),
         StandardEntry("dumbbell-bench-pull", "Dumbbell Bench Pull", BodyPart.BACK, Muscle.LATS, 0.0, 0.994, doubleArrayOf(13.0, 24.0, 39.0, 58.0, 79.0), doubleArrayOf(8.0, 15.0, 24.0, 35.0, 48.0)),
         StandardEntry("dumbbell-high-pull", "Dumbbell High Pull", BodyPart.BACK, Muscle.TRAPS, 0.0, 0.917, doubleArrayOf(5.0, 15.0, 29.0, 49.0, 72.0), doubleArrayOf(6.0, 11.0, 16.0, 23.0, 31.0)),
         StandardEntry("dumbbell-pullover", "Dumbbell Pullover", BodyPart.BACK, Muscle.LATS, 0.0, 0.994, doubleArrayOf(13.0, 22.0, 34.0, 49.0, 66.0), doubleArrayOf(7.0, 12.0, 19.0, 27.0, 36.0)),
