@@ -70,16 +70,28 @@ class Repositorio(contexto: Context) {
     }
 
     fun substituirSerie(antiga: Serie, nova: Serie): List<Serie> {
-        val todas = series().map { serie ->
+        val limite = pt.ipleiria.gymrank.engine.RankEngine.umRM(nova.pesoKg, nova.reps)
+        val resultado = ArrayList<Serie>()
+        var posta = false
+        series().forEach { serie ->
             val mesmaMarca = serie.exercicioId == antiga.exercicioId &&
                 Math.abs(serie.pesoKg - antiga.pesoKg) < 0.001 && serie.reps == antiga.reps
             val mesmaEntrada = serie.data == antiga.data && serie.exercicioId == antiga.exercicioId
-            if (mesmaMarca || mesmaEntrada) {
-                comPontuacao(nova.copy(pontuacao = null, data = serie.data))
-            } else serie
+            val substitui = mesmaMarca || mesmaEntrada
+            val maisForte = !substitui && serie.exercicioId == antiga.exercicioId &&
+                pt.ipleiria.gymrank.engine.RankEngine.umRM(serie.pesoKg, serie.reps) >= limite
+            if (substitui) {
+                if (!posta) {
+                    resultado.add(comPontuacao(nova.copy(pontuacao = null, data = serie.data)))
+                    posta = true
+                }
+            } else if (!maisForte) {
+                resultado.add(serie)
+            }
         }
-        guardarSeries(todas)
-        return todas
+        if (!posta) resultado.add(comPontuacao(nova.copy(pontuacao = null)))
+        guardarSeries(resultado)
+        return resultado
     }
 
     fun adicionarSerie(serie: Serie) {
